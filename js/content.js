@@ -11,7 +11,7 @@ export const LESSONS = [
     about: "Your true self: the real you behind your body and thoughts. It sits in the chariot and experiences the whole journey of life.",
     sanskrit: 'आत्मन्',
     name: 'Atman',
-    english: 'The Self, the rider',
+    english: 'The self, the rider',
     role: 'You, standing on the chariot. The witness, not the vehicle.',
     teaching:
       'The rider is not the chariot. The Atman is the awareness that uses the body, senses and mind, yet is not reducible to any of them. You can watch a thought arise without becoming it. That watching is close to the rider.',
@@ -31,7 +31,7 @@ export const LESSONS = [
     sanskrit: 'शरीर',
     name: 'Sharira',
     english: 'The body, the chariot',
-    role: 'The vehicle that carries the Self across the road of life.',
+    role: 'The vehicle that carries the self across the road of life.',
     teaching:
       'The body is the chariot: built with care, needing maintenance, and carrying something far more important than itself. Treating it well is not vanity; it is respect for the vehicle that makes the journey possible.',
     self: 'Breath, sleep, food, posture, and the body’s signals of stress and rest.',
@@ -158,15 +158,15 @@ export const LESSONS = [
   },
   {
     key: 'brahman',
-    title: 'Brahman (Ultimate reality)',
+    title: 'Brahman (Ultimate Reality)',
     subtitle: 'What pervades all',
     about: "The one reality present in everything, including you. It is what connects the whole chariot, the road and every traveller.",
     sanskrit: 'ब्रह्मन्',
     name: 'Brahman',
-    english: 'The ultimate reality that pervades all',
+    english: 'The ultimate reality',
     role: 'Not one more object on the road: the reality in which every object appears.',
     teaching:
-      'Brahman is the one consciousness that pervades the chariot, the horses, the road and the sun alike. The Isha Upanishad begins: all this is to be clothed by the Lord. Press “Reveal Brahman” and every part of the scene glows with the same light.',
+      'Brahman is the one consciousness that pervades the chariot, the horses, the road and the sun alike. The Isha Upanishad begins: all this is to be clothed by the Lord. Look up from the road, and every part of the scene glows with the same light.',
     self: 'The awareness shared by all experience, the common ground beneath “me” and “you”.',
     world: 'The one reality that underlies the many: the unity that makes compassion and understanding possible.',
     quote: {

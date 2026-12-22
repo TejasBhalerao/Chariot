@@ -18,6 +18,34 @@ let tourTimer = null;
 let tourAudio = null;
 let inTourStep = false; // true while the tour itself opens a lesson
 let tourPaused = false;
+let tourRemainingMs = null; // time left in the current part's fallback timer, set when paused
+let tourStepEnd = 0; // when that timer will fire
+let tourAdvance = null; // moves the tour to the next part
+// Quiet background music, always on. It loops from the first click or key press,
+// because browsers block audio until the visitor interacts with the page.
+const bgMusic = new Audio('audio/tour/bg.mp3');
+bgMusic.loop = true;
+bgMusic.volume = 0.18;
+let bgMuted = false;
+// Keep trying on each click, tap or key press until the music is actually playing.
+// Chrome blocks sound until the visitor interacts, and a blocked attempt must not stop the retries.
+function startBgMusic() {
+  if (bgMuted || !bgMusic.paused) return;
+  bgMusic.play().catch(() => {});
+}
+['pointerdown', 'keydown', 'touchend'].forEach((type) => window.addEventListener(type, startBgMusic));
+bgMusic.addEventListener('playing', () => {
+  ['pointerdown', 'keydown', 'touchend'].forEach((type) => window.removeEventListener(type, startBgMusic));
+});
+
+function setBgMuted(muted) {
+  bgMuted = muted;
+  if (muted) bgMusic.pause();
+  else bgMusic.play().catch(() => {});
+  const btn = $('btn-audio');
+  btn.setAttribute('aria-pressed', String(!muted));
+  btn.setAttribute('aria-label', muted ? 'Turn background music on' : 'Turn background music off');
+}
 
 function themeForNow() {
   const h = new Date().getHours();
@@ -52,7 +80,9 @@ function setBrahman(next) {
 
 // Display order in the side list. '---' marks a divider between groups.
 const JOURNEY_ORDER = [
-  'atman', 'buddhi', 'manas', 'indriyas', 'sharira',
+  'atman',
+  '---',
+  'buddhi', 'manas', 'indriyas', 'sharira',
   '---',
   'vishaya', 'samsara', 'moksha',
   '---',
@@ -160,7 +190,7 @@ function tourDuration(line) {
 // state: 'off' | 'playing' | 'paused'
 function setTourUi(state) {
   const btn = $('btn-tour');
-  const labels = { off: '▶ Play tour', playing: '❚❚ Pause tour', paused: '▶ Resume tour' };
+  const labels = { off: '▶ Begin Journey', playing: '❚❚ Pause Journey', paused: '▶ Resume Journey' };
   btn.textContent = labels[state];
   btn.setAttribute('aria-pressed', String(state === 'playing'));
   // The tooltip card carries the text, so the separate caption strip stays hidden.
@@ -175,27 +205,45 @@ function stopTour() {
     tourAudio = null;
   }
   tourPaused = false;
+  tourRemainingMs = null;
   if (tourIndex !== -1) {
     tourIndex = -1;
     setTourUi('off');
   }
 }
 
-// Pause keeps the current part on screen. Resume replays that part from its start.
+// Pause keeps the current part where it is. Resume carries on from that point.
 function toggleTourPause() {
   if (tourIndex === -1) {
     startTour();
     return;
   }
   if (tourPaused) {
-    tourPlay(tourIndex);
+    resumeTour();
     return;
   }
   tourPaused = true;
-  clearTimeout(tourTimer);
-  tourTimer = null;
+  if (tourTimer) {
+    tourRemainingMs = Math.max(0, tourStepEnd - Date.now());
+    clearTimeout(tourTimer);
+    tourTimer = null;
+  }
   if (tourAudio) tourAudio.pause();
   setTourUi('paused');
+}
+
+function resumeTour() {
+  tourPaused = false;
+  setTourUi('playing');
+  if (tourAudio) tourAudio.play().catch(() => {});
+  // Audio clears this timer as soon as it plays. Without audio, the timer finishes the part.
+  if (tourRemainingMs !== null) startStepTimer(tourRemainingMs);
+}
+
+function startStepTimer(ms) {
+  clearTimeout(tourTimer);
+  tourStepEnd = Date.now() + ms;
+  tourTimer = setTimeout(tourAdvance, ms);
 }
 
 function tourPlay(i) {
@@ -210,6 +258,7 @@ function tourPlay(i) {
   }
   tourIndex = i;
   tourPaused = false;
+  tourRemainingMs = null;
   const step = TOUR[i];
   setTourUi('playing');
   // Each part opens its normal tooltip card, the same as a manual pick.
@@ -218,20 +267,20 @@ function tourPlay(i) {
   inTourStep = false;
 
   let advanced = false;
-  const advance = () => {
+  tourAdvance = () => {
     if (advanced || tourIndex !== i) return;
     advanced = true;
     clearTimeout(tourTimer);
     tourTimer = setTimeout(() => tourPlay(i + 1), 900);
   };
-  tourTimer = setTimeout(advance, tourDuration(step.line));
 
   // Use the narrated file when it exists. Playing cancels the fallback timer.
   const audio = new Audio(`audio/tour/${step.key}.mp3`);
   audio.addEventListener('playing', () => clearTimeout(tourTimer));
-  audio.addEventListener('ended', advance);
+  audio.addEventListener('ended', () => tourAdvance());
   tourAudio = audio;
   audio.play().catch(() => {}); // no file yet, or blocked: the timer carries the step
+  startStepTimer(tourDuration(step.line));
 }
 
 function startTour() {
@@ -248,14 +297,16 @@ function onScenePick(key) {
   if (index !== undefined) openLesson(index);
 }
 
+// Recentre goes back to the start view (the Atman camera angle), with no card open.
 function resetPov() {
   closeLesson();
-  scene?.reset();
+  scene?.focus('atman');
 }
 
 function bindControls() {
   $('btn-theme').addEventListener('click', () => setTheme(theme === 'dark' ? 'light' : 'dark', true));
   $('btn-reset').addEventListener('click', resetPov);
+  $('btn-audio').addEventListener('click', () => setBgMuted(!bgMuted));
   $('btn-tour').addEventListener('click', toggleTourPause);
   $('lesson-close').addEventListener('click', closeLesson);
   $('btn-prev').addEventListener('click', () => step(-1));
@@ -310,6 +361,8 @@ function init() {
 
   // Landing camera sits at the Atman view, but no lesson card is opened or selected.
   scene?.focus('atman');
+  // Background music starts by default. Browsers may block this until the first interaction.
+  if (!bgMuted) bgMusic.play().catch(() => {});
   requestAnimationFrame(() => $('loader').classList.add('done'));
 }
 

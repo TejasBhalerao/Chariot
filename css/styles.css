@@ -229,6 +229,22 @@ kbd {
   border-radius: 50%;
 }
 .theme-btn svg { width: 22px; height: 22px; }
+
+.audio-btn {
+  position: fixed;
+  top: 16px;
+  right: 74px;
+  z-index: 10;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.audio-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.audio-btn .icon-sound-off { display: none; }
+.audio-btn[aria-pressed="false"] .icon-sound-on { display: none; }
+.audio-btn[aria-pressed="false"] .icon-sound-off { display: block; }
 .theme-btn .icon-moon { display: none; }
 [data-theme="dark"] .theme-btn .icon-sun { display: none; }
 [data-theme="dark"] .theme-btn .icon-moon { display: block; }
@@ -282,15 +298,17 @@ kbd {
   color: var(--accent);
 }
 .lens p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text); }
-.quote { margin: 0 0 12px; }
-.quote blockquote {
-  margin: 0;
+.quote {
+  margin: 0 0 12px;
   padding-left: 12px;
   border-left: 2px solid var(--accent);
+}
+.quote blockquote {
+  margin: 0;
   font: italic 500 15px/1.45 var(--serif);
   color: var(--text);
 }
-.quote figcaption { margin: 6px 0 0 14px; font-size: 11px; color: var(--muted); }
+.quote figcaption { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
 .reflect { margin: 0 0 14px; font-size: 13px; line-height: 1.5; }
 .reflect strong { color: var(--accent); }
 .lesson-nav { display: flex; justify-content: space-between; gap: 8px; }
@@ -408,6 +426,7 @@ kbd {
   .journey-name { font-size: 12px; padding-right: 4px; }
 
   .theme-btn { top: 12px; right: 12px; }
+  .audio-btn { top: 12px; right: 70px; }
 
   .lesson {
     top: auto;
