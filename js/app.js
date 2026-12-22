@@ -2,6 +2,8 @@ import { createScene } from './scene.js';
 import { LESSONS, LESSON_INDEX } from './content.js';
 import { buildDock, setDockActive, setDockProgress, DOCK_KEYS } from './dock.js';
 import { TOUR } from './tour-script.js';
+import { getLang, setLang, t } from './i18n.js';
+import { LESSON_MR } from './content-mr.js';
 
 const $ = (id) => document.getElementById(id);
 const DARK_FROM_HOUR = 18; // dark from 6 PM ...
@@ -57,9 +59,16 @@ function setBgMuted(muted) {
   bgMuted = muted;
   if (muted) bgMusic.pause();
   else bgMusic.play().catch(() => {});
-  const btn = $('btn-audio');
-  btn.setAttribute('aria-pressed', String(!muted));
-  btn.setAttribute('aria-label', muted ? 'Turn background music on' : 'Turn background music off');
+  $('btn-audio').setAttribute('aria-pressed', String(!muted));
+  syncMusicLabel();
+}
+
+function syncMusicLabel() {
+  $('btn-audio').setAttribute('aria-label', bgMuted ? t('musicOn') : t('musicOff'));
+}
+
+function syncThemeLabel() {
+  $('btn-theme').setAttribute('aria-label', theme === 'dark' ? t('themeToLight') : t('themeToDark'));
 }
 
 function themeForNow() {
@@ -71,7 +80,7 @@ function setTheme(next, byUser = false) {
   if (byUser) manualTheme = true;
   theme = next;
   document.documentElement.dataset.theme = next;
-  $('btn-theme').setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  syncThemeLabel();
   scene?.setTheme(next);
 }
 
@@ -125,17 +134,60 @@ function dockStep(delta) {
   openLesson(LESSON_INDEX[DOCK_KEYS[next]]);
 }
 
+// Writes the card text for a lesson in the current language. English is the fallback for any missing Marathi field.
+function fillLesson(index) {
+  const L = LESSONS[index];
+  const m = getLang() === 'mr' ? LESSON_MR[L.key] ?? {} : {};
+  $('lesson-title').textContent = m.title ?? L.title ?? `${L.name} — ${L.english}`;
+  $('lesson-role').textContent = m.subtitle ?? L.subtitle;
+  $('lesson-about').textContent = m.about ?? L.about;
+  $('lesson-quote').textContent = m.quote ?? L.quote.text;
+  $('lesson-source').textContent = `— ${m.source ?? L.quote.source}`;
+}
+
+// Sets every piece of interface text to the current language.
+function applyLanguage() {
+  const lang = getLang();
+  document.documentElement.lang = lang;
+  document.title = t('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-attrs]').forEach((el) => {
+    for (const pair of el.dataset.i18nAttrs.split(';')) {
+      const [attr, key] = pair.split('=');
+      el.setAttribute(attr.trim(), t(key.trim()));
+    }
+  });
+  syncThemeLabel();
+  syncMusicLabel();
+  document.querySelectorAll('.item-card').forEach((card, i) => {
+    card.setAttribute('aria-label', `${card.querySelector('.card-label').textContent}, ${t('lesson')} ${i + 1}`);
+  });
+  setTourUi(tourState());
+  if (openIndex >= 0) fillLesson(openIndex);
+  // One button: it shows the language you are in, and a click switches to the other.
+  $('lang-label').textContent = lang === 'en' ? 'EN' : 'MR';
+  $('btn-lang').setAttribute('aria-label', lang === 'en' ? t('toMarathi') : t('toEnglish'));
+}
+
+function setLanguage(code) {
+  setLang(code);
+  applyLanguage();
+}
+
+function tourState() {
+  if (tourIndex === -1) return 'off';
+  return tourPaused ? 'paused' : 'playing';
+}
+
 function openLesson(index) {
   if (index < 0 || index >= LESSONS.length) return;
   if (!inTourStep) stopTour(); // a manual choice ends the tour
   openIndex = index;
   const L = LESSONS[index];
 
-  $('lesson-title').textContent = L.title ?? `${L.name} — ${L.english}`;
-  $('lesson-role').textContent = L.subtitle;
-  $('lesson-about').textContent = L.about;
-  $('lesson-quote').textContent = L.quote.text;
-  $('lesson-source').textContent = `— ${L.quote.source}`;
+  fillLesson(index);
 
   $('lesson').classList.remove('is-hidden');
   markJourney(index);
@@ -181,7 +233,7 @@ function tourDuration(line) {
 // state: 'off' | 'playing' | 'paused'
 function setTourUi(state) {
   const btn = $('btn-tour');
-  const parts = { off: ['▶', 'Begin journey'], playing: ['❚❚', 'Pause journey'], paused: ['▶', 'Resume journey'] };
+  const parts = { off: ['▶', t('begin')], playing: ['❚❚', t('pause')], paused: ['▶', t('resume')] };
   const [icon, word] = parts[state];
   // The play/pause icon is drawn smaller than the words, inside the button's SVG label.
   const label = $('tour-label');
@@ -313,6 +365,7 @@ function bindControls() {
   $('btn-audio').addEventListener('click', () => setBgMuted(!bgMuted));
   $('btn-tour').addEventListener('click', toggleTourPause);
   $('lesson-close').addEventListener('click', closeLesson);
+  $('btn-lang').addEventListener('click', () => setLanguage(getLang() === 'en' ? 'mr' : 'en'));
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -333,7 +386,6 @@ function bindControls() {
 function init() {
   theme = themeForNow();
   document.documentElement.dataset.theme = theme;
-  $('btn-theme').setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
 
   try {
     scene = createScene($('scene'), {
@@ -358,6 +410,7 @@ function init() {
   requestAnimationFrame(tickProgress);
   buildDock({ onPick: (key) => openLesson(LESSON_INDEX[key]), onPrev: () => dockStep(-1), onNext: () => dockStep(1) });
   bindControls();
+  applyLanguage();
   setMode(mode);
   setPaused(paused);
   setBrahman(brahmanOn);

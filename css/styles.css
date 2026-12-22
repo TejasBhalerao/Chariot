@@ -138,6 +138,33 @@ kbd {
 #loader .loader-note { font: 13px var(--sans); opacity: 0.7; max-width: 360px; }
 #loader.done { opacity: 0; pointer-events: none; }
 
+/* ---- Language toggle (top-right, beside the sound button) ------------- */
+
+.lang-btn {
+  position: fixed;
+  top: 16px;
+  right: 132px;
+  z-index: 10;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+/* Marathi (Devanagari) needs its own face; the Latin fonts do not include it. */
+html:lang(mr),
+html:lang(mr) body,
+html:lang(mr) button,
+html:lang(mr) select,
+html:lang(mr) h2,
+html:lang(mr) blockquote {
+  font-family: 'Noto Sans Devanagari', var(--sans);
+}
+
 /* ---- Theme toggle (top-right) ---------------------------------------- */
 
 .theme-btn {
@@ -324,6 +351,7 @@ kbd {
   .audio-btn { top: auto; bottom: auto; left: auto; width: 40px; height: 40px; right: 10px; }
   .audio-btn { bottom: 140px; }
   .theme-btn { bottom: 188px; }
+  .lang-btn { top: auto; right: 10px; bottom: 236px; width: 40px; height: 40px; font-size: 12px; }
 
   .lesson {
     top: 12px;
