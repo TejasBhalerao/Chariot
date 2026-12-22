@@ -1,193 +1,245 @@
-import { createScene } from './scene.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LESSONS, LESSON_INDEX } from './content.js';
 
 const $ = (id) => document.getElementById(id);
 const THEME_KEY = 'ratha-kalpana-theme';
+const MODEL_URL = 'images/chariot.glb';
 
-let scene = null;
-let openIndex = -1;
+/*
+ * Where each part sits on the model, written in the model's own space as
+ * [x, y, z]: x across the chariot, y from the horses (-) to the canopy (+),
+ * z up from the ground. Tune these here if a point sits in the wrong place.
+ */
+const ANCHORS = {
+  atman: [0.0, 0.30, 0.80],     // the rider in the chariot (Arjuna)
+  buddhi: [0.0, -0.05, 0.78],   // the charioteer's seat (Krishna)
+  manas: [0.0, -0.35, 0.62],    // the reins
+  indriyas: [0.0, -0.75, 0.45], // the horses
+  sharira: [0.0, 0.20, 0.45],   // the chariot body
+  samsara: [-0.30, 0.10, 0.30], // the wheel
+  vishaya: [0.0, -1.60, 0.02],  // the road ahead
+  moksha: [0.0, 0.25, 1.20],    // the canopy, the destination
+  brahman: [0.0, 0.0, 1.45],    // above it all, pervading
+};
+
+// Landing view: from behind the rider's seat, looking over the horses.
+const HOME = { pos: [0.0, 1.0, -2.9], target: [0.0, 0.55, 0.0] };
+
+const COLORS = {
+  light: { bg: 0xefe2c4, ground: 0xd9bb8c },
+  dark: { bg: 0x15100a, ground: 0x3a2c1e },
+};
+
 let theme = 'light';
-let mode = 'controlled';
-let paused = false;
-let brahmanOn = false;
+let openKey = null;
+let model = null;
+const spots = [];
+
+/* ---- Scene ----------------------------------------------------------- */
+
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 100);
+
+scene.add(new THREE.HemisphereLight(0xfff3d8, 0x6b4a2a, 1.7));
+const sun = new THREE.DirectionalLight(0xffe2b0, 2.4);
+sun.position.set(3, 5, 2);
+scene.add(sun);
+
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(14, 64),
+  new THREE.MeshStandardMaterial({ roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 1.2;
+controls.maxDistance = 7;
+controls.maxPolarAngle = Math.PI * 0.49; // stay above the ground
+controls.enablePan = false;
+
+function resetView() {
+  camera.position.set(...HOME.pos);
+  controls.target.set(...HOME.target);
+  controls.update();
+}
+
+/* ---- Theme ----------------------------------------------------------- */
 
 function setTheme(next) {
   theme = next;
   document.documentElement.dataset.theme = next;
   localStorage.setItem(THEME_KEY, next);
+  scene.background = new THREE.Color(COLORS[next].bg);
+  ground.material.color.setHex(COLORS[next].ground);
   $('btn-theme').setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-  scene?.setTheme(next);
 }
 
-function setMode(next) {
-  mode = next;
-  const btn = $('btn-mode');
-  btn.textContent = mode === 'controlled' ? 'Mode: Controlled Mind' : 'Mode: Uncontrolled Senses';
-  btn.classList.toggle('active', mode === 'uncontrolled');
-  scene?.setMode(mode);
+/* ---- Numbered points ------------------------------------------------- */
+
+// Model space (x, y forward-back, z up) -> three.js space (y up).
+function toScene([x, y, z]) {
+  return new THREE.Vector3(x, z, -y);
 }
 
-function setPaused(next) {
-  paused = next;
-  const btn = $('btn-pause');
-  btn.textContent = paused ? 'Resume journey' : 'Pause journey';
-  btn.setAttribute('aria-pressed', String(paused));
-  scene?.setPaused(paused);
-}
-
-function setBrahman(next) {
-  brahmanOn = next;
-  const btn = $('btn-brahman');
-  btn.textContent = brahmanOn ? 'Hide Brahman' : 'Reveal Brahman';
-  btn.setAttribute('aria-pressed', String(brahmanOn));
-  scene?.setBrahman(brahmanOn);
-}
-
-function buildJourney() {
-  const list = $('journey');
-  LESSONS.forEach((lesson, i) => {
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'journey-btn';
-    btn.dataset.index = i;
-    btn.setAttribute('aria-current', 'false');
-
-    const num = document.createElement('span');
-    num.className = 'journey-num';
-    num.textContent = String(i + 1);
-
-    const text = document.createElement('span');
-    text.className = 'journey-text';
-    const name = document.createElement('span');
-    name.className = 'journey-name';
-    name.textContent = `${lesson.name}`;
-    const sub = document.createElement('span');
-    sub.className = 'journey-sub';
-    sub.textContent = lesson.english;
-    text.append(name, sub);
-
-    btn.append(num, text);
-    btn.addEventListener('click', () => openLesson(i));
-    li.appendChild(btn);
-    list.appendChild(li);
+function buildSpots() {
+  LESSONS.forEach((L, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'spot';
+    b.textContent = String(i + 1);
+    b.setAttribute('aria-label', `${L.name}: ${L.english}`);
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleTip(L.key, b);
+    });
+    $('points').appendChild(b);
+    spots.push({ key: L.key, el: b, pos: toScene(ANCHORS[L.key]) });
   });
 }
 
-function markJourney(index) {
-  document.querySelectorAll('.journey-btn').forEach((btn) => {
-    btn.setAttribute('aria-current', String(Number(btn.dataset.index) === index));
-  });
-}
-
-function openLesson(index) {
-  if (index < 0 || index >= LESSONS.length) return;
-  openIndex = index;
-  const L = LESSONS[index];
-
-  $('lesson-count').textContent = `Lesson ${index + 1} of ${LESSONS.length}`;
-  $('lesson-title').textContent = `${L.name} — ${L.english}`;
-  $('lesson-sanskrit').textContent = L.sanskrit;
-  $('lesson-role').textContent = L.role;
-  $('lesson-teaching').textContent = L.teaching;
-  $('lesson-self').textContent = L.self;
-  $('lesson-world').textContent = L.world;
-  $('lesson-quote').textContent = L.quote.text;
-  $('lesson-source').textContent = `— ${L.quote.source}`;
-  $('lesson-reflect').textContent = L.reflect;
-
-  $('btn-prev').disabled = index === 0;
-  $('btn-next').disabled = index === LESSONS.length - 1;
-
-  $('lesson').classList.remove('is-hidden');
-  markJourney(index);
-  scene?.focus(L.key);
-  if (L.key === 'brahman' && !brahmanOn) setBrahman(true);
-}
-
-function closeLesson() {
-  openIndex = -1;
-  $('lesson').classList.add('is-hidden');
-  markJourney(-1);
-}
-
-function step(delta) {
-  if (openIndex === -1) return;
-  openLesson(openIndex + delta);
-}
-
-function onScenePick(key) {
-  if (!key) {
-    closeLesson();
-    return;
+const _v = new THREE.Vector3();
+function placeSpots() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  for (const s of spots) {
+    _v.copy(s.pos).project(camera);
+    const visible = _v.z < 1 && _v.x > -1.05 && _v.x < 1.05 && _v.y > -1.05 && _v.y < 1.05;
+    s.el.style.display = visible ? '' : 'none';
+    if (!visible) continue;
+    s.x = (_v.x + 1) / 2 * w;
+    s.y = (1 - _v.y) / 2 * h;
+    s.el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`;
   }
-  const index = LESSON_INDEX[key];
-  if (index !== undefined) openLesson(index);
+  if (openKey) positionTip();
 }
 
-function resetPov() {
-  closeLesson();
-  scene?.reset();
+/* ---- Tooltip: opens only when a numbered point is clicked ------------ */
+
+function fillTip(L) {
+  $('tip-tag').textContent = `Part ${LESSON_INDEX[L.key] + 1} of ${LESSONS.length}`;
+  $('tip-title').textContent = L.name;
+  $('tip-sub').textContent = L.english;
+  $('tip-role').textContent = L.role;
+  $('tip-body').textContent = L.teaching;
+  $('tip-self').textContent = L.self;
+  $('tip-world').textContent = L.world;
+  $('tip-quote').textContent = `“${L.quote.text}” — ${L.quote.source}`;
 }
+
+function openTip(key) {
+  fillTip(LESSONS[LESSON_INDEX[key]]);
+  openKey = key;
+  $('tooltip').hidden = false;
+  spots.forEach((s) => s.el.classList.toggle('open', s.key === key));
+  positionTip();
+}
+
+function positionTip() {
+  const spot = spots.find((s) => s.key === openKey);
+  const tip = $('tooltip');
+  if (!spot || spot.x === undefined) return;
+  const w = tip.offsetWidth;
+  const h = tip.offsetHeight;
+  let left = spot.x + 22;
+  if (left + w > window.innerWidth - 12) left = spot.x - w - 22;
+  left = Math.max(12, Math.min(left, window.innerWidth - w - 12));
+  const top = Math.max(12, Math.min(spot.y - h / 2, window.innerHeight - h - 12));
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
+}
+
+function closeTip() {
+  openKey = null;
+  $('tooltip').hidden = true;
+  spots.forEach((s) => s.el.classList.remove('open'));
+}
+
+function toggleTip(key) {
+  if (openKey === key) return closeTip();
+  openTip(key);
+}
+
+/* ---- Input ----------------------------------------------------------- */
 
 function bindControls() {
   $('btn-theme').addEventListener('click', () => setTheme(theme === 'dark' ? 'light' : 'dark'));
-  $('btn-mode').addEventListener('click', () => setMode(mode === 'controlled' ? 'uncontrolled' : 'controlled'));
-  $('btn-pause').addEventListener('click', () => setPaused(!paused));
-  $('btn-brahman').addEventListener('click', () => setBrahman(!brahmanOn));
-  $('btn-reset').addEventListener('click', resetPov);
-  $('lesson-close').addEventListener('click', closeLesson);
-  $('btn-prev').addEventListener('click', () => step(-1));
-  $('btn-next').addEventListener('click', () => step(1));
+  $('btn-reset').addEventListener('click', () => { closeTip(); resetView(); });
+  $('tip-close').addEventListener('click', closeTip);
+
+  // A press-and-release on the empty scene (no drag) closes the card.
+  let press = null;
+  renderer.domElement.addEventListener('pointerdown', (e) => { press = { x: e.clientX, y: e.clientY }; });
+  window.addEventListener('pointerup', (e) => {
+    if (!press) return;
+    const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+    press = null;
+    if (moved <= 6 && e.target === renderer.domElement) closeTip();
+  });
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    switch (k) {
-      case 'r': resetPov(); break;
-      case 'p': setPaused(!paused); break;
-      case 'b': setBrahman(!brahmanOn); break;
-      case 'm': setMode(mode === 'controlled' ? 'uncontrolled' : 'controlled'); break;
-      case 't': setTheme(theme === 'dark' ? 'light' : 'dark'); break;
-      case 'Escape': closeLesson(); break;
-      case 'ArrowLeft': step(-1); break;
-      case 'ArrowRight': step(1); break;
-      default: return;
-    }
+    if (k === 'r') { closeTip(); resetView(); }
+    else if (k === 't') setTheme(theme === 'dark' ? 'light' : 'dark');
+    else if (k === 'Escape') closeTip();
+    else return;
     e.preventDefault();
   });
+
+  window.addEventListener('resize', () => {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    closeTip();
+  });
+}
+
+/* ---- Start ----------------------------------------------------------- */
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+  placeSpots();
 }
 
 function init() {
   const saved = localStorage.getItem(THEME_KEY);
-  theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  document.documentElement.dataset.theme = theme;
-  $('btn-theme').setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  setTheme(saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
-  try {
-    scene = createScene($('scene'), {
-      onPick: onScenePick,
-      onCycle: (n) => { $('cycle').textContent = `Samsara · cycle ${n}`; },
-    });
-  } catch (err) {
-    $('loader').querySelector('p').textContent = 'This lesson needs WebGL, which this browser could not start.';
-    $('loader').querySelector('.loader-note').textContent = String(err.message || err);
-    console.error(err);
-    return;
-  }
-
-  scene.setTheme(theme);
-  scene.setMode(mode);
-  scene.setPaused(paused);
-  scene.setBrahman(brahmanOn);
-
-  buildJourney();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  buildSpots();
   bindControls();
-  setMode(mode);
-  setPaused(paused);
-  setBrahman(brahmanOn);
+  resetView();
+  animate();
 
-  requestAnimationFrame(() => $('loader').classList.add('done'));
+  const hideLoader = () => $('loader').classList.add('done');
+  new GLTFLoader().load(
+    MODEL_URL,
+    (gltf) => {
+      model = gltf.scene;
+      scene.add(model);
+      hideLoader();
+    },
+    undefined,
+    (err) => {
+      console.error(err);
+      $('loader').querySelector('p').textContent = 'The chariot could not be loaded.';
+    }
+  );
 }
 
 init();

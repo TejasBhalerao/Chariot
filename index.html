@@ -4,85 +4,62 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ratha Kalpana — The Chariot of the Self</title>
-  <meta name="description" content="An interactive 3D learning tool that reads the human and the world through the Katha Upanishad's chariot metaphor." />
+  <meta name="description" content="An interactive learning tool that reads the human and the world through the Katha Upanishad's chariot metaphor." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
     }
-  }
   </script>
 </head>
 <body>
-  <div id="scene" aria-label="3D view of the chariot, from the rider's seat"></div>
+  <main id="stage" aria-label="The chariot model. Drag to turn it and scroll to zoom. Click a numbered point to learn about that part.">
+    <div id="points"></div>
+  </main>
 
-  <div id="loader" role="status">
-    <p>Loading the chariot…</p>
-    <p class="loader-note">If this stays here, check your connection, or serve the folder locally (see README).</p>
-  </div>
+  <div class="panel hint" id="hint">Drag to turn · scroll to zoom · R to reset</div>
 
-  <header class="panel brand">
-    <p class="eyebrow">Katha Upanishad · 1.3.3–7</p>
-    <h1>Ratha Kalpana</h1>
-    <p class="sub">The chariot of the self: a 3D lens on the human and the world.</p>
-    <ol class="journey" id="journey" aria-label="Lessons in order"></ol>
-    <p class="keys">
-      Drag to look · scroll to zoom · click any part to learn.<br />
-      <kbd>R</kbd> my POV · <kbd>P</kbd> pause · <kbd>B</kbd> Brahman · <kbd>M</kbd> mind/senses · <kbd>T</kbd> theme · <kbd>←</kbd> <kbd>→</kbd> lessons
-    </p>
-    <p class="fine">An interpretive learning aid. Teachings are paraphrased, not a scholarly edition.</p>
-  </header>
-
-  <button class="panel icon-btn theme-btn" id="btn-theme" type="button" aria-label="Switch to dark mode" title="Light / dark (T)">
-    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M5.2 18.8l1.6-1.6M17.2 6.8l1.6-1.6" /></svg>
-    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
+  <button id="btn-theme" class="panel icon-btn theme-btn" type="button" aria-label="Switch to dark mode">
+    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+    </svg>
   </button>
 
-  <aside id="lesson" class="panel lesson is-hidden" aria-live="polite" aria-labelledby="lesson-title">
-    <button class="icon-btn small close" id="lesson-close" type="button" aria-label="Close lesson">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  <button id="btn-reset" class="panel fab" type="button" aria-label="Reset view" title="Reset view (R)">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="7"></circle>
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+      <circle class="fill" cx="12" cy="12" r="2"></circle>
+    </svg>
+  </button>
+
+  <aside id="tooltip" class="panel tooltip" role="dialog" aria-live="polite" hidden>
+    <button id="tip-close" class="icon-btn small close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
     </button>
-    <p class="eyebrow" id="lesson-count"></p>
-    <h2 id="lesson-title"></h2>
-    <p class="sanskrit" id="lesson-sanskrit" lang="sa"></p>
-    <p class="role" id="lesson-role"></p>
-    <p class="body" id="lesson-teaching"></p>
-    <div class="lens">
-      <div>
-        <h3>Within you</h3>
-        <p id="lesson-self"></p>
-      </div>
-      <div>
-        <h3>In the world</h3>
-        <p id="lesson-world"></p>
-      </div>
+    <p id="tip-tag" class="tip-tag"></p>
+    <h2 id="tip-title" class="tip-title"></h2>
+    <p id="tip-sub" class="tip-sub"></p>
+    <p id="tip-role" class="tip-role"></p>
+    <p id="tip-body" class="tip-body"></p>
+    <div class="tip-lens">
+      <p><strong>Within you.</strong> <span id="tip-self"></span></p>
+      <p><strong>In the world.</strong> <span id="tip-world"></span></p>
     </div>
-    <figure class="quote">
-      <blockquote id="lesson-quote"></blockquote>
-      <figcaption id="lesson-source"></figcaption>
-    </figure>
-    <p class="reflect"><strong>Reflect:</strong> <span id="lesson-reflect"></span></p>
-    <nav class="lesson-nav" aria-label="Lesson navigation">
-      <button class="btn" id="btn-prev" type="button">← Previous</button>
-      <button class="btn primary" id="btn-next" type="button">Next →</button>
-    </nav>
+    <p id="tip-quote" class="tip-quote"></p>
   </aside>
 
-  <div class="panel controls">
-    <button class="btn" id="btn-mode" type="button">Mode: Controlled Mind</button>
-    <button class="btn" id="btn-pause" type="button" aria-pressed="false">Pause journey</button>
-    <button class="btn" id="btn-brahman" type="button" aria-pressed="false">Reveal Brahman</button>
-    <span class="cycle" id="cycle">Samsara · cycle 1</span>
-  </div>
-
-  <button class="panel fab" id="btn-reset" type="button" title="Back to my POV (R)" aria-label="Reset view to my POV">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.2" class="fill" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
-  </button>
+  <div id="loader"><p>Loading the chariot…</p></div>
 
   <script type="module" src="js/app.js"></script>
 </body>
