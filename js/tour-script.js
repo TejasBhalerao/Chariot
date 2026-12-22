@@ -1,12 +1,12 @@
 // Narration script for the guided tour (Play button, bottom centre).
 // Voice: a warm, calm, female narrator. Speak slowly, with short pauses between sentences.
-// Each line is shown as a caption while its lesson is open. When ElevenLabs audio exists at
+// Each line is read in the lesson card while its lesson is open. When ElevenLabs audio exists at
 // audio/tour/<key>.mp3, the tour plays that file and moves on when it ends.
 
 export const TOUR = [
   {
     key: 'atman',
-    line: "Let's imagine you are the rider, standing on a chariot that moves through the whole of your life. You are not the chariot. Your true self, the Atman, watches everything from within.",
+    line: "Let’s imagine you are the rider, standing on a chariot that moves through the whole of your life. You are not the chariot. Your true self, the Atman, watches everything from within.",
   },
   {
     key: 'buddhi',
