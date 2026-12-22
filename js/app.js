@@ -93,6 +93,11 @@ function setBrahman(next) {
   scene?.setBrahman(brahmanOn);
 }
 
+// Brahman lesson only: the scene zooms out to the Earth and galaxy.
+function setCosmos(on) {
+  scene?.setCosmos(on);
+}
+
 // Display order in the side list. '---' marks a divider between groups.
 const JOURNEY_ORDER = [
   'atman',
@@ -136,6 +141,7 @@ function openLesson(index) {
   markJourney(index);
   scene?.focus(L.key);
   if (L.key === 'brahman' && !brahmanOn) setBrahman(true);
+  setCosmos(L.key === 'brahman');
 }
 
 function closeLesson() {
