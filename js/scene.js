@@ -12,7 +12,7 @@ export const VIEWS = {
   vishaya: { eye: [6.5, 4.5, -2.0], look: [0.0, 0.2, -14.0] },
   samsara: { eye: [11.8, 8.1, 15.8], look: [0.0, 0.3, -6.0] },
   moksha: { eye: [0.0, 6.0, -58.0], look: [0.0, 10.0, -145.0] },
-  brahman: { eye: [0.0, 18.0, 60.0], look: [0.0, 10.0, -20.0] },
+  brahman: { eye: [-150.0, 330.0, 900.0], look: [-150.0, 60.0, -300.0] },
 };
 
 /** Landing view: the rider's own seat, looking down the road toward the horses. */
@@ -77,7 +77,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 400);
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 5000);
   camera.position.set(...POV.eye);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -355,6 +355,53 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
   const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
   scene.add(new THREE.Points(starGeo, starMat));
+
+  // Brahman view only: a stylised Earth, its cloud layer, and a spiral galaxy far behind the road.
+  const cosmos = new THREE.Group();
+  cosmos.visible = false;
+  scene.add(cosmos);
+  const earth = new THREE.Mesh(
+    new THREE.SphereGeometry(6, 48, 32),
+    new THREE.MeshBasicMaterial({ color: 0x3fa6ff, fog: false })
+  );
+  earth.position.set(-150, 60, -300);
+  cosmos.add(earth);
+  const clouds = new THREE.Mesh(
+    new THREE.SphereGeometry(6.8, 48, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false, fog: false })
+  );
+  clouds.position.copy(earth.position);
+  cosmos.add(clouds);
+  // Soft blue halo around Earth: a slightly larger back-face sphere, added blend.
+  const earthHalo = new THREE.Mesh(
+    new THREE.SphereGeometry(7.6, 48, 32),
+    new THREE.MeshBasicMaterial({ color: 0x5ab4ff, side: THREE.BackSide, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+  );
+  earthHalo.position.copy(earth.position);
+  earthHalo.renderOrder = -1; // draw the halo before Earth so Earth stays bright
+  cosmos.add(earthHalo);
+  const galaxyPts = 3200;
+  const galaxyPos = new Float32Array(galaxyPts * 3);
+  for (let i = 0; i < galaxyPts; i++) {
+    const r = Math.pow(Math.random(), 0.7) * 150;
+    const arm = (i % 2) * Math.PI;
+    const a = arm + r * 0.045 + (Math.random() - 0.5) * 0.5;
+    const spread = (Math.random() - 0.5) * (6 + r * 0.05);
+    galaxyPos[i * 3] = Math.cos(a) * r;
+    galaxyPos[i * 3 + 1] = spread * 0.3;
+    galaxyPos[i * 3 + 2] = Math.sin(a) * r;
+  }
+  const galaxyGeo = new THREE.BufferGeometry();
+  galaxyGeo.setAttribute('position', new THREE.BufferAttribute(galaxyPos, 3));
+  const galaxy = new THREE.Points(
+    galaxyGeo,
+    new THREE.PointsMaterial({ color: 0xffe9a8, size: 2.6, sizeAttenuation: true, transparent: true, opacity: 0.95, depthWrite: false, fog: false })
+  );
+  galaxy.position.set(-150, 60, -300);
+  galaxy.rotation.set(0.5, 0, 0.3);
+  galaxy.scale.setScalar(2.2);
+  galaxy.visible = false; // off for now
+  cosmos.add(galaxy);
 
   // ---- Chariot ----------------------------------------------------------
   const chariot = new THREE.Group();
@@ -879,11 +926,34 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     level: 0,
     brahmanTarget: 0,
     brahman: 0,
+    cosmosTarget: 0,
+    cosmos: 0,
     distance: 0,
     cycle: 1,
     anim: 0,         // animation clock; freezes while paused
   };
   const tmpGlow = new THREE.Color();
+  const SPACE_BLACK = new THREE.Color(0x03050b);
+
+  // Brahman: the whole scene (road, hills, chariot, sky) becomes one group that shrinks to a
+  // dot at Earth's place inside the galaxy. Lights and the camera stay at scene level.
+  const world = new THREE.Group();
+  for (const child of [...scene.children]) {
+    if (child === camera || child === cosmos || child.isLight) continue;
+    world.add(child);
+  }
+  scene.add(world);
+  const earthSpot = new THREE.Vector3(-150, 60, -300);
+  // Remember each road-world material's own opacity so it can fade out and back.
+  const worldMats = [];
+  world.traverse((o) => {
+    const list = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+    for (const m of list) if (!worldMats.some((w) => w.m === m)) worldMats.push({ m, o: m.opacity, t: m.transparent });
+  });
+  const smooth = (a, b, x) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
 
   let last = performance.now();
   function frame(now) {
@@ -897,6 +967,27 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     state.wild += (state.wildTarget - state.wild) * ease(3);
     state.level += (state.levelTarget - state.level) * ease(2.5);
     state.brahman += (state.brahmanTarget - state.brahman) * ease(3);
+    // The Brahman zoom follows the open lesson (setCosmos), not the glow latch.
+    state.cosmos += (state.cosmosTarget - state.cosmos) * ease(state.cosmosTarget ? 0.8 : 3);
+    cosmos.visible = state.cosmos > 0.02;
+    world.scale.setScalar(1 - state.cosmos * 0.985);
+    world.position.copy(earthSpot).multiplyScalar(state.cosmos * 0.985);
+    // Google Earth style: the scene fades away as the camera leaves, and Earth fades in and grows.
+    const worldFade = 1 - smooth(0.25, 0.9, state.cosmos);
+    world.visible = worldFade > 0.01;
+    for (const w of worldMats) {
+      w.m.opacity = w.o * worldFade;
+      w.m.transparent = w.t || worldFade < 1;
+    }
+    const earthIn = smooth(0.35, 1, state.cosmos);
+    earth.scale.setScalar(0.25 + 0.75 * earthIn);
+    earth.material.opacity = earthIn;
+    earth.material.transparent = true;
+    clouds.scale.setScalar(0.25 + 0.75 * earthIn);
+    clouds.material.opacity = 0.1 * earthIn;
+    earthHalo.scale.setScalar(0.25 + 0.75 * earthIn);
+    earthHalo.material.opacity = 0.45 * earthIn;
+    galaxy.rotation.y = state.anim * 0.03;
     if (!state.paused) state.anim += dt;
 
     const t = state.anim;
@@ -973,7 +1064,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
 
     // Day and night blend.
     const L = state.level;
-    scene.background.copy(cDay.bg).lerp(cNight.bg, L);
+    scene.background.copy(cDay.bg).lerp(cNight.bg, L).lerp(SPACE_BLACK, state.cosmos);
     scene.fog.color.copy(cDay.fog).lerp(cNight.fog, L);
     scene.fog.density = lerp(DAY.fogDensity, NIGHT.fogDensity, L) * (1 + w * 0.35);
     hemi.color.copy(cDay.hemiSky).lerp(cNight.hemiSky, L);
@@ -1012,7 +1103,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   return {
     focus(key) {
       const v = VIEWS[key];
-      if (v) startTween(v.eye, v.look, 1.6);
+      if (v) startTween(v.eye, v.look, key === 'brahman' ? 6 : 1.6);
     },
     reset() {
       startTween(POV.eye, POV.look, 1.2);
@@ -1025,6 +1116,9 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     },
     setBrahman(on) {
       state.brahmanTarget = on ? 1 : 0;
+    },
+    setCosmos(on) {
+      state.cosmosTarget = on ? 1 : 0;
     },
     setTheme(theme) {
       state.levelTarget = theme === 'dark' ? 1 : 0;
