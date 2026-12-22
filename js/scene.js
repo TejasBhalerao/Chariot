@@ -222,14 +222,16 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   }, 1, 2);
   const treeMat = [0xffffff, 0xc9e3bd, 0xb4d6a4].map((tint) => new THREE.MeshStandardMaterial({ map: needleTex, color: tint, roughness: 0.95 }));
 
+  const clickables = [];
+
   // ---- Environment ------------------------------------------------------
   const ground3d = new THREE.Mesh(new THREE.PlaneGeometry(360, 360), ground);
   ground3d.rotation.x = -Math.PI / 2;
   ground3d.receiveShadow = true;
   scene.add(ground3d);
+  tag(ground3d, 'vishaya');
 
   // Clickable parts: every mesh with a partKey can be picked.
-  const clickables = [];
   function tag(obj, partKey) {
     obj.traverse((child) => {
       if (child.isMesh) {
@@ -297,6 +299,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     const hill = new THREE.Mesh(new THREE.ConeGeometry(28 + (i % 4) * 8, 16 + (i % 3) * 7, 40), hillMat);
     hill.position.set(Math.cos(angle) * r, 4, Math.sin(angle) * r - 15);
     scene.add(hill);
+    tag(hill, 'vishaya');
   }
 
   // Roadside milestones: the samsara loop.
@@ -319,6 +322,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     });
     prop.position.set(side * (9.5 + (i % 5) * 4.2), 0, -i * 6 + 20);
     scene.add(prop);
+    tag(prop, 'vishaya');
     milestones.push(prop);
   }
 
@@ -404,6 +408,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), gold);
     knob.position.set(x, 2.48, z);
     chariot.add(knob);
+    tag(knob, 'sharira');
   });
 
   const banners = [];
@@ -411,6 +416,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 3.6, 10), gold);
     pole.position.set(x, 3.8, 1.78);
     chariot.add(pole);
+    tag(pole, 'sharira');
 
     const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.72, 12, 3), saffronMat);
     banner.position.set(x, 5.15, 2.65);
@@ -448,7 +454,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     hub.rotation.z = Math.PI / 2;
     g.add(hub);
     g.position.set(x, 1.04, 0);
-    tag(g, 'samsara');
+    tag(g, 'sharira'); // the wheels are part of the chariot
     return g;
   }
   const leftWheel = createWheel(-1.98);
@@ -469,7 +475,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   bow.castShadow = true;
   bow.position.set(0.2, -0.4, 0.25); // inside the chariot, beside the quiver
   chariot.add(bow);
-  tag(bow, 'atman');
+  tag(bow, 'sharira');
 
   const stringGeo = new THREE.BufferGeometry().setFromPoints([
     bowTop,
@@ -494,7 +500,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   quiver.position.set(1.42, 1.95, 0.95);
   quiver.rotation.z = -0.22;
   chariot.add(quiver);
-  tag(quiver, 'atman');
+  tag(quiver, 'sharira');
+  quiver.traverse((c) => { if (c.isMesh) c.userData.alwaysGlow = true; }); // the quiver and arrows glow with Sharira even though they are wood/white
 
   // Golden canopy resting on top of the two flag poles, over the rider.
   const canopyTex = makeCanvasTexture((ctx, s) => {
@@ -523,7 +530,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   canopy.position.set(0, 5.25, 1.78);
   canopy.castShadow = true;
   chariot.add(canopy);
-  tag(canopy, 'atman');
+  tag(canopy, 'sharira');
 
   // Buddhi: Krishna, the charioteer.
   const krishna = new THREE.Group();
@@ -531,12 +538,20 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   seat.position.set(0, 1.28, -1.05);
   krishna.add(seat);
 
-  // Krishna wears a yellow pitambara (silk garment) and a gold crown band.
-  const pitambara = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.55, metalness: 0.05 });
+  // Krishna wears a pitambara (silk garment) in the same blue as his face and hands, and a gold crown band.
+  const pitambara = new THREE.MeshStandardMaterial({ color: 0x35688c, roughness: 0.55, metalness: 0.05 }); // same blue as Krishna's face and hands
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.46, 1.05, 16), pitambara);
   torso.position.set(0, 1.82, -1.05);
   torso.castShadow = true;
   krishna.add(torso);
+  // Dress trim to match Atman's layering: a yellow band at the top and a gold band at the hem.
+  const trimYellow = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6, side: THREE.DoubleSide });
+  const topBand = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.16, 16, 1, true), trimYellow);
+  topBand.position.set(0, 2.265, -1.05);
+  krishna.add(topBand);
+  const hemBand = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.49, 0.14, 16, 1, true), gold);
+  hemBand.position.set(0, 1.365, -1.05);
+  krishna.add(hemBand);
 
   const driverLimb = (a, b, r, mat) => {
     const dir = new THREE.Vector3().subVectors(b, a);
@@ -563,12 +578,9 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     driverArms.push({ arm, side, shoulder, wristPos });
   });
 
-  const shawl = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.08, 10, 22), pitambara);
-  shawl.position.set(0, 2.15, -1.05);
-  shawl.rotation.x = Math.PI / 2.2;
-  krishna.add(shawl);
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), skinMat);
+  const faceMat = new THREE.MeshStandardMaterial({ color: 0xd9a57a, roughness: 0.6 }); // natural skin tone, as the rider's
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), faceMat);
   head.position.set(0, 2.52, -1.05);
   head.castShadow = true;
   krishna.add(head);
@@ -783,9 +795,64 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     downAt.x = e.clientX;
     downAt.y = e.clientY;
   });
+  // Pointer cursor only: pointer over a part, grab elsewhere. No hover animation.
+  // Hover cue: the part under the pointer gets a soft white glow that fades in and out (~1.5s).
+  // Each hovered mesh gets its own material copy, so shared materials don't light up other parts.
+  const HOVER_GLOW = new THREE.Color(0xfff4dc);
+  const HOVER_MAX = 0.3;
+  let hoverKey = null;
+  const hoverItems = new Map(); // mesh -> { orig, copy, level, target }
+  function setHover(key) {
+    if (key === hoverKey) return;
+    hoverKey = key;
+    hoverItems.forEach((it) => { it.target = 0; });
+    if (!key) return;
+    clickables.forEach((mesh) => {
+      if (mesh.userData.partKey !== key && mesh.userData.alsoHighlight !== key) return;
+      // Sharira glows only its gold and canopy parts; wooden parts stay as they are.
+      // Check the original material: a mesh still fading out already holds its glow copy.
+      const base = hoverItems.get(mesh) ? hoverItems.get(mesh).orig : mesh.material;
+      if (key === 'sharira' && !mesh.userData.alwaysGlow && base !== gold && base !== canopyMat) return;
+      const m = mesh.material;
+      if (!m || !m.emissive) return;
+      let it = hoverItems.get(mesh);
+      if (!it) {
+        const copy = m.clone();
+        copy.emissive = HOVER_GLOW.clone();
+        copy.emissiveIntensity = 0;
+        it = { mesh, orig: m, copy, level: 0, target: 1 };
+        hoverItems.set(mesh, it);
+      }
+      it.target = 1;
+      mesh.material = it.copy;
+    });
+  }
+  let hoverT = 0;
+  function updateHover(now) {
+    const dt = hoverT ? Math.min(0.1, (now - hoverT) / 1000) : 0;
+    hoverT = now;
+    const k = 1 - Math.exp(-dt / 0.7);
+    hoverItems.forEach((it, mesh) => {
+      it.level += (it.target - it.level) * k;
+      it.copy.emissiveIntensity = HOVER_MAX * it.level;
+      if (it.target === 0 && it.level < 0.01) {
+        mesh.material = it.orig;
+        it.copy.dispose();
+        hoverItems.delete(mesh);
+      }
+    });
+  }
+
+  // Hover tooltips are removed: only the glow shows on hover.
+  let hoverPointer = null;
+
   dom.addEventListener('pointermove', (e) => {
-    dom.style.cursor = pickAt(e) ? 'pointer' : 'grab';
+    const key = pickAt(e);
+    setHover(key);
+    hoverPointer = { x: e.clientX, y: e.clientY };
+    dom.style.cursor = key ? 'pointer' : 'grab';
   });
+  dom.addEventListener('pointerleave', () => setHover(null));
   dom.addEventListener('pointerup', (e) => {
     if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) return; // was a drag
     onPick(pickAt(e));
@@ -940,6 +1007,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     }
     controls.update();
     povRig.visible = camera.position.distanceTo(povEye) < 1.0;
+    updateHover(now);
     renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);

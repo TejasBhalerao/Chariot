@@ -141,6 +141,7 @@ kbd {
 /* ---- Brand + journey (top-left) -------------------------------------- */
 
 .brand {
+  display: none; /* hidden to free screen space; remove this line to bring the title and journey list back */
   position: fixed;
   top: 16px;
   left: 16px;
@@ -376,7 +377,7 @@ kbd {
 .tour-btn {
   position: fixed;
   left: 50%;
-  bottom: 60px;
+  bottom: 18px;
   transform: translateX(-50%);
   z-index: 10;
   padding: 11px 22px;
