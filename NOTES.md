@@ -49,6 +49,15 @@ the table and controls.
   and grows in. The background goes to near-black. The galaxy is hidden for now.
 - Lesson X is dimmed to 0.45 opacity. Lesson has no Previous/Next buttons. The
   bar's arrows and the arrow keys still step through lessons.
+- Language: English (default) and Marathi. One toggle button (`#btn-lang`,
+  shows EN or MR) sits beside the sound button; on phones it sits above the stack. Interface strings are in `js/i18n.js`, lesson cards in
+  `js/content-mr.js`, and the choice is saved in localStorage. The tour
+  narration audio stays English, and the tour script is not translated.
+  Marathi text is a first draft and needs a native reader.
+- Source check: `reference/katha-upanishad-source-notes.md` holds the notes on
+  the Katha Upanishad sources (GRETIL Sanskrit, KaU_n.nn = 1.3.n). Lesson
+  citations checked: all match except Vishaya, whose "roads" image is not in
+  1.3.4 (the verse says pastures). No UI change yet.
 - Commit and push only when asked.
 
 ## In progress (local, uncommitted at time of writing)

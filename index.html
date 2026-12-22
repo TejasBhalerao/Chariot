@@ -7,7 +7,7 @@
   <meta name="description" content="An interactive 3D learning tool that reads the human and the world through the Katha Upanishad's chariot metaphor." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/dock.css" />
   <script type="importmap">
@@ -20,26 +20,27 @@
   </script>
 </head>
 <body>
-  <div id="scene" aria-label="3D view of the chariot, from the rider's seat"></div>
+  <div id="scene" data-i18n-attrs="aria-label=sceneLabel"></div>
 
   <div id="loader" role="status">
-    <p>Loading the chariot…</p>
-    <p class="loader-note">If this stays here, check your connection, or serve the folder locally (see README).</p>
+    <p data-i18n="loading">Loading the chariot…</p>
+    <p class="loader-note" data-i18n="loaderNote">If this stays here, check your connection, or serve the folder locally (see README).</p>
   </div>
 
+  <button class="panel icon-btn lang-btn" id="btn-lang" type="button" aria-label="Switch to Marathi" data-i18n-attrs="title=langTitle"><span id="lang-label">EN</span></button>
 
-  <button class="panel icon-btn theme-btn" id="btn-theme" type="button" aria-label="Switch to dark mode" title="Light / dark (T)">
+  <button class="panel icon-btn theme-btn" id="btn-theme" type="button" aria-label="Switch to dark mode" data-i18n-attrs="title=themeTitle">
     <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M5.2 18.8l1.6-1.6M17.2 6.8l1.6-1.6" /></svg>
     <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
   </button>
 
-  <button class="panel icon-btn audio-btn" id="btn-audio" type="button" aria-pressed="true" aria-label="Turn background music off" title="Background music on / off">
+  <button class="panel icon-btn audio-btn" id="btn-audio" type="button" aria-pressed="true" aria-label="Turn background music off" data-i18n-attrs="title=musicTitle">
     <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 6v12l-4.8-3.5H4z" /><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11" /></svg>
     <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 6v12l-4.8-3.5H4z" /><path d="M16 9l5 6M21 9l-5 6" /></svg>
   </button>
 
   <aside id="lesson" class="panel lesson is-hidden" aria-live="polite" aria-labelledby="lesson-title">
-    <button class="icon-btn small close" id="lesson-close" type="button" aria-label="Close lesson">
+    <button class="icon-btn small close" id="lesson-close" type="button" aria-label="Close lesson" data-i18n-attrs="aria-label=close">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
     <h2 id="lesson-title"></h2>
@@ -55,7 +56,7 @@
   <p class="tour-caption panel" id="tour-caption" aria-live="polite"></p>
   <div id="dock"></div>
 
-  <button class="panel fab" id="btn-reset" type="button" title="Back to my POV (R)" aria-label="Reset view to my POV">
+  <button class="panel fab" id="btn-reset" type="button" title="Back to my POV (R)" aria-label="Reset view to my POV" data-i18n-attrs="title=resetTitle;aria-label=reset">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.2" class="fill" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
   </button>
 

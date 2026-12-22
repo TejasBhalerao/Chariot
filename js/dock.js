@@ -186,7 +186,7 @@ export function buildDock({ onPick, onPrev, onNext }) {
         <circle class="progress-orb" id="dock-orb" cx="20" cy="35" r="4.2" />
       </svg>
       <div class="bottom-controls">
-        <button class="journey-arc-btn" id="btn-tour" type="button" aria-pressed="false" aria-label="Begin journey" title="Begin the guided journey through all nine parts">
+        <button class="journey-arc-btn" id="btn-tour" type="button" aria-pressed="false" aria-label="Begin journey" data-i18n-attrs="title=beginTitle" title="Begin the guided journey through all nine parts">
           <svg viewBox="0 0 320 60" aria-hidden="true" focusable="false">
             <defs>
               <linearGradient id="journeyRailGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -236,6 +236,7 @@ export function buildDock({ onPick, onPrev, onNext }) {
       arrow.className = `nav-arrow ${dir < 0 ? 'left' : 'right'}`;
       arrow.id = dir < 0 ? 'dock-prev' : 'dock-next';
       arrow.setAttribute('aria-label', dir < 0 ? 'Previous lesson' : 'Next lesson');
+      arrow.dataset.i18nAttrs = dir < 0 ? 'aria-label=prev' : 'aria-label=next';
       arrow.innerHTML = dir < 0 ? '&#10094;' : '&#10095;';
       arrow.addEventListener('click', dir < 0 ? onPrev : onNext);
       wrap.appendChild(arrow);
