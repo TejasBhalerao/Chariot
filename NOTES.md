@@ -1,0 +1,78 @@
+# Working notes: Chariot of the Self
+
+Read this first. It is the shared memory for every thread and agent working on
+this project. Update it when you make a decision or finish a piece of work.
+
+## The concept
+
+A learning tool that reads the human and the world through the chariot metaphor
+of the Katha Upanishad (1.3.3–7). The rider is the Self (Atman). The chariot is
+the body, the charioteer the intellect (Buddhi), the reins the mind (Manas), the
+horses the senses (Indriyas), the road the objects of experience (Vishaya), the
+sun on the horizon liberation (Moksha), the wheels the loop of Samsara, and the
+whole scene Brahman, the reality that pervades every part. See README.md for
+the table and controls.
+
+## Stack
+
+- Static site, no build step. Three.js 0.170.0 loaded from jsDelivr via an
+  importmap in `index.html`. ES modules, so it must be served over HTTP, not
+  opened as `file://`. Run `python3 -m http.server 8001` and open
+  `http://localhost:8001/`.
+- Live site: GitHub Pages from `main` (`/`, legacy). Repo is public.
+
+## Files
+
+- `index.html`: markup, lesson card, tour caption.
+- `js/scene.js`: the 3D scene. `VIEWS` holds camera positions per lesson.
+  `createScene` builds everything. The `frame` loop runs the animation and the
+  Brahman zoom.
+- `js/app.js`: UI and tour. `openLesson`, `setBrahman`, `setCosmos`,
+  `tickProgress`.
+- `js/dock.js`: the bottom arc bar. `fitDock` sets `--dock-scale`. Progress is
+  drawn by `setDockProgress`.
+- `js/content.js`: lesson text. `js/tour-script.js`: tour narration.
+- `css/styles.css`: base and phone layout (`@media (max-width: 760px)`).
+  `css/dock.css`: the bar and round buttons.
+- `audio/`: background music.
+
+## Decisions so far
+
+- Phone bar is sized to `fit * 1.4`, so it runs past the screen edges. This was
+  chosen on purpose. Icons do not pan.
+- Recentre button on phones sits at `bottom: 92px`. The sound and theme buttons
+  stack above it on the right.
+- Lesson card on phones is compact, with the title and role on one line.
+- Brahman zoom-out uses 3D only. No photographs. The user's reference images
+  are visual guides only.
+- Brahman zoom-out: the road world shrinks toward a point and fades. Earth fades
+  and grows in. The background goes to near-black. The galaxy is hidden for now.
+- Lesson X is dimmed to 0.45 opacity. Lesson has no Previous/Next buttons. The
+  bar's arrows and the arrow keys still step through lessons.
+- Commit and push only when asked.
+
+## In progress (local, uncommitted at time of writing)
+
+- Brahman zoom-out in `js/scene.js` and `js/app.js`. Working in the browser.
+  Still open: Earth is a small dot at the end, the galaxy is hidden, and the
+  return to other lessons takes about 1.6 s, against 6 s for the zoom-out.
+- Two files in `images/` (`brahman-earth.webp`, `brahman-galaxy.webp`) were
+  overwritten during a photo experiment. Their earlier contents are gone.
+
+## Open questions
+
+- Cast to a TV: web pages cannot open the browser Cast menu or pick a device.
+  Only a page's own `<video>`/`<audio>` can use Remote Playback. Offered a text
+  note with steps instead. Not confirmed.
+- Phone check of the bar on a real device has not been done.
+- Remote branch `origin/journey-dock` and a `show-journey-list` branch may
+  still exist. Delete them only if asked.
+
+## Working with this repo
+
+- Check the browser at `http://localhost:8001/`. After editing a file, run
+  `fetch(path, {cache:'reload'})` and then `location.reload()` to pick it up.
+- Use `git status` before you start. Other threads may have uncommitted work.
+  Do not revert changes you did not make.
+- Commits use the trailer `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.
+- Keep this file short. Replace stale lines instead of adding new ones.
