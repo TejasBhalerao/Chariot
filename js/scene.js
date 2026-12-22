@@ -260,6 +260,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   roadMesh.receiveShadow = true;
   scene.add(roadMesh);
   tag(roadMesh, 'vishaya');
+  roadMesh.userData.isRoad = true;
 
   // Moksha: the golden sun on the horizon. Kept free of fog so it always shines.
   // The sun: a soft-edged white disc (radial gradient), so its edge is blurred.
@@ -779,12 +780,14 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const dom = renderer.domElement;
   const downAt = { x: 0, y: 0 };
 
+  let lastHitIsRoad = false; // whether the last pointer hit was the road itself
   function pickAt(e) {
     const rect = dom.getBoundingClientRect();
     ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(clickables, false);
+    lastHitIsRoad = hits.length ? hits[0].object.userData.isRoad === true : false;
     return hits.length ? hits[0].object.userData.partKey : null;
   }
 
@@ -806,6 +809,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     if (!key) return;
     clickables.forEach((mesh) => {
       if (mesh.userData.partKey !== key && mesh.userData.alsoHighlight !== key) return;
+      // Vishaya highlights only the road itself, not the terrain, hills or trees.
+      if (key === 'vishaya' && !mesh.userData.isRoad) return;
       // Sharira glows only its gold and canopy parts; wooden parts stay as they are.
       // Check the original material: a mesh still fading out already holds its glow copy.
       const base = hoverItems.get(mesh) ? hoverItems.get(mesh).orig : mesh.material;
@@ -844,10 +849,12 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   let hoverPointer = null;
 
   dom.addEventListener('pointermove', (e) => {
-    const key = pickAt(e);
+    const hitKey = pickAt(e);
+    // Over Vishaya scenery that is not the road, there is no highlight.
+    const key = hitKey === 'vishaya' && !lastHitIsRoad ? null : hitKey;
     setHover(key);
     hoverPointer = { x: e.clientX, y: e.clientY };
-    dom.style.cursor = key ? 'pointer' : 'grab';
+    dom.style.cursor = hitKey ? 'pointer' : 'grab';
   });
   dom.addEventListener('pointerleave', () => setHover(null));
   dom.addEventListener('pointerup', (e) => {
