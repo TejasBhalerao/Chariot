@@ -1,4 +1,4 @@
-// Lesson content for Ratha Kalpana.
+// Lesson content for Chariot of the Self.
 // Teachings are interpretive paraphrases of the Katha Upanishad (1.3.3–1.3.7, 2.1.x),
 // the Bhagavad Gita and the Isha, Brihadaranyaka and Chandogya Upanishads.
 // Each lesson maps one part of the chariot to the human (within you) and the world.
