@@ -169,12 +169,21 @@ function closeLesson() {
   markJourney(-1);
 }
 
+let stepping = false;
 function step(delta) {
-  if (openIndex === -1) return;
+  if (openIndex === -1 || stepping) return;
   const pos = NAV_ORDER.indexOf(openIndex);
   const next = NAV_ORDER[pos + delta];
   if (pos === -1 || next === undefined) return;
-  openLesson(next);
+  // Fade the card out, swap the text while it is hidden, then fade it back in.
+  const card = $('lesson');
+  stepping = true;
+  card.classList.add('is-fading');
+  setTimeout(() => {
+    openLesson(next);
+    requestAnimationFrame(() => card.classList.remove('is-fading'));
+    setTimeout(() => { stepping = false; }, 300);
+  }, 300);
 }
 
 // ---- Guided tour ------------------------------------------------------
