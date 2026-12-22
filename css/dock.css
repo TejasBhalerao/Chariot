@@ -29,7 +29,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  transform: scale(0.66);
+  transform: scale(var(--dock-scale, 0.66));
   transform-origin: bottom center;
 }
 
@@ -239,13 +239,8 @@
   bottom: 210px;
 }
 
-/* Small screens: the bar shrinks to fit the width (the bar is 1280px wide). */
-@media (max-width: 760px) {
-  .ui-arc-container { transform: scale(0.5); }
-}
-@media (max-width: 520px) {
-  .ui-arc-container { transform: scale(0.3); }
-}
+/* The bar is 1280px wide; js/dock.js sets --dock-scale so it fits the window
+   (at most 0.66, so it is full width on phones). */
 
 /* Round buttons (sound, light/dark, recentre) use the same dark-gold style as the bar's cards. */
 .theme-btn,

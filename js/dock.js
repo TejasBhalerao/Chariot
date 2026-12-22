@@ -256,6 +256,16 @@ export function buildDock({ onPick, onPrev, onNext }) {
   });
 
   setDockActive(null);
+  fitDock();
+  window.addEventListener('resize', fitDock);
+}
+
+// Scale the bar so it spans the window width, capped at its desktop size.
+function fitDock() {
+  // Phones: 1.4 times the fit-to-width size, so the arrows and outer cards run past the edges.
+  const fit = Math.min(0.66, window.innerWidth / 1280);
+  const scale = window.innerWidth < 760 ? fit * 1.4 : fit;
+  document.documentElement.style.setProperty('--dock-scale', scale.toFixed(3));
 }
 
 // Moves the progress line and its orb to `frac` (0 to 1) along the arc.
