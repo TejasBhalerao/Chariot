@@ -22,7 +22,8 @@ It is a static site with no build step. Three.js is loaded from a CDN.
 ES modules do not load from `file://`, so serve the folder:
 
 ```sh
-cd driver
+git clone https://github.com/TejasBhalerao/Chariot.git
+cd Chariot
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
@@ -58,5 +59,5 @@ reference/           the original single-file prototype, kept for reference
 
 ## Hosting
 
-Private GitHub repository `driver`. The site can later be published with GitHub Pages
+GitHub repository `Chariot`. The site can later be published with GitHub Pages
 from the `main` branch, since it is plain static files.
