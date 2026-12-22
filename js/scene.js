@@ -254,7 +254,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     });
   }
 
-  const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 360), road);
+  const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(11, 360), road);
   roadMesh.rotation.x = -Math.PI / 2;
   roadMesh.position.y = 0.02;
   roadMesh.receiveShadow = true;
