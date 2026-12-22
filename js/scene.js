@@ -580,10 +580,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   krishna.add(driverHair);
 
   // Gold crown band.
-  const crownBand = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.03, 8, 24), gold);
-  crownBand.position.set(0, 2.6, -1.05);
-  crownBand.rotation.x = Math.PI / 2;
-  krishna.add(crownBand);
 
   // Front bar at hand height: the driver's hands rest on it and the reins run over it.
   const frontBar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.9, 12), gold);
