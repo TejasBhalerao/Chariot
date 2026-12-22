@@ -1,9 +1,10 @@
 // Marathi text for the lesson cards. Keys match `key` in content.js.
-// Each lesson gives: title, subtitle (the role line), about, quote (the paraphrase) and source.
+// Each lesson gives: label (the bottom bar name), title, subtitle (the role line), about, quote (the paraphrase) and source.
 // Sanskrit names stay as they are. Translations are a first draft: have a Marathi reader check them.
 
 export const LESSON_MR = {
   atman: {
+    label: 'आत्मा',
     title: 'आत्मा (स्वरूप)',
     subtitle: 'रथावरील स्वार',
     about: 'तुमचे खरे स्वरूप: शरीर आणि विचारांमागील खरे तुम्ही. ते रथात बसून जीवनाचा संपूर्ण प्रवास अनुभवते.',
@@ -11,6 +12,7 @@ export const LESSON_MR = {
     source: 'कठोपनिषद 1.3.3',
   },
   sharira: {
+    label: 'शरीर',
     title: 'शरीर (देह)',
     subtitle: 'रथ',
     about: 'तुमचे भौतिक शरीर. रथ जसा स्वाराला नेतो, तसे हे शरीर तुम्हाला जीवनभर वाहून नेते. ते चांगले चालण्यासाठी अन्न, विश्रांती आणि काळजी लागते.',
@@ -18,6 +20,7 @@ export const LESSON_MR = {
     source: 'कठोपनिषद 1.3.3',
   },
   buddhi: {
+    label: 'बुद्धी',
     title: 'बुद्धी (विवेक)',
     subtitle: 'सारथी',
     about: 'स्पष्ट विचार करून चांगले निर्णय घेण्याची तुमची क्षमता. रथ कोणत्या दिशेने न्यायचा आणि तो मार्ग योग्य आहे का, हे ती ठरवते.',
@@ -25,6 +28,7 @@ export const LESSON_MR = {
     source: 'कठोपनिषद 1.3.3',
   },
   manas: {
+    label: 'मन',
     title: 'मन',
     subtitle: 'लगाम',
     about: 'तुमचे मन: विचार आणि भावना, जे गोष्टी पाहतात आणि त्यांना प्रतिसाद देतात. इंद्रियांना बुद्धीशी जोडणारे लगाम मनाच्या हातात असतात.',
@@ -32,6 +36,7 @@ export const LESSON_MR = {
     source: 'कठोपनिषद 1.3.6 (भावार्थ)',
   },
   indriyas: {
+    label: 'इंद्रिये',
     title: 'इंद्रिये',
     subtitle: 'घोडे',
     about: 'तुमची पाच इंद्रिये: पाहणे, ऐकणे, वास घेणे, चव घेणे आणि स्पर्श करणे. ती जगाची माहिती आणतात, पण जंगली घोड्यांप्रमाणे त्यांना नियंत्रण लागते.',
@@ -39,6 +44,7 @@ export const LESSON_MR = {
     source: 'कठोपनिषद 1.3.4',
   },
   vishaya: {
+    label: 'विषय',
     title: 'विषय',
     subtitle: 'कुरण',
     about: 'तुमच्या आजूबाजूच्या गोष्टी: आवाज, दृश्ये, अन्न आणि स्क्रीन. हेच ते कुरण आहे जिथे घोडे चरतात.',
@@ -46,6 +52,7 @@ export const LESSON_MR = {
     source: 'कठोपनिषद 1.3.4 (गोचर: कुरण)',
   },
   moksha: {
+    label: 'मोक्ष',
     title: 'मोक्ष (मुक्ती)',
     subtitle: 'गंतव्य',
     about: 'भीती आणि इच्छेच्या ओढाताणीपासून मुक्ती. ही शांत, मुक्त अवस्था आहे, जिच्यापर्यंत संपूर्ण प्रवास पोहोचायचा असतो.',
@@ -53,6 +60,7 @@ export const LESSON_MR = {
     source: 'कठोपनिषद 1.3.9 (भावार्थ)',
   },
   samsara: {
+    label: 'संसार',
     title: 'संसार (पुनर्जन्म)',
     subtitle: 'प्रवास',
     about: 'जन्म, जीवन, मृत्यू आणि पुनर्जन्म यांचा दीर्घ प्रवास, जो इच्छेमुळे चालू राहतो. आपल्या खऱ्या स्वरूपाचे आकलन झाले की तो थांबतो.',
@@ -60,6 +68,7 @@ export const LESSON_MR = {
     source: 'कठोपनिषद 1.3.7 (भावार्थ)',
   },
   brahman: {
+    label: 'ब्रह्म',
     title: 'ब्रह्म (परम सत्य)',
     subtitle: 'सर्वव्यापी सत्य',
     about: 'प्रत्येक गोष्टीत, तुमच्यासह, असलेले एकच सत्य. संपूर्ण रथ, रस्ता आणि प्रत्येक प्रवासी यांना जोडणारा धागा तेच आहे.',
