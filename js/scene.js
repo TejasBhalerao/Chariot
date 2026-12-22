@@ -12,7 +12,7 @@ export const VIEWS = {
   vishaya: { eye: [6.5, 4.5, -2.0], look: [0.0, 0.2, -14.0] },
   samsara: { eye: [11.8, 8.1, 15.8], look: [0.0, 0.3, -6.0] },
   moksha: { eye: [0.0, 6.0, -58.0], look: [0.0, 10.0, -145.0] },
-  brahman: { eye: [-150.0, 330.0, 900.0], look: [-150.0, 60.0, -300.0] },
+  brahman: { eye: [-150.0, 900.0, 3000.0], look: [-150.0, 60.0, -300.0] },
 };
 
 /** Landing view: the rider's own seat, looking down the road toward the horses. */
@@ -262,6 +262,72 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   tag(roadMesh, 'vishaya');
   roadMesh.userData.isRoad = true;
 
+  // Pasture: green grass on both sides of the road, fading out into the sand.
+  // Vishaya: the objects of the senses are the horses' pastures (Katha 1.3.4).
+  // Alpha: opaque next to the road, clear at the outer edge. fadeTowardRight is true on the right-hand side.
+  const pastureAlpha = (fadeTowardRight) => makeCanvasTexture((ctx, s) => {
+    const g = ctx.createLinearGradient(0, 0, s, 0);
+    if (fadeTowardRight) {
+      g.addColorStop(0, '#fff');
+      g.addColorStop(0.5, '#fff');
+      g.addColorStop(1, '#000');
+    } else {
+      g.addColorStop(0, '#000');
+      g.addColorStop(0.5, '#fff');
+      g.addColorStop(1, '#fff');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+  }, 1, 1);
+  const pastureTex = makeCanvasTexture((ctx, s) => {
+    ctx.fillStyle = '#4c9a0e';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 2600; i++) {
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(96,210,22,0.55)' : 'rgba(20,70,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 2 + Math.random() * 4, Math.random() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }, 2, 16);
+  const PASTURE_W = 46;
+  [1, -1].forEach((side) => {
+    const pasture = new THREE.MeshStandardMaterial({
+      map: pastureTex, alphaMap: pastureAlpha(side > 0), transparent: true, depthWrite: false, roughness: 0.98, metalness: 0,
+    });
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(PASTURE_W, 360), pasture);
+    strip.rotation.x = -Math.PI / 2;
+    strip.position.set(side * (4.5 + PASTURE_W / 2), 0.01, 0);
+    strip.receiveShadow = true;
+    scene.add(strip);
+    tag(strip, 'vishaya');
+  });
+
+  // Grass tufts scattered over the pasture on both sides (not clickable; the strip beneath is).
+  // Three fields laid end to end, so the grass can scroll with the road and wrap without a gap.
+  const TUFTS = 1400;
+  const TUFT_FIELD_LEN = 340;
+  const tuftFields = [0, 1, 2].map((k) => {
+    const mesh = new THREE.InstancedMesh(
+      new THREE.ConeGeometry(0.07, 0.42, 4),
+      new THREE.MeshStandardMaterial({ color: 0x6cd424, roughness: 0.9 }),
+      TUFTS
+    );
+    const tuftDummy = new THREE.Object3D();
+    for (let i = 0; i < TUFTS; i++) {
+      const side = i % 2 === 0 ? 1 : -1;
+      tuftDummy.position.set(side * (6 + Math.random() * 22), 0.2, (Math.random() - 0.5) * TUFT_FIELD_LEN);
+      tuftDummy.rotation.set(0, Math.random() * Math.PI, (Math.random() - 0.5) * 0.3);
+      const s = 0.7 + Math.random() * 0.8;
+      tuftDummy.scale.set(s, s * (0.8 + Math.random() * 0.6), s);
+      tuftDummy.updateMatrix();
+      mesh.setMatrixAt(i, tuftDummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.position.z = -k * TUFT_FIELD_LEN;
+    scene.add(mesh);
+    return mesh;
+  });
+
   // Moksha: the golden sun on the horizon. Kept free of fog so it always shines.
   // The sun: a soft-edged white disc (radial gradient), so its edge is blurred.
   const sunTex = makeCanvasTexture((ctx, s) => {
@@ -372,13 +438,21 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   );
   clouds.position.copy(earth.position);
   cosmos.add(clouds);
-  // Soft blue halo around Earth: a slightly larger back-face sphere, added blend.
-  const earthHalo = new THREE.Mesh(
-    new THREE.SphereGeometry(7.6, 48, 32),
-    new THREE.MeshBasicMaterial({ color: 0x5ab4ff, side: THREE.BackSide, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+  // Soft blue glow around Earth: a blurred radial gradient, like the sun's halo.
+  const earthGlowTex = makeCanvasTexture((ctx, s) => {
+    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    g.addColorStop(0.0, 'rgba(120,190,255,0.9)');
+    g.addColorStop(0.3, 'rgba(90,170,255,0.5)');
+    g.addColorStop(0.6, 'rgba(70,150,255,0.15)');
+    g.addColorStop(1.0, 'rgba(70,150,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+  }, 1, 1);
+  const earthHalo = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: earthGlowTex, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })
   );
   earthHalo.position.copy(earth.position);
-  earthHalo.renderOrder = -1; // draw the halo before Earth so Earth stays bright
+  earthHalo.scale.set(16, 16, 1);
   cosmos.add(earthHalo);
   const galaxyPts = 3200;
   const galaxyPos = new Float32Array(galaxyPts * 3);
@@ -400,8 +474,56 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   galaxy.position.set(-150, 60, -300);
   galaxy.rotation.set(0.5, 0, 0.3);
   galaxy.scale.setScalar(2.2);
-  galaxy.visible = false; // off for now
+  galaxy.visible = true;
   cosmos.add(galaxy);
+
+  // A few more spiral galaxies around the main one, for the Brahman view.
+  const extraGalaxies = [];
+  const extraSpecs = [
+    [-900, 260, -1100, 0.9, 0xffe6b8],
+    [820, -180, -1500, 0.7, 0xd6e4ff],
+    [-420, 520, -2100, 0.6, 0xffd9c2],
+    [1150, 380, -300, 0.8, 0xe2ffe8],
+  ];
+  for (const [x, y, z, sc, color] of extraSpecs) {
+    const n = 2400;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const r = Math.pow(Math.random(), 0.7) * 150;
+      const arm = (i % 2) * Math.PI;
+      const a = arm + r * 0.045 + (Math.random() - 0.5) * 0.5;
+      const spread = (Math.random() - 0.5) * (6 + r * 0.05);
+      pos[i * 3] = Math.cos(a) * r;
+      pos[i * 3 + 1] = spread * 0.3;
+      pos[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ color, size: 1.6, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, fog: false });
+    const pts = new THREE.Points(geo, mat);
+    pts.position.set(x, y, z);
+    pts.rotation.set(0.3 + Math.random() * 0.8, Math.random() * Math.PI, Math.random() * 0.6);
+    pts.scale.setScalar(2.2 * sc);
+    cosmos.add(pts);
+    extraGalaxies.push(pts);
+  }
+
+  // Stars for the Brahman view: sparse, bright points on a far shell around Earth.
+  const cosmosStarCount = 700;
+  const cosmosStarPos = new Float32Array(cosmosStarCount * 3);
+  for (let i = 0; i < cosmosStarCount; i++) {
+    const u = Math.random() * 2 - 1;
+    const th = Math.random() * Math.PI * 2;
+    const r = 1300 + Math.random() * 900;
+    const k = Math.sqrt(1 - u * u);
+    cosmosStarPos[i * 3] = r * k * Math.cos(th);
+    cosmosStarPos[i * 3 + 1] = r * u;
+    cosmosStarPos[i * 3 + 2] = r * k * Math.sin(th);
+  }
+  const cosmosStarGeo = new THREE.BufferGeometry();
+  cosmosStarGeo.setAttribute('position', new THREE.BufferAttribute(cosmosStarPos, 3));
+  const cosmosStarMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
+  cosmos.add(new THREE.Points(cosmosStarGeo, cosmosStarMat));
 
   // ---- Chariot ----------------------------------------------------------
   const chariot = new THREE.Group();
@@ -968,7 +1090,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     state.level += (state.levelTarget - state.level) * ease(2.5);
     state.brahman += (state.brahmanTarget - state.brahman) * ease(3);
     // The Brahman zoom follows the open lesson (setCosmos), not the glow latch.
-    state.cosmos += (state.cosmosTarget - state.cosmos) * ease(state.cosmosTarget ? 0.8 : 3);
+    state.cosmos += (state.cosmosTarget - state.cosmos) * ease(state.cosmosTarget ? 0.8 : 1.0);
     cosmos.visible = state.cosmos > 0.02;
     world.scale.setScalar(1 - state.cosmos * 0.985);
     world.position.copy(earthSpot).multiplyScalar(state.cosmos * 0.985);
@@ -980,13 +1102,17 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       w.m.transparent = w.t || worldFade < 1;
     }
     const earthIn = smooth(0.35, 1, state.cosmos);
-    earth.scale.setScalar(0.25 + 0.75 * earthIn);
+    const earthSize = 0.35 * (0.25 + 0.75 * earthIn); // Earth ends as a very small dot
+    earth.scale.setScalar(earthSize);
     earth.material.opacity = earthIn;
     earth.material.transparent = true;
-    clouds.scale.setScalar(0.25 + 0.75 * earthIn);
+    clouds.scale.setScalar(earthSize);
     clouds.material.opacity = 0.1 * earthIn;
-    earthHalo.scale.setScalar(0.25 + 0.75 * earthIn);
-    earthHalo.material.opacity = 0.45 * earthIn;
+    earthHalo.scale.setScalar(16 * (0.25 + 0.75 * earthIn));
+    earthHalo.material.opacity = earthIn;
+    cosmosStarMat.opacity = 0.9 * earthIn;
+    galaxy.material.opacity = 0.95 * earthIn;
+    for (const g of extraGalaxies) g.material.opacity = 0.8 * earthIn;
     galaxy.rotation.y = state.anim * 0.03;
     if (!state.paused) state.anim += dt;
 
@@ -997,12 +1123,19 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     // Road and ground scroll.
     roadTex.offset.y += step * 0.004; // road flows past the chariot, toward the rear
     groundTex.offset.y += step * 0.0036;
+    // The pasture texture scrolls at the road's speed: the road moves 0.06 units a step, and this texture repeats every 22.5 units.
+    pastureTex.offset.y += step * 0.00267;
 
     // Milestones drift, and the samsara cycle counter.
     state.distance += step * 0.035;
     milestones.forEach((p) => {
       p.position.z += step * 0.035;
       if (p.position.z > 24) p.position.z -= LOOP_LENGTH;
+    });
+    // Grass tufts move with the road, at the same speed; each field wraps behind once it has passed.
+    tuftFields.forEach((f) => {
+      f.position.z += step * 0.06;
+      if (f.position.z > 370) f.position.z -= 1020;
     });
     const cycle = Math.floor(state.distance / LOOP_LENGTH) + 1;
     if (cycle !== state.cycle) {
@@ -1093,6 +1226,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       controls.target.lerpVectors(tween.fromTarget, tween.toTarget, e);
       if (p >= 1) tween = null;
     }
+    // Keep the wide zoom cap while the camera is still far out, so it glides in rather than snapping.
+    controls.maxDistance = state.cosmosTarget || state.cosmos > 0.02 || tween ? 4000 : 220;
     controls.update();
     povRig.visible = camera.position.distanceTo(povEye) < 1.0;
     updateHover(now);
@@ -1103,7 +1238,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   return {
     focus(key) {
       const v = VIEWS[key];
-      if (v) startTween(v.eye, v.look, key === 'brahman' ? 6 : 1.6);
+      const leavingCosmos = state.cosmosTarget === 1 && key !== 'brahman';
+      if (v) startTween(v.eye, v.look, key === 'brahman' ? 6 : leavingCosmos ? 3.5 : 1.6);
     },
     reset() {
       startTween(POV.eye, POV.look, 1.2);
