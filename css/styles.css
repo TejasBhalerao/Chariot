@@ -320,6 +320,7 @@ kbd {
 .lesson-nav { display: flex; justify-content: space-between; gap: 8px; }
 .lesson-nav [hidden] { display: none; }
 .lesson-nav #btn-next { margin-left: auto; }
+.lesson-nav .btn { color: var(--accent); }
 
 /* ---- Bottom controls -------------------------------------------------- */
 
@@ -348,8 +349,8 @@ kbd {
   right: 16px;
   bottom: 16px;
   z-index: 10;
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -410,35 +411,39 @@ kbd {
 /* ---- Small screens ---------------------------------------------------- */
 
 @media (max-width: 760px) {
+  .tour-btn { bottom: 18px; font-size: 12px; padding: 9px 16px; }
   .brand {
-    top: 12px;
+    top: 4px;
     left: 12px;
-    right: 72px;
+    right: 12px;
     width: auto;
     max-height: none;
     padding: 10px 12px;
+    text-align: center;
   }
   .brand h1 { font-size: 22px; }
   .brand .sub, .keys, .fine { display: none; }
   .journey {
     flex-direction: row;
     overflow-x: auto;
-    gap: 6px;
+    gap: 2px;
     margin-top: 8px;
     padding-bottom: 2px;
   }
-  .journey-btn { width: auto; flex: 0 0 auto; padding: 5px; }
+  .journey-btn { width: auto; flex: 0 0 auto; padding: 5px; gap: 4px; }
   .journey-sub { display: none; }
   .journey-name { font-size: 12px; padding-right: 4px; }
 
-  .theme-btn { top: 12px; right: 12px; }
-  .audio-btn { top: 12px; right: 70px; }
+  .theme-btn,
+  .audio-btn { top: auto; bottom: 18px; width: 40px; height: 40px; right: auto; }
+  .theme-btn { left: 10px; }
+  .audio-btn { left: 56px; }
 
   .lesson {
     top: auto;
     left: 12px;
     right: 12px;
-    bottom: 128px;
+    bottom: 94px;
     width: auto;
     max-height: 50vh;
     padding: 14px 16px;
@@ -456,7 +461,7 @@ kbd {
   }
   .controls .btn { padding: 7px 9px; font-size: 11.5px; }
   .cycle { width: 100%; text-align: center; padding: 2px 0 0; }
-  .fab { right: 12px; bottom: 12px; }
+  .fab { right: 10px; bottom: 18px; width: 40px; height: 40px; }
 }
 
 /* Slow, smooth hover and press feedback on every button (not the 3D scene). */
