@@ -219,6 +219,7 @@ export function buildDock({ onPick, onPrev, onNext }) {
     card.type = 'button';
     card.className = 'item-card';
     card.dataset.key = item.key;
+    card.dataset.label = item.label;
     card.setAttribute('aria-label', `${item.label}, lesson ${idx + 1}`);
     card.innerHTML = `<div class="card-icon">${item.svg}</div><div class="card-label">${item.label}</div>`;
     card.style.transform = `translate(${x}px, ${y}px) rotate(${angleDeg}deg)`;

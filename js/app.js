@@ -162,7 +162,10 @@ function applyLanguage() {
   syncThemeLabel();
   syncMusicLabel();
   document.querySelectorAll('.item-card').forEach((card, i) => {
-    card.setAttribute('aria-label', `${card.querySelector('.card-label').textContent}, ${t('lesson')} ${i + 1}`);
+    const { key, label } = card.dataset;
+    const name = lang === 'mr' ? LESSON_MR[key]?.label ?? label : label;
+    card.querySelector('.card-label').textContent = name;
+    card.setAttribute('aria-label', `${name}, ${t('lesson')} ${i + 1}`);
   });
   setTourUi(tourState());
   if (openIndex >= 0) fillLesson(openIndex);

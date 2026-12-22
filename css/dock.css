@@ -156,6 +156,14 @@
   line-height: 1;
 }
 
+/* Devanagari reads smaller than Latin capitals, and letter spacing breaks its headline. */
+html:lang(mr) .card-label {
+  position: relative;
+  top: 3px; /* keeps the marks above the headline clear of the icon */
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
 .nav-slot {
   position: absolute;
   left: 50%;

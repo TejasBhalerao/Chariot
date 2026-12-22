@@ -51,7 +51,7 @@ the table and controls.
   bar's arrows and the arrow keys still step through lessons.
 - Language: English (default) and Marathi. One toggle button (`#btn-lang`,
   shows EN or MR) sits beside the sound button; on phones it sits above the stack. Interface strings are in `js/i18n.js`, lesson cards in
-  `js/content-mr.js`, and the choice is saved in localStorage. The tour
+  `js/content-mr.js` (with the bottom bar names, as `label`), and the choice is saved in localStorage. The tour
   narration audio stays English, and the tour script is not translated.
   Marathi text is a first draft and needs a native reader.
 - Source check: `reference/katha-upanishad-source-notes.md` holds the notes on
