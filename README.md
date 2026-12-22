@@ -1,4 +1,4 @@
-# Ratha Kalpana — The Chariot of the Self
+# Chariot of the Self
 
 An interactive 3D learning tool that reads the human and the world through the
 chariot metaphor of the Katha Upanishad (1.3.3–7).
