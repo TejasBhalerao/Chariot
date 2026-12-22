@@ -245,6 +245,7 @@
 /* Round buttons (sound, light/dark, recentre) use the same dark-gold style as the bar's cards. */
 .theme-btn,
 .audio-btn,
+.lang-btn,
 .fab {
   background: linear-gradient(180deg, rgba(105, 69, 33, 0.94) 0%, rgba(56, 34, 13, 0.94) 55%, rgba(33, 19, 6, 0.96) 100%);
   border: 2px solid #c9973e;
@@ -259,6 +260,7 @@
 
 .theme-btn:hover,
 .audio-btn:hover,
+.lang-btn:hover,
 .fab:hover {
   border-color: var(--gold-light);
   box-shadow:
@@ -334,6 +336,7 @@
 
 [data-theme="light"] .theme-btn,
 [data-theme="light"] .audio-btn,
+[data-theme="light"] .lang-btn,
 [data-theme="light"] .fab {
   background: linear-gradient(180deg, #fffaf0 0%, #f0dcaa 100%);
   border-color: #b8862c;
@@ -344,6 +347,7 @@
 }
 [data-theme="light"] .theme-btn:hover,
 [data-theme="light"] .audio-btn:hover,
+[data-theme="light"] .lang-btn:hover,
 [data-theme="light"] .fab:hover {
   border-color: #8a5a14;
 }
@@ -391,6 +395,7 @@
 /* Light mode: the round buttons' icons are darker and a little heavier. */
 [data-theme="light"] .theme-btn,
 [data-theme="light"] .audio-btn,
+[data-theme="light"] .lang-btn,
 [data-theme="light"] .fab {
   color: #3d2208;
 }
