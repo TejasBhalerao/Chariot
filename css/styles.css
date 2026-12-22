@@ -1,0 +1,394 @@
+/* Ratha Kalpana — styles. Light (golden hour) is the default; [data-theme="dark"] is night. */
+
+:root {
+  --panel-bg: rgba(255, 248, 232, 0.86);
+  --panel-border: rgba(150, 100, 25, 0.4);
+  --panel-shadow: 0 12px 36px rgba(60, 35, 10, 0.25);
+  --text: #3a2412;
+  --muted: #6b4f33;
+  --accent: #9a6a12;
+  --accent-soft: rgba(154, 106, 18, 0.14);
+  --btn-bg: rgba(154, 106, 18, 0.08);
+  --btn-hover: rgba(154, 106, 18, 0.18);
+  --danger-1: #f06d4f;
+  --danger-2: #bd3b20;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+[data-theme="dark"] {
+  --panel-bg: rgba(22, 15, 10, 0.8);
+  --panel-border: rgba(212, 175, 55, 0.45);
+  --panel-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  --text: #f5ebd6;
+  --muted: #d8c8a8;
+  --accent: #f3c86b;
+  --accent-soft: rgba(243, 200, 107, 0.14);
+  --btn-bg: rgba(243, 200, 107, 0.07);
+  --btn-hover: rgba(243, 200, 107, 0.18);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--sans);
+  color: var(--text);
+  background: #c9925a;
+}
+[data-theme="dark"] body { background: #080d1c; }
+
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+#scene canvas { display: block; width: 100%; height: 100%; }
+
+/* ---- Shared panel and button styles ---------------------------------- */
+
+.panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  border-radius: 14px;
+  color: var(--text);
+}
+
+.btn {
+  font: 500 12.5px/1 var(--sans);
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--btn-bg);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.btn:hover { background: var(--btn-hover); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.primary { border-color: var(--accent); }
+.btn.active,
+.btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--danger-1), var(--danger-2));
+  color: #fff;
+  border-color: #ff9c85;
+  font-weight: 600;
+  box-shadow: 0 0 16px rgba(224, 108, 80, 0.5);
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  color: var(--accent);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.icon-btn:hover { transform: scale(1.06); box-shadow: 0 0 18px var(--accent-soft); }
+.icon-btn:active { transform: scale(0.95); }
+.icon-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-btn svg .fill { fill: currentColor; stroke: none; }
+.icon-btn.small { width: 30px; height: 30px; }
+.icon-btn.small svg { width: 16px; height: 16px; }
+
+kbd {
+  font: 600 10.5px var(--sans);
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--panel-border);
+  background: var(--accent-soft);
+}
+
+/* ---- Loader ---------------------------------------------------------- */
+
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #1a120b;
+  color: #f5ebd6;
+  transition: opacity 0.6s ease;
+  text-align: center;
+  padding: 24px;
+}
+#loader p { margin: 0; font-family: var(--serif); font-size: 22px; }
+#loader .loader-note { font: 13px var(--sans); opacity: 0.7; max-width: 360px; }
+#loader.done { opacity: 0; pointer-events: none; }
+
+/* ---- Brand + journey (top-left) -------------------------------------- */
+
+.brand {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  width: 268px;
+  max-height: calc(100vh - 150px);
+  overflow: auto;
+  padding: 16px 16px 14px;
+  z-index: 10;
+}
+.eyebrow {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--accent);
+}
+.brand h1 {
+  margin: 4px 0 2px;
+  font: 700 28px/1.05 var(--serif);
+  color: var(--accent);
+}
+.brand .sub { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+
+.journey {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.journey-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.journey-btn:hover { background: var(--btn-hover); }
+.journey-btn[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.journey-num {
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+.journey-text { display: flex; flex-direction: column; min-width: 0; }
+.journey-name { font-size: 13px; font-weight: 600; }
+.journey-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.keys { margin: 12px 0 0; font-size: 11px; line-height: 1.9; color: var(--muted); }
+.fine { margin: 10px 0 0; font-size: 10.5px; color: var(--muted); opacity: 0.8; }
+
+/* ---- Theme toggle (top-right) ---------------------------------------- */
+
+.theme-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+}
+.theme-btn svg { width: 22px; height: 22px; }
+.theme-btn .icon-moon { display: none; }
+[data-theme="dark"] .theme-btn .icon-sun { display: none; }
+[data-theme="dark"] .theme-btn .icon-moon { display: block; }
+
+/* ---- Lesson card (right) --------------------------------------------- */
+
+.lesson {
+  position: fixed;
+  top: 74px;
+  right: 16px;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 200px);
+  overflow: auto;
+  padding: 18px 20px 16px;
+  z-index: 9;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.lesson.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px) scale(0.98);
+}
+.lesson .close { position: absolute; top: 12px; right: 12px; }
+.lesson h2 {
+  margin: 4px 0 0;
+  padding-right: 36px;
+  font: 700 26px/1.1 var(--serif);
+  color: var(--text);
+}
+.sanskrit {
+  margin: 2px 0 4px;
+  font: 500 16px var(--serif);
+  color: var(--accent);
+}
+.role { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--accent); line-height: 1.4; }
+.body { margin: 0 0 12px; font-size: 13.5px; line-height: 1.6; }
+.lens {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+.lens h3 {
+  margin: 0 0 4px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.lens p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+.quote { margin: 0 0 12px; }
+.quote blockquote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+  font: italic 500 15px/1.45 var(--serif);
+  color: var(--text);
+}
+.quote figcaption { margin: 6px 0 0 14px; font-size: 11px; color: var(--muted); }
+.reflect { margin: 0 0 14px; font-size: 13px; line-height: 1.5; }
+.reflect strong { color: var(--accent); }
+.lesson-nav { display: flex; justify-content: space-between; gap: 8px; }
+
+/* ---- Bottom controls -------------------------------------------------- */
+
+.controls {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  max-width: calc(100vw - 96px);
+}
+.cycle {
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.fab:hover { transform: scale(1.08); box-shadow: 0 0 18px var(--accent-soft); }
+.fab:active { transform: scale(0.95); }
+.fab svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.fab svg .fill { fill: currentColor; stroke: none; }
+
+/* ---- Small screens ---------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .brand {
+    top: 12px;
+    left: 12px;
+    right: 72px;
+    width: auto;
+    max-height: none;
+    padding: 10px 12px;
+  }
+  .brand h1 { font-size: 22px; }
+  .brand .sub, .keys, .fine { display: none; }
+  .journey {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    margin-top: 8px;
+    padding-bottom: 2px;
+  }
+  .journey-btn { width: auto; flex: 0 0 auto; padding: 5px; }
+  .journey-sub { display: none; }
+  .journey-name { font-size: 12px; padding-right: 4px; }
+
+  .theme-btn { top: 12px; right: 12px; }
+
+  .lesson {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 128px;
+    width: auto;
+    max-height: 50vh;
+    padding: 14px 16px;
+  }
+  .lesson h2 { font-size: 22px; }
+  .lens { grid-template-columns: 1fr; }
+
+  .controls {
+    left: 12px;
+    right: 76px;
+    bottom: 12px;
+    max-width: none;
+    padding: 6px;
+    gap: 6px;
+  }
+  .controls .btn { padding: 7px 9px; font-size: 11.5px; }
+  .cycle { width: 100%; text-align: center; padding: 2px 0 0; }
+  .fab { right: 12px; bottom: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

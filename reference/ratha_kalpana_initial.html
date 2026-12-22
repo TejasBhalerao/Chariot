@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ratha Kalpana — Interactive 3D Chariot Metaphor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #c9925a;
+      color: #f5ebd6;
+      touch-action: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+    }
+    .glass-panel {
+      background: rgba(22, 15, 10, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+    .danger-btn {
+      transition: all 0.2s ease;
+    }
+    .danger-btn.active {
+      background: linear-gradient(135deg, #f06d4f, #bd3b20);
+      color: #ffffff;
+      border-color: #ff9c85;
+      font-weight: 600;
+      box-shadow: 0 0 16px rgba(224, 108, 80, 0.6);
+    }
+    #info-panel.hidden-panel {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px) scale(0.97);
+    }
+    #recenter-btn {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #recenter-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.5);
+    }
+    #recenter-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Error Fallback Message (only shown if WebGL / CDN fails) -->
+  <div id="error-box" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#1a120b]/90 p-6">
+    <div class="glass-panel rounded-2xl p-6 max-w-md text-center">
+      <h2 class="text-lg font-bold text-[#f3c86b] mb-2">3D Scene Error</h2>
+      <p id="error-msg" class="text-sm text-[#e2d4b7]"></p>
+    </div>
+  </div>
+
+  <!-- Top-Left Title Header -->
+  <header class="glass-panel rounded-xl px-4 py-3 sm:px-5 sm:py-4 fixed top-3 left-3 sm:top-4 sm:left-4 max-w-[260px] sm:max-w-xs z-10 pointer-events-auto">
+    <h1 class="text-sm sm:text-base font-bold text-[#f3c86b] tracking-wide">
+      Ratha Kalpana <span class="font-normal text-[#e2d4b7]">(3D Interactive)</span>
+    </h1>
+    <p class="text-[11px] sm:text-xs text-[#d8c8a8] leading-snug mt-1">
+      Drag to orbit &bull; Scroll to zoom &bull; <strong class="text-[#f5ebd6]">Click any 3D object</strong> (Krishna, horses, reins, bow, chariot, road, or sun) to inspect its meaning.
+    </p>
+  </header>
+
+  <!-- Floating Click-on-Object Info Tooltip (Hidden by default) -->
+  <aside id="info-panel" class="glass-panel hidden-panel rounded-xl p-4 sm:p-5 fixed top-3 right-3 sm:top-4 sm:right-4 w-[250px] sm:w-[320px] z-20 transition-all duration-300">
+    <button onclick="hideTooltip()" aria-label="Close tooltip" class="absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center text-[#d8c8a8] hover:text-[#fff5df] hover:bg-white/10 transition-colors cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    <div id="info-tag" class="text-[10px] sm:text-[11px] uppercase tracking-widest text-[#f3c86b] font-semibold mb-1 pr-6"></div>
+    <h2 id="info-title" class="text-base sm:text-lg font-bold text-[#fff5df] mb-1.5"></h2>
+    <p id="info-desc" class="text-xs sm:text-[13px] leading-relaxed text-[#e2d4b7] mb-2.5"></p>
+    <blockquote id="info-quote" class="text-[11px] sm:text-xs italic border-l-2 border-[#d4af37] pl-2.5 text-[#f3c86b]"></blockquote>
+  </aside>
+
+  <!-- Bottom-Left Mode Toggle -->
+  <div class="glass-panel rounded-xl p-2 fixed bottom-4 left-4 z-10 flex items-center">
+    <button onclick="toggleControl()" id="btn-toggle" class="danger-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs border border-[#e06c50]/70 bg-[#e06c50]/15 text-[#ffb8a3] hover:bg-[#e06c50]/30 font-medium cursor-pointer">
+      Mode: Controlled Mind
+    </button>
+  </div>
+
+  <!-- Google Maps-style Circular Recenter Button (Bottom-Right) -->
+  <button id="recenter-btn" onclick="recenterPOV()" title="Recenter to Arjuna's POV" aria-label="Recenter camera to Arjuna's POV"
+    class="glass-panel w-12 h-12 rounded-full fixed bottom-4 right-4 z-10 flex items-center justify-center text-[#f3c86b] hover:text-[#fff5df] cursor-pointer">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="7" />
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+      <path stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+    </svg>
+  </button>
+
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    (function () {
+      // Utility to show readable errors if WebGL or CDNs fail
+      function showError(msg) {
+        const box = document.getElementById('error-box');
+        const txt = document.getElementById('error-msg');
+        if (box && txt) {
+          txt.textContent = msg;
+          box.classList.remove('hidden');
+        }
+      }
+
+      if (typeof THREE === 'undefined') {
+        showError('Failed to load Three.js. Please check your internet connection and reload.');
+        return;
+      }
+
+      // Global scene state
+      let scene, camera, renderer, controls, clock;
+      let chariot, leftWheel, rightWheel;
+      let krishnaGroup, bannerMeshes = [];
+      let horses = [];
+      const horseBaseX = [-2.55, -0.88, 0.88, 2.55];
+      let reinCurves = [], reinMeshes = [];
+      let roadPBR, groundPBR, woodPBR, goldPBR, silkPBR;
+      let dustParticles, distantProps = [];
+
+      // Right-shifted over-the-shoulder Arjuna POV framing Krishna, horses, road, and Moksha horizon
+      const DEFAULT_POV_CAM = new THREE.Vector3(1.15, 3.25, 3.05);
+      const DEFAULT_POV_TARGET = new THREE.Vector3(0.0, 1.95, -5.8);
+      let targetCamPos = DEFAULT_POV_CAM.clone();
+      let targetLookAt = DEFAULT_POV_TARGET.clone();
+      let isTransitioning = false;
+      let isControlled = true;
+
+      // Raycasting state
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const clickableObjects = [];
+      const pointerDownPos = { x: 0, y: 0 };
+      let hoveredKey = null;
+
+      // Katha Upanishad metadata for click-only tooltip
+      const metadata = {
+        atman: {
+          tag: "Passenger / Master",
+          title: "Atman (The Self / Soul)",
+          desc: "Represented by Arjuna's ornate Gandiva bow and quiver resting at the chariot rail. The Atman is the silent witness and true owner, distinct from body and mind.",
+          quote: "\"The Self is separate from the physical body, just as the passenger is separate from the chariot.\""
+        },
+        buddhi: {
+          tag: "Charioteer / Driver",
+          title: "Buddhi (The Intellect)",
+          desc: "Krishna, seated at the front in golden yellow pitambara silk, steers the horses with calm precision. Buddhi provides discernment and steady direction.",
+          quote: "\"Know also the intelligence to be the driver, furnished with the capacity for determination.\""
+        },
+        manas: {
+          tag: "The Reins",
+          title: "Manas (The Mind)",
+          desc: "The braided reins connect the intellect (Krishna) to the senses (horses). Without firm reins, the senses pull the chariot off course.",
+          quote: "\"The senses perform their functions when grasped by the mind, as horses by the reins.\""
+        },
+        indriyas: {
+          tag: "The Horses",
+          title: "Indriyas (The Five Senses)",
+          desc: "Four powerful white steeds with golden harnesses pull the chariot forward. They supply vital energy, yet must be disciplined by a steady mind.",
+          quote: "\"He whose senses are out of control are like vicious horses of a charioteer.\""
+        },
+        sharira: {
+          tag: "The Chariot Vessel",
+          title: "Sharira (The Body)",
+          desc: "Carved teakwood and hammered gold form the physical chariot carrying the Self across the battlefield of worldly life (Samsara).",
+          quote: "\"Know the body to be verily the chariot, drawn by the senses.\""
+        },
+        vishaya: {
+          tag: "The Road / Terrain",
+          title: "Vishaya (Sense Objects)",
+          desc: "The dusty Kurukshetra road lined with wheel ruts represents the realm of sensory objects, experiences, and earthly challenges.",
+          quote: "\"The objects of the senses are the roads on which the horses travel.\""
+        },
+        moksha: {
+          tag: "The Final Destination",
+          title: "Moksha (Liberation)",
+          desc: "The radiant golden sunset horizon ahead represents the ultimate spiritual abode—reached when intellect masters the mind and senses.",
+          quote: "\"He who has the understanding of the driver and controls the reins of his mind reaches the supreme abode.\""
+        }
+      };
+
+      // Safe procedural canvas texture generator
+      function createCanvasTexture(width, height, drawFn, repeatX, repeatY, isColor) {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          drawFn(ctx, width, height);
+          const tex = new THREE.CanvasTexture(canvas);
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(repeatX || 1, repeatY || 1);
+          if (isColor) tex.encoding = THREE.sRGBEncoding;
+          return tex;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function generateMaterials() {
+        const woodMap = createCanvasTexture(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = '#5c3419';
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 200; i++) {
+            const y = Math.random() * h;
+            ctx.strokeStyle = i % 2 === 0 ? 'rgba(30,15,6,0.35)' : 'rgba(120,70,32,0.3)';
+            ctx.lineWidth = 1 + Math.random() * 2;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y + (Math.random() - 0.5) * 4);
+            ctx.stroke();
+          }
+        }, 2, 2, true);
+
+        woodPBR = new THREE.MeshStandardMaterial({
+          color: woodMap ? 0xffffff : 0x5c3419,
+          map: woodMap,
+          roughness: 0.72,
+          metalness: 0.08
+        });
+
+        goldPBR = new THREE.MeshStandardMaterial({
+          color: 0xdcb03a,
+          metalness: 0.78,
+          roughness: 0.28
+        });
+
+        const groundMap = createCanvasTexture(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = '#b99061';
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 1200; i++) {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(92,66,38,0.2)' : 'rgba(228,194,142,0.22)';
+            ctx.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, 2 + Math.random() * 5);
+          }
+        }, 26, 26, true);
+
+        groundPBR = new THREE.MeshStandardMaterial({
+          color: groundMap ? 0xffffff : 0xb99061,
+          map: groundMap,
+          roughness: 0.95,
+          metalness: 0.0
+        });
+
+        const roadMap = createCanvasTexture(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = '#9e7448';
+          ctx.fillRect(0, 0, w, h);
+          // Wheel ruts
+          ctx.fillStyle = 'rgba(65,45,24,0.4)';
+          ctx.fillRect(w * 0.25, 0, 18, h);
+          ctx.fillRect(w * 0.69, 0, 18, h);
+          for (let i = 0; i < 900; i++) {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(72,48,26,0.2)' : 'rgba(232,196,144,0.2)';
+            ctx.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 4 + Math.random() * 10);
+          }
+        }, 1, 24, true);
+
+        roadPBR = new THREE.MeshStandardMaterial({
+          color: roadMap ? 0xffffff : 0x9e7448,
+          map: roadMap,
+          roughness: 0.92,
+          metalness: 0.0
+        });
+
+        silkPBR = new THREE.MeshStandardMaterial({
+          color: 0xeeb319,
+          roughness: 0.45,
+          metalness: 0.15,
+          side: THREE.DoubleSide
+        });
+      }
+
+      function buildEnvironment() {
+        // Warm golden-hour ground plane
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(360, 360), groundPBR);
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // Dusty Kurukshetra road (Vishaya)
+        const road = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 360), roadPBR);
+        road.rotation.x = -Math.PI / 2;
+        road.position.y = 0.02;
+        road.receiveShadow = true;
+        road.userData.partKey = 'vishaya';
+        scene.add(road);
+        clickableObjects.push(road);
+
+        // Radiant Golden Moksha Sun & Halo on the horizon
+        const mokshaSun = new THREE.Mesh(
+          new THREE.SphereGeometry(12, 32, 32),
+          new THREE.MeshBasicMaterial({ color: 0xfff3c4 })
+        );
+        mokshaSun.position.set(0, 10, -145);
+        mokshaSun.userData.partKey = 'moksha';
+        scene.add(mokshaSun);
+        clickableObjects.push(mokshaSun);
+
+        const mokshaHalo = new THREE.Mesh(
+          new THREE.SphereGeometry(22, 32, 32),
+          new THREE.MeshBasicMaterial({ color: 0xffca63, transparent: true, opacity: 0.25 })
+        );
+        mokshaHalo.position.set(0, 10, -145);
+        mokshaHalo.userData.partKey = 'moksha';
+        scene.add(mokshaHalo);
+        clickableObjects.push(mokshaHalo);
+
+        // Distant horizon hills
+        const hillMat = new THREE.MeshStandardMaterial({ color: 0x8b6743, roughness: 1 });
+        for (let i = 0; i < 14; i++) {
+          const angle = (i / 14) * Math.PI * 2;
+          const r = 120 + (i % 3) * 18;
+          const hill = new THREE.Mesh(
+            new THREE.ConeGeometry(28 + (i % 4) * 8, 16 + (i % 3) * 7, 10),
+            hillMat
+          );
+          hill.position.set(Math.cos(angle) * r, 4, Math.sin(angle) * r - 15);
+          scene.add(hill);
+        }
+
+        // Flanking battlefield banners for sense of speed
+        const poleMat = new THREE.MeshStandardMaterial({ color: 0x3b2615 });
+        const flagMatA = new THREE.MeshStandardMaterial({ color: 0xc24822, roughness: 0.8, side: THREE.DoubleSide });
+        const flagMatB = new THREE.MeshStandardMaterial({ color: 0xd98424, roughness: 0.8, side: THREE.DoubleSide });
+        for (let i = 0; i < 28; i++) {
+          const side = i % 2 === 0 ? -1 : 1;
+          const prop = new THREE.Group();
+
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.6, 6), poleMat);
+          pole.position.y = 2.3;
+          prop.add(pole);
+
+          const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.72), i % 3 === 0 ? flagMatB : flagMatA);
+          flag.position.set(0.7, 4.1, 0);
+          prop.add(flag);
+
+          prop.position.set(side * (9.5 + (i % 5) * 4.2), 0, -i * 6 + 20);
+          scene.add(prop);
+          distantProps.push(prop);
+        }
+
+        // Floating golden dust motes
+        const dustCount = 400;
+        const dustGeo = new THREE.BufferGeometry();
+        const dustPos = new Float32Array(dustCount * 3);
+        for (let i = 0; i < dustCount; i++) {
+          dustPos[i * 3] = (Math.random() - 0.5) * 44;
+          dustPos[i * 3 + 1] = Math.random() * 7 + 0.2;
+          dustPos[i * 3 + 2] = (Math.random() - 0.5) * 90 - 20;
+        }
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+        const dustMat = new THREE.PointsMaterial({
+          color: 0xf7dbb0,
+          size: 0.24,
+          transparent: true,
+          opacity: 0.55,
+          depthWrite: false
+        });
+        dustParticles = new THREE.Points(dustGeo, dustMat);
+        scene.add(dustParticles);
+      }
+
+      function tagClickable(obj, partKey) {
+        obj.traverse((child) => {
+          if (child.isMesh) {
+            child.userData.partKey = partKey;
+            clickableObjects.push(child);
+          }
+        });
+      }
+
+      function buildChariot() {
+        chariot = new THREE.Group();
+        scene.add(chariot);
+
+        // Deck floor & trim
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.28, 3.8), woodPBR);
+        floor.position.set(0, 1.05, 0);
+        floor.castShadow = true;
+        floor.receiveShadow = true;
+        chariot.add(floor);
+        tagClickable(floor, 'sharira');
+
+        const floorTrim = new THREE.Mesh(new THREE.BoxGeometry(3.62, 0.1, 3.92), goldPBR);
+        floorTrim.position.set(0, 1.15, 0);
+        chariot.add(floorTrim);
+        tagClickable(floorTrim, 'sharira');
+
+        // Front panel & top rail
+        const frontPanel = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.95, 0.18), woodPBR);
+        frontPanel.position.set(0, 1.65, -1.78);
+        frontPanel.castShadow = true;
+        chariot.add(frontPanel);
+        tagClickable(frontPanel, 'sharira');
+
+        const frontRail = new THREE.Mesh(new THREE.BoxGeometry(3.65, 0.14, 0.26), goldPBR);
+        frontRail.position.set(0, 2.2, -1.78);
+        chariot.add(frontRail);
+        tagClickable(frontRail, 'sharira');
+
+        // Side walls
+        [-1.7, 1.7].forEach((x) => {
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.05, 3.65), woodPBR);
+          wall.position.set(x, 1.65, 0);
+          wall.castShadow = true;
+          chariot.add(wall);
+          tagClickable(wall, 'sharira');
+
+          const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 3.78), goldPBR);
+          topRail.position.set(x, 2.2, 0);
+          chariot.add(topRail);
+          tagClickable(topRail, 'sharira');
+        });
+
+        // Corner gilded pillars
+        [[-1.7, -1.78], [1.7, -1.78], [-1.7, 1.78], [1.7, 1.78]].forEach(([x, z]) => {
+          const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 1.4, 12), goldPBR);
+          pillar.position.set(x, 1.75, z);
+          pillar.castShadow = true;
+          chariot.add(pillar);
+          tagClickable(pillar, 'sharira');
+
+          const knob = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), goldPBR);
+          knob.position.set(x, 2.48, z);
+          chariot.add(knob);
+        });
+
+        // Rear saffron banners
+        const saffronMat = new THREE.MeshStandardMaterial({
+          color: 0xe6641c,
+          roughness: 0.65,
+          side: THREE.DoubleSide
+        });
+        [-1.7, 1.7].forEach((x) => {
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 3.6, 10), goldPBR);
+          pole.position.set(x, 3.8, 1.78);
+          chariot.add(pole);
+
+          const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.72, 12, 3), saffronMat);
+          banner.position.set(x, 5.15, 2.65);
+          banner.rotation.y = Math.PI / 2;
+          chariot.add(banner);
+          bannerMeshes.push(banner);
+        });
+
+        // Yoke beam to horses
+        const yokeMain = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 4.4, 10), woodPBR);
+        yokeMain.rotation.x = Math.PI / 2;
+        yokeMain.position.set(0, 1.15, -3.7);
+        chariot.add(yokeMain);
+
+        const yokeCross = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 5.8, 10), goldPBR);
+        yokeCross.rotation.z = Math.PI / 2;
+        yokeCross.position.set(0, 1.4, -5.2);
+        chariot.add(yokeCross);
+
+        // Spoked wheels
+        function createWheel(xPos) {
+          const wGroup = new THREE.Group();
+          const outerRim = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.1, 12, 28), goldPBR);
+          outerRim.rotation.y = Math.PI / 2;
+          outerRim.castShadow = true;
+          wGroup.add(outerRim);
+
+          const spokeGeo = new THREE.CylinderGeometry(0.032, 0.045, 2.0, 8);
+          for (let i = 0; i < 6; i++) {
+            const spoke = new THREE.Mesh(spokeGeo, woodPBR);
+            spoke.rotation.x = (i * Math.PI) / 6;
+            wGroup.add(spoke);
+          }
+
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.36, 14), goldPBR);
+          hub.rotation.z = Math.PI / 2;
+          wGroup.add(hub);
+
+          wGroup.position.set(xPos, 1.04, 0);
+          tagClickable(wGroup, 'sharira');
+          return wGroup;
+        }
+
+        leftWheel = createWheel(-1.98);
+        rightWheel = createWheel(1.98);
+        chariot.add(leftWheel, rightWheel);
+
+        // Arjuna's ornate Gandiva bow (Atman)
+        const bowCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-1.3, 2.25, 0.72),
+          new THREE.Vector3(-0.65, 2.58, 0.26),
+          new THREE.Vector3(0.0, 2.66, 0.18),
+          new THREE.Vector3(0.65, 2.58, 0.26),
+          new THREE.Vector3(1.3, 2.25, 0.72)
+        ]);
+        const bow = new THREE.Mesh(new THREE.TubeGeometry(bowCurve, 28, 0.052, 10, false), goldPBR);
+        bow.castShadow = true;
+        chariot.add(bow);
+        tagClickable(bow, 'atman');
+
+        // Bowstring
+        const stringGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(-1.3, 2.25, 0.72),
+          new THREE.Vector3(1.3, 2.25, 0.72)
+        ]);
+        chariot.add(new THREE.Line(stringGeo, new THREE.LineBasicMaterial({ color: 0xf7e7be })));
+
+        // Quiver of arrows on right rail (Atman)
+        const quiverGroup = new THREE.Group();
+        const quiverBody = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.85, 12), woodPBR);
+        quiverGroup.add(quiverBody);
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.6, 6), goldPBR);
+          shaft.position.set(Math.cos(ang) * 0.07, 0.55, Math.sin(ang) * 0.07);
+          quiverGroup.add(shaft);
+          const fletch = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.14, 4), new THREE.MeshBasicMaterial({ color: 0xf5f0e6 }));
+          fletch.position.set(Math.cos(ang) * 0.07, 0.82, Math.sin(ang) * 0.07);
+          quiverGroup.add(fletch);
+        }
+        quiverGroup.position.set(1.42, 1.95, 0.95);
+        quiverGroup.rotation.z = -0.22;
+        tagClickable(quiverGroup, 'atman');
+        chariot.add(quiverGroup);
+      }
+
+      function buildKrishna() {
+        krishnaGroup = new THREE.Group();
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0x35688c, roughness: 0.48, metalness: 0.05 });
+
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.25, 0.75), new THREE.MeshStandardMaterial({ color: 0x7d231e, roughness: 0.8 }));
+        seat.position.set(0, 1.28, -1.05);
+        krishnaGroup.add(seat);
+
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.46, 1.05, 16), silkPBR);
+        torso.position.set(0, 1.82, -1.05);
+        torso.castShadow = true;
+        krishnaGroup.add(torso);
+
+        [-0.4, 0.4].forEach((side) => {
+          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.68, 10), skinMat);
+          arm.position.set(side, 2.02, -1.32);
+          arm.rotation.x = Math.PI / 2.6;
+          arm.rotation.z = side > 0 ? 0.25 : -0.25;
+          krishnaGroup.add(arm);
+
+          const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat);
+          hand.position.set(side * 0.75, 2.06, -1.6);
+          krishnaGroup.add(hand);
+        });
+
+        const shawl = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.08, 10, 22), silkPBR);
+        shawl.position.set(0, 2.15, -1.05);
+        shawl.rotation.x = Math.PI / 2.2;
+        krishnaGroup.add(shawl);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), skinMat);
+        head.position.set(0, 2.52, -1.05);
+        head.castShadow = true;
+        krishnaGroup.add(head);
+
+        const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.23, 0.14, 14), goldPBR);
+        crownBase.position.set(0, 2.74, -1.05);
+        krishnaGroup.add(crownBase);
+
+        const crownPeak = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.44, 12), goldPBR);
+        crownPeak.position.set(0, 3.0, -1.05);
+        krishnaGroup.add(crownPeak);
+
+        const feather = new THREE.Mesh(
+          new THREE.SphereGeometry(0.09, 10, 10),
+          new THREE.MeshStandardMaterial({ color: 0x00bfa5, emissive: 0x004d40, emissiveIntensity: 0.45 })
+        );
+        feather.scale.set(0.75, 1.35, 0.4);
+        feather.position.set(0.1, 3.24, -1.0);
+        feather.rotation.z = -0.3;
+        krishnaGroup.add(feather);
+
+        tagClickable(krishnaGroup, 'buddhi');
+        chariot.add(krishnaGroup);
+      }
+
+      function buildHorsesAndReins() {
+        const horseMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.46, metalness: 0.04 });
+        const maneMat = new THREE.MeshStandardMaterial({ color: 0xd8cfc0, roughness: 0.8 });
+        const saddleMat = new THREE.MeshStandardMaterial({ color: 0x9c281f, roughness: 0.7 });
+        const reinMat = new THREE.MeshStandardMaterial({ color: 0xc99c38, roughness: 0.48, metalness: 0.35 });
+
+        horseBaseX.forEach((x, idx) => {
+          const hGroup = new THREE.Group();
+
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 1.65, 12), horseMat);
+          torso.rotation.x = Math.PI / 2;
+          torso.position.y = 1.5;
+          torso.castShadow = true;
+          hGroup.add(torso);
+
+          const chest = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 12), horseMat);
+          chest.position.set(0, 1.52, -0.78);
+          hGroup.add(chest);
+
+          const haunch = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 12), horseMat);
+          haunch.position.set(0, 1.52, 0.78);
+          hGroup.add(haunch);
+
+          const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.34, 0.85), saddleMat);
+          blanket.position.set(0, 1.72, 0.05);
+          hGroup.add(blanket);
+
+          const harness = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.035, 8, 14), goldPBR);
+          harness.position.set(0, 1.52, -0.75);
+          hGroup.add(harness);
+
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.98, 10), horseMat);
+          neck.position.set(0, 2.08, -1.02);
+          neck.rotation.x = 0.52;
+          neck.castShadow = true;
+          hGroup.add(neck);
+
+          const mane = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.22), maneMat);
+          mane.position.set(0, 2.18, -0.82);
+          mane.rotation.x = 0.52;
+          hGroup.add(mane);
+
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 0.74), horseMat);
+          head.position.set(0, 2.48, -1.38);
+          head.rotation.x = 0.25;
+          hGroup.add(head);
+
+          const tail = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.95, 8), maneMat);
+          tail.position.set(0, 1.38, 1.28);
+          tail.rotation.x = 0.65;
+          hGroup.add(tail);
+
+          const legs = [];
+          [[-0.22, -0.68], [0.22, -0.68], [-0.22, 0.68], [0.22, 0.68]].forEach(([lx, lz]) => {
+            const legPivot = new THREE.Group();
+            legPivot.position.set(lx, 1.3, lz);
+
+            const legMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 1.15, 8), horseMat);
+            legMesh.position.y = -0.58;
+            legMesh.castShadow = true;
+            legPivot.add(legMesh);
+
+            const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.14, 8), new THREE.MeshStandardMaterial({ color: 0x2c241e }));
+            hoof.position.y = -1.16;
+            legPivot.add(hoof);
+
+            hGroup.add(legPivot);
+            legs.push(legPivot);
+          });
+
+          hGroup.userData = { legs, baseX: x };
+          hGroup.position.set(x, 0, -5.85);
+          tagClickable(hGroup, 'indriyas');
+          chariot.add(hGroup);
+          horses.push(hGroup);
+
+          // Curved dynamic reins (Manas)
+          const startHandX = idx < 2 ? -0.3 : 0.3;
+          const curve = new THREE.QuadraticBezierCurve3(
+            new THREE.Vector3(startHandX, 2.06, -1.6),
+            new THREE.Vector3((startHandX + x) * 0.5, 1.75, -4.0),
+            new THREE.Vector3(x, 2.38, -6.9)
+          );
+          const reinMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.025, 6, false), reinMat);
+          tagClickable(reinMesh, 'manas');
+          chariot.add(reinMesh);
+          reinCurves.push(curve);
+          reinMeshes.push(reinMesh);
+        });
+      }
+
+      // Tooltip helpers
+      function showTooltip(key) {
+        const data = metadata[key];
+        if (!data) return;
+        document.getElementById('info-tag').textContent = data.tag;
+        document.getElementById('info-title').textContent = data.title;
+        document.getElementById('info-desc').textContent = data.desc;
+        document.getElementById('info-quote').textContent = data.quote;
+        document.getElementById('info-panel').classList.remove('hidden-panel');
+      }
+
+      window.hideTooltip = function () {
+        document.getElementById('info-panel').classList.add('hidden-panel');
+      };
+
+      window.recenterPOV = function () {
+        targetCamPos.copy(DEFAULT_POV_CAM);
+        targetLookAt.copy(DEFAULT_POV_TARGET);
+        isTransitioning = true;
+      };
+
+      window.toggleControl = function () {
+        isControlled = !isControlled;
+        const btn = document.getElementById('btn-toggle');
+        if (isControlled) {
+          btn.textContent = 'Mode: Controlled Mind';
+          btn.classList.remove('active');
+          scene.fog.color.setHex(0xdcb07a);
+          scene.fog.density = 0.011;
+        } else {
+          btn.textContent = 'Mode: Uncontrolled Senses!';
+          btn.classList.add('active');
+          scene.fog.color.setHex(0xc98b5b);
+          scene.fog.density = 0.015;
+        }
+      };
+
+      function getIntersectedPart(event) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(clickableObjects, false);
+        return hits.length > 0 ? hits[0].object.userData.partKey : null;
+      }
+
+      function bindEvents() {
+        const dom = renderer.domElement;
+
+        dom.addEventListener('pointerdown', (e) => {
+          pointerDownPos.x = e.clientX;
+          pointerDownPos.y = e.clientY;
+        });
+
+        dom.addEventListener('pointermove', (e) => {
+          const key = getIntersectedPart(e);
+          if (key !== hoveredKey) {
+            hoveredKey = key;
+            dom.style.cursor = key ? 'pointer' : 'grab';
+          }
+        });
+
+        dom.addEventListener('pointerup', (e) => {
+          const dx = e.clientX - pointerDownPos.x;
+          const dy = e.clientY - pointerDownPos.y;
+          if (Math.hypot(dx, dy) < 6) {
+            const key = getIntersectedPart(e);
+            if (key) {
+              showTooltip(key);
+            } else {
+              window.hideTooltip();
+            }
+          }
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') window.hideTooltip();
+        });
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        const speed = isControlled ? 11 : 23;
+
+        if (roadPBR && roadPBR.map) roadPBR.map.offset.y -= speed * 0.004;
+        if (groundPBR && groundPBR.map) groundPBR.map.offset.y -= speed * 0.0036;
+
+        // Scroll distant battlefield flags
+        distantProps.forEach((p) => {
+          p.position.z += speed * 0.035;
+          if (p.position.z > 24) p.position.z -= 168;
+        });
+
+        // Drift dust particles
+        if (dustParticles) {
+          const dustPos = dustParticles.geometry.attributes.position.array;
+          for (let i = 0; i < dustPos.length; i += 3) {
+            dustPos[i + 2] += speed * 0.045;
+            if (dustPos[i + 2] > 20) dustPos[i + 2] = -70;
+          }
+          dustParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // Flowing saffron banners
+        bannerMeshes.forEach((banner, bIdx) => {
+          const pos = banner.geometry.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const u = pos.getX(i);
+            const wave = Math.sin(t * (isControlled ? 6.5 : 13) - u * 3.8 + bIdx) * (0.08 + (u + 0.85) * 0.14);
+            pos.setZ(i, wave);
+          }
+          pos.needsUpdate = true;
+        });
+
+        // Spin chariot wheels
+        leftWheel.rotation.x -= speed * 0.015;
+        rightWheel.rotation.x -= speed * 0.015;
+
+        // Animate horses and dynamic reins
+        horses.forEach((h, i) => {
+          const legs = h.userData.legs;
+          const baseX = h.userData.baseX;
+          const phase = t * (isControlled ? 8.2 : 14.5) + i * 0.7;
+
+          if (isControlled) {
+            h.position.y = Math.sin(phase) * 0.11;
+            h.position.x = THREE.MathUtils.lerp(h.position.x, baseX, 0.1);
+            h.rotation.y = THREE.MathUtils.lerp(h.rotation.y, 0, 0.1);
+            h.rotation.x = Math.cos(phase) * 0.04;
+          } else {
+            h.position.y = Math.abs(Math.sin(phase)) * 0.34;
+            h.position.x = baseX + Math.sin(t * 4.5 + i * 2.1) * 0.9;
+            h.rotation.y = Math.sin(t * 3.6 + i) * 0.35;
+            h.rotation.x = -0.08 + Math.cos(phase) * 0.12;
+          }
+
+          legs[0].rotation.x = Math.sin(phase) * 0.55;
+          legs[1].rotation.x = Math.sin(phase + 0.4) * 0.55;
+          legs[2].rotation.x = -Math.sin(phase) * 0.55;
+          legs[3].rotation.x = -Math.sin(phase + 0.4) * 0.55;
+
+          const startHandX = i < 2 ? -0.3 : 0.3;
+          const curve = reinCurves[i];
+          curve.v0.set(startHandX, 2.06, -1.6);
+          curve.v1.set((startHandX + h.position.x) * 0.5, isControlled ? 1.72 : 2.05, -4.0);
+          curve.v2.set(h.position.x, 2.38 + h.position.y, -6.95);
+          reinMeshes[i].geometry.dispose();
+          reinMeshes[i].geometry = new THREE.TubeGeometry(curve, 12, 0.025, 6, false);
+        });
+
+        // Chariot stability vs swaying
+        if (isControlled) {
+          chariot.position.x = THREE.MathUtils.lerp(chariot.position.x, 0, 0.06);
+          chariot.rotation.z = THREE.MathUtils.lerp(chariot.rotation.z, 0, 0.06);
+        } else {
+          chariot.position.x = Math.sin(t * 2.7) * 1.55;
+          chariot.rotation.z = Math.sin(t * 5.2) * 0.065;
+        }
+
+        if (isTransitioning) {
+          camera.position.lerp(targetCamPos, 0.06);
+          controls.target.lerp(targetLookAt, 0.06);
+          if (camera.position.distanceTo(targetCamPos) < 0.05) {
+            isTransitioning = false;
+          }
+        }
+
+        if (controls) controls.update();
+        renderer.render(scene, camera);
+      }
+
+      function init() {
+        try {
+          const container = document.getElementById('canvas-container');
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0xdcb07a);
+          scene.fog = new THREE.FogExp2(0xdcb07a, 0.011);
+
+          camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 350);
+          camera.position.copy(DEFAULT_POV_CAM);
+
+          renderer = new THREE.WebGLRenderer({ antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          renderer.outputEncoding = THREE.sRGBEncoding;
+          container.appendChild(renderer.domElement);
+
+          // Bright golden-hour lighting
+          const hemiLight = new THREE.HemisphereLight(0xfff1d4, 0x7a5430, 0.95);
+          scene.add(hemiLight);
+
+          const sunLight = new THREE.DirectionalLight(0xffd28a, 1.85);
+          sunLight.position.set(16, 24, -60);
+          sunLight.castShadow = true;
+          sunLight.shadow.mapSize.width = 1024;
+          sunLight.shadow.mapSize.height = 1024;
+          scene.add(sunLight);
+
+          const rimLight = new THREE.DirectionalLight(0xf6c289, 0.65);
+          rimLight.position.set(10, 10, 16);
+          scene.add(rimLight);
+
+          if (typeof THREE.OrbitControls !== 'undefined') {
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.maxPolarAngle = Math.PI / 2 - 0.03;
+            controls.minDistance = 1.6;
+            controls.maxDistance = 32;
+            controls.target.copy(DEFAULT_POV_TARGET);
+            controls.addEventListener('start', () => {
+              isTransitioning = false;
+            });
+          } else {
+            camera.lookAt(DEFAULT_POV_TARGET);
+          }
+
+          generateMaterials();
+          buildEnvironment();
+          buildChariot();
+          buildKrishna();
+          buildHorsesAndReins();
+          bindEvents();
+
+          clock = new THREE.Clock();
+          animate();
+        } catch (err) {
+          showError('Could not initialize WebGL scene: ' + err.message);
+          console.error(err);
+        }
+      }
+
+      if (document.readyState === 'complete') {
+        init();
+      } else {
+        window.addEventListener('load', init);
+      }
+    })();
+  </script>
+</body>
+</html>
