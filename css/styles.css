@@ -138,84 +138,6 @@ kbd {
 #loader .loader-note { font: 13px var(--sans); opacity: 0.7; max-width: 360px; }
 #loader.done { opacity: 0; pointer-events: none; }
 
-/* ---- Brand + journey (top-left) -------------------------------------- */
-
-.brand {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  width: 268px;
-  max-height: calc(100vh - 150px);
-  overflow: auto;
-  padding: 16px 16px 14px;
-  z-index: 10;
-}
-.eyebrow {
-  margin: 0;
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--accent);
-}
-.brand h1 {
-  margin: 4px 0 2px;
-  font: 700 28px/1.05 var(--serif);
-  color: var(--accent);
-}
-.brand .sub { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
-
-.journey {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.journey-divider {
-  height: 1px;
-  margin: 6px 4px;
-  background: var(--panel-border);
-  list-style: none;
-}
-.journey-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 6px 8px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.journey-btn:hover { background: var(--btn-hover); }
-.journey-btn[aria-current="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-.journey-num {
-  flex: 0 0 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-}
-.journey-text { display: flex; flex-direction: column; min-width: 0; }
-.journey-name { font-size: 13px; font-weight: 600; }
-.journey-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.keys { margin: 12px 0 0; font-size: 11px; line-height: 1.9; color: var(--muted); }
-.fine { margin: 10px 0 0; font-size: 10.5px; color: var(--muted); opacity: 0.8; }
-
 /* ---- Theme toggle (top-right) ---------------------------------------- */
 
 .theme-btn {
@@ -274,11 +196,11 @@ kbd {
   position: absolute; top: 12px; right: 12px; color: var(--muted);
   background: none; border: none; box-shadow: none; transform: none; transition: none;
 }
-.lesson .close svg { opacity: 0.7; transition: none; }
+.lesson .close svg { opacity: 0.45; transition: none; }
 .lesson .close svg path { stroke-width: 2.4; }
 .lesson .close:hover,
 .lesson .close:active { color: var(--muted); background: none; box-shadow: none; transform: none; transition: none; }
-.lesson .close:hover svg { opacity: 0.7; }
+.lesson .close:hover svg { opacity: 0.45; }
 .lesson h2 {
   margin: 4px 0 0;
   padding-right: 36px;
@@ -378,24 +300,6 @@ kbd {
 
 /* ---- Guided tour (Play button, bottom centre) ------------------------- */
 
-.tour-btn {
-  position: fixed;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  z-index: 10;
-  padding: 11px 22px;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--accent);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.tour-btn:hover { box-shadow: 0 0 18px var(--accent-soft); }
-.tour-btn[aria-pressed="true"] { color: var(--text); }
-
 .tour-caption {
   position: fixed;
   left: 50%;
@@ -416,30 +320,6 @@ kbd {
 /* ---- Small screens ---------------------------------------------------- */
 
 @media (max-width: 760px) {
-  .tour-btn { bottom: 18px; font-size: 12px; height: 40px; padding: 0 16px; display: inline-flex; align-items: center; }
-  .brand {
-    top: 4px;
-    left: 12px;
-    right: 12px;
-    width: auto;
-    max-height: none;
-    padding: 10px 12px;
-    text-align: center;
-  }
-  .brand h1 { font-size: 22px; }
-  .brand .sub, .keys, .fine { display: none; }
-  .journey {
-    flex-direction: row;
-    overflow-x: auto;
-    gap: 2px;
-    margin-top: 8px;
-    padding-bottom: 2px;
-  }
-  .journey-btn { width: auto; flex: 0 0 auto; padding: 5px; gap: 4px; }
-  .journey-divider { display: none; }
-  .journey-sub { display: none; }
-  .journey-name { font-size: 12px; padding-right: 4px; }
-
   .theme-btn,
   .audio-btn { top: auto; bottom: 18px; width: 40px; height: 40px; right: auto; }
   .theme-btn { left: 10px; }
@@ -474,8 +354,7 @@ kbd {
 .btn,
 .icon-btn,
 .fab,
-.tour-btn,
-.journey-btn,
+.journey-arc-btn,
 .theme-btn,
 .audio-btn {
   transition: background 0.6s ease, color 0.6s ease, border-color 0.6s ease,

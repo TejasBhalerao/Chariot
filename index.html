@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dock.css" />
   <script type="importmap">
   {
     "imports": {
@@ -26,10 +27,6 @@
     <p class="loader-note">If this stays here, check your connection, or serve the folder locally (see README).</p>
   </div>
 
-  <header class="panel brand">
-    <h1>Chariot of the Self</h1>
-    <ol class="journey" id="journey" aria-label="Lessons in order"></ol>
-  </header>
 
   <button class="panel icon-btn theme-btn" id="btn-theme" type="button" aria-label="Switch to dark mode" title="Light / dark (T)">
     <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M5.2 18.8l1.6-1.6M17.2 6.8l1.6-1.6" /></svg>
@@ -52,15 +49,11 @@
       <blockquote id="lesson-quote"></blockquote>
       <figcaption id="lesson-source"></figcaption>
     </figure>
-    <nav class="lesson-nav" aria-label="Lesson navigation">
-      <button class="btn" id="btn-prev" type="button">← Previous</button>
-      <button class="btn primary" id="btn-next" type="button">Next →</button>
-    </nav>
   </aside>
 
 
   <p class="tour-caption panel" id="tour-caption" aria-live="polite"></p>
-  <button class="panel tour-btn" id="btn-tour" type="button" aria-pressed="false" title="Begin the guided journey through all nine parts">▶ Begin Journey</button>
+  <div id="dock"></div>
 
   <button class="panel fab" id="btn-reset" type="button" title="Back to my POV (R)" aria-label="Reset view to my POV">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.2" class="fill" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
