@@ -141,7 +141,6 @@ kbd {
 /* ---- Brand + journey (top-left) -------------------------------------- */
 
 .brand {
-  display: none; /* hidden to free screen space; remove this line to bring the title and journey list back */
   position: fixed;
   top: 16px;
   left: 16px;
