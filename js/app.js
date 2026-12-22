@@ -1,5 +1,6 @@
 import { createScene } from './scene.js';
 import { LESSONS, LESSON_INDEX } from './content.js';
+import { buildDock, setDockActive, setDockProgress, DOCK_KEYS } from './dock.js';
 import { TOUR } from './tour-script.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,6 +20,20 @@ let tourAudio = null;
 let inTourStep = false; // true while the tour itself opens a lesson
 let tourPaused = false;
 let tourRemainingMs = null; // time left in the current part's fallback timer, set when paused
+
+// The progress line follows the tour: it moves through the current part and holds while paused.
+let tourStepMs = 0;      // length of the current part, in ms
+let tourStepElapsed = 0; // ms of the current part that have played
+let progressLastFrame = 0;
+function tickProgress(now) {
+  const dt = progressLastFrame ? now - progressLastFrame : 0;
+  progressLastFrame = now;
+  if (tourIndex !== -1 && !tourPaused && tourStepMs > 0) {
+    tourStepElapsed = Math.min(tourStepMs, tourStepElapsed + dt);
+    setDockProgress((tourIndex + tourStepElapsed / tourStepMs) / TOUR.length);
+  }
+  requestAnimationFrame(tickProgress);
+}
 let tourStepEnd = 0; // when that timer will fire
 let tourAdvance = null; // moves the tour to the next part
 // Quiet background music, always on. It loops from the first click or key press,
@@ -92,52 +107,17 @@ const JOURNEY_ORDER = [
 // Previous/Next follow the same order as the side list (dividers skipped).
 const NAV_ORDER = JOURNEY_ORDER.filter((key) => key !== '---').map((key) => LESSON_INDEX[key]);
 
-function buildJourney() {
-  const list = $('journey');
-  let shown = 0;
-  JOURNEY_ORDER.forEach((key) => {
-    if (key === '---') {
-      const divider = document.createElement('li');
-      divider.className = 'journey-divider';
-      divider.setAttribute('role', 'separator');
-      list.appendChild(divider);
-      return;
-    }
-    const i = LESSON_INDEX[key];
-    const lesson = LESSONS[i];
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'journey-btn';
-    btn.dataset.index = i;
-    btn.setAttribute('aria-current', 'false');
-
-    const num = document.createElement('span');
-    num.className = 'journey-num';
-    shown += 1;
-    num.textContent = String(shown);
-
-    const text = document.createElement('span');
-    text.className = 'journey-text';
-    const name = document.createElement('span');
-    name.className = 'journey-name';
-    name.textContent = `${lesson.name}`;
-    const sub = document.createElement('span');
-    sub.className = 'journey-sub';
-    sub.textContent = lesson.english;
-    text.append(name, sub);
-
-    btn.append(num, text);
-    btn.addEventListener('click', () => openLesson(i));
-    li.appendChild(btn);
-    list.appendChild(li);
-  });
+// Highlights the bar card for the open lesson (none when no lesson is open).
+function markJourney(index) {
+  setDockActive(index >= 0 ? LESSONS[index].key : null);
 }
 
-function markJourney(index) {
-  document.querySelectorAll('.journey-btn').forEach((btn) => {
-    btn.setAttribute('aria-current', String(Number(btn.dataset.index) === index));
-  });
+// Previous/Next on the bar: move one lesson along, wrapping at the ends.
+function dockStep(delta) {
+  const cur = openIndex >= 0 ? DOCK_KEYS.indexOf(LESSONS[openIndex].key) : -1;
+  const n = DOCK_KEYS.length;
+  const next = cur < 0 ? (delta > 0 ? 0 : n - 1) : (cur + delta + n) % n;
+  openLesson(LESSON_INDEX[DOCK_KEYS[next]]);
 }
 
 function openLesson(index) {
@@ -151,10 +131,6 @@ function openLesson(index) {
   $('lesson-about').textContent = L.about;
   $('lesson-quote').textContent = L.quote.text;
   $('lesson-source').textContent = `— ${L.quote.source}`;
-
-  const pos = NAV_ORDER.indexOf(index);
-  $('btn-prev').hidden = pos <= 0;
-  $('btn-next').hidden = pos === -1 || pos === NAV_ORDER.length - 1;
 
   $('lesson').classList.remove('is-hidden');
   markJourney(index);
@@ -199,8 +175,16 @@ function tourDuration(line) {
 // state: 'off' | 'playing' | 'paused'
 function setTourUi(state) {
   const btn = $('btn-tour');
-  const labels = { off: '▶ Begin Journey', playing: '❚❚ Pause Journey', paused: '▶ Resume Journey' };
-  btn.textContent = labels[state];
+  const parts = { off: ['▶', 'Begin journey'], playing: ['❚❚', 'Pause journey'], paused: ['▶', 'Resume journey'] };
+  const [icon, word] = parts[state];
+  // The play/pause icon is drawn smaller than the words, inside the button's SVG label.
+  const label = $('tour-label');
+  label.textContent = '';
+  const iconSpan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+  iconSpan.setAttribute('font-size', '12');
+  iconSpan.textContent = icon;
+  label.append(iconSpan, document.createTextNode(`\u00A0${word}`));
+  btn.setAttribute('aria-label', word);
   btn.setAttribute('aria-pressed', String(state === 'playing'));
   // The tooltip card carries the text, so the separate caption strip stays hidden.
   $('tour-caption').classList.remove('is-on');
@@ -269,6 +253,8 @@ function tourPlay(i) {
   tourPaused = false;
   tourRemainingMs = null;
   const step = TOUR[i];
+  tourStepMs = tourDuration(step.line);
+  tourStepElapsed = 0;
   setTourUi('playing');
   // Each part opens its normal tooltip card, the same as a manual pick.
   inTourStep = true;
@@ -286,6 +272,9 @@ function tourPlay(i) {
   // Use the narrated file when it exists. Playing cancels the fallback timer.
   const audio = new Audio(`audio/tour/${step.key}.mp3`);
   audio.addEventListener('playing', () => clearTimeout(tourTimer));
+  audio.addEventListener('loadedmetadata', () => {
+    if (Number.isFinite(audio.duration) && audio.duration > 0) tourStepMs = audio.duration * 1000;
+  });
   audio.addEventListener('ended', () => tourAdvance());
   tourAudio = audio;
   audio.play().catch(() => {}); // no file yet, or blocked: the timer carries the step
@@ -318,8 +307,6 @@ function bindControls() {
   $('btn-audio').addEventListener('click', () => setBgMuted(!bgMuted));
   $('btn-tour').addEventListener('click', toggleTourPause);
   $('lesson-close').addEventListener('click', closeLesson);
-  $('btn-prev').addEventListener('click', () => step(-1));
-  $('btn-next').addEventListener('click', () => step(1));
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -362,7 +349,8 @@ function init() {
   scene.setPaused(paused);
   scene.setBrahman(brahmanOn);
 
-  buildJourney();
+  requestAnimationFrame(tickProgress);
+  buildDock({ onPick: (key) => openLesson(LESSON_INDEX[key]), onPrev: () => dockStep(-1), onNext: () => dockStep(1) });
   bindControls();
   setMode(mode);
   setPaused(paused);
