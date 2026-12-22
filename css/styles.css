@@ -431,6 +431,7 @@ kbd {
     padding-bottom: 2px;
   }
   .journey-btn { width: auto; flex: 0 0 auto; padding: 5px; gap: 4px; }
+  .journey-divider { display: none; }
   .journey-sub { display: none; }
   .journey-name { font-size: 12px; padding-right: 4px; }
 
