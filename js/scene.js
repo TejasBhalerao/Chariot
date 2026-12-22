@@ -185,19 +185,32 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const ground = new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95, metalness: 0 });
 
   const roadTex = makeCanvasTexture((ctx, s) => {
+    // Packed earth base, with a fine grain of slight tone variation for a rough surface (no spots or lines).
     ctx.fillStyle = '#9e7448';
     ctx.fillRect(0, 0, s, s);
-    ctx.fillStyle = 'rgba(65,45,24,0.4)';
-    ctx.fillRect(s * 0.25, 0, 18, s);
-    ctx.fillRect(s * 0.69, 0, 18, s);
-    for (let i = 0; i < 900; i++) {
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(72,48,26,0.18)' : 'rgba(232,196,144,0.18)';
-      ctx.beginPath();
-      ctx.ellipse(Math.random() * s, Math.random() * s, 1.5 + Math.random() * 2, 3 + Math.random() * 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+    const img = ctx.getImageData(0, 0, s, s);
+    const px = img.data;
+    for (let i = 0; i < px.length; i += 4) {
+      const n = (Math.random() - 0.5) * 22;
+      px[i] += n; px[i + 1] += n * 0.9; px[i + 2] += n * 0.7;
     }
+    ctx.putImageData(img, 0, 0);
+    // The two thin lines, moved in toward the middle of the road.
+    ctx.fillStyle = 'rgba(65,45,24,0.4)';
+    ctx.fillRect(s * 0.36 - 3.5, 0, 7, s);
+    ctx.fillRect(s * 0.64 - 3.5, 0, 7, s);
   }, 1, 24);
-  const road = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.92, metalness: 0 });
+  // Road edges fade into the surrounding ground: the alpha map is opaque in the middle and clear at both sides.
+  const roadAlpha = makeCanvasTexture((ctx, s) => {
+    const g = ctx.createLinearGradient(0, 0, s, 0);
+    g.addColorStop(0, '#000');
+    g.addColorStop(0.07, '#fff');
+    g.addColorStop(0.93, '#fff');
+    g.addColorStop(1, '#000');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+  }, 1, 1);
+  const road = new THREE.MeshStandardMaterial({ map: roadTex, bumpMap: roadTex, bumpScale: 0.25, alphaMap: roadAlpha, transparent: true, roughness: 0.96, metalness: 0 });
 
   const silk = new THREE.MeshStandardMaterial({ color: 0xeeb319, roughness: 0.45, metalness: 0.15, side: THREE.DoubleSide });
   const horseMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.46, metalness: 0.04 });
@@ -241,7 +254,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     });
   }
 
-  const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 360), road);
+  const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 360), road);
   roadMesh.rotation.x = -Math.PI / 2;
   roadMesh.position.y = 0.02;
   roadMesh.receiveShadow = true;
@@ -325,22 +338,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     tag(prop, 'vishaya');
     milestones.push(prop);
   }
-
-  // Dust motes drifting past.
-  const dustCount = 400;
-  const dustPos = new Float32Array(dustCount * 3);
-  for (let i = 0; i < dustCount; i++) {
-    dustPos[i * 3] = (Math.random() - 0.5) * 44;
-    dustPos[i * 3 + 1] = Math.random() * 7 + 0.2;
-    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 90 - 20;
-  }
-  const dustGeo = new THREE.BufferGeometry();
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(
-    dustGeo,
-    new THREE.PointsMaterial({ color: 0xf7dbb0, size: 0.24, transparent: true, opacity: 0.55, depthWrite: false })
-  );
-  scene.add(dust);
 
   // Stars for night mode.
   const starPos = new Float32Array(900 * 3);
@@ -903,7 +900,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     roadTex.offset.y += step * 0.004; // road flows past the chariot, toward the rear
     groundTex.offset.y += step * 0.0036;
 
-    // Milestones and dust drift, and the samsara cycle counter.
+    // Milestones drift, and the samsara cycle counter.
     state.distance += step * 0.035;
     milestones.forEach((p) => {
       p.position.z += step * 0.035;
@@ -914,13 +911,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       state.cycle = cycle;
       onCycle(cycle);
     }
-
-    const dp = dust.geometry.attributes.position.array;
-    for (let i = 2; i < dp.length; i += 3) {
-      dp[i] += step * 0.045;
-      if (dp[i] > 20) dp[i] = -70;
-    }
-    dust.geometry.attributes.position.needsUpdate = true;
 
     // Banners ripple; faster when the senses are unbridled.
     const waveFreq = lerp(6.5, 13, w);
