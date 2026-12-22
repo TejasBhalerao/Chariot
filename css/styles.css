@@ -271,10 +271,15 @@ kbd {
   pointer-events: none;
   transform: translateY(-8px) scale(0.98);
 }
-.lesson .close { position: absolute; top: 12px; right: 12px; color: var(--muted); }
-.lesson .close svg { opacity: 0.6; transition: opacity 0.6s ease; }
-.lesson .close:hover { color: var(--accent); }
-.lesson .close:hover svg { opacity: 0.9; }
+.lesson .close {
+  position: absolute; top: 12px; right: 12px; color: var(--muted);
+  background: none; border: none; box-shadow: none; transform: none; transition: none;
+}
+.lesson .close svg { opacity: 0.7; transition: none; }
+.lesson .close svg path { stroke-width: 2.4; }
+.lesson .close:hover,
+.lesson .close:active { color: var(--muted); background: none; box-shadow: none; transform: none; transition: none; }
+.lesson .close:hover svg { opacity: 0.7; }
 .lesson h2 {
   margin: 4px 0 0;
   padding-right: 36px;
@@ -320,7 +325,7 @@ kbd {
 .reflect strong { color: var(--accent); }
 .lesson-nav { display: flex; justify-content: space-between; gap: 8px; }
 .lesson-nav [hidden] { display: none; }
-.lesson-nav #btn-next { margin-left: auto; }
+.lesson-nav #btn-next { margin-left: auto; border-color: var(--panel-border); }
 .lesson-nav .btn { color: var(--accent); }
 
 /* ---- Bottom controls -------------------------------------------------- */
