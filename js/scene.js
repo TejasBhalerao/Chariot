@@ -216,7 +216,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const skinMat = new THREE.MeshStandardMaterial({ color: 0x35688c, roughness: 0.48, metalness: 0.05 });
   const seatMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7, metalness: 0.04 });
   const reinMat = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.75, metalness: 0 }); // ochre-beige rope
-  const flagMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, side: THREE.DoubleSide });
   const hillMat = new THREE.MeshStandardMaterial({ color: 0x6a5c48, roughness: 1, fog: false }); // natural rock colour, not washed out by haze
   // Conifer foliage: dark green with speckled needle texture, in three slight tints.
   const needleTex = makeCanvasTexture((ctx, s) => {
@@ -577,18 +576,12 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     tag(knob, 'sharira');
   });
 
-  const banners = [];
   [-1.7, 1.7].forEach((x) => {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 3.6, 10), gold);
     pole.position.set(x, 3.8, 1.78);
     chariot.add(pole);
     tag(pole, 'sharira');
 
-    const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.72, 12, 3), flagMat);
-    banner.position.set(x, 5.15, 2.65);
-    banner.rotation.y = Math.PI / 2;
-    chariot.add(banner);
-    banners.push(banner);
   });
 
   const yokeMain = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 4.4, 10), wood);
@@ -1151,16 +1144,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       onCycle(cycle);
     }
 
-    // Banners ripple; faster when the senses are unbridled.
-    const waveFreq = lerp(6.5, 13, w);
-    banners.forEach((b, bi) => {
-      const pos = b.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const u = pos.getX(i);
-        pos.setZ(i, Math.sin(t * waveFreq - u * 3.8 + bi) * (0.08 + (u + 0.85) * 0.14));
-      }
-      pos.needsUpdate = true;
-    });
 
     leftWheel.rotation.x -= step * 0.015;
     rightWheel.rotation.x -= step * 0.015;
