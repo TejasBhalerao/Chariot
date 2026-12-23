@@ -770,8 +770,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   chariot.add(krishna);
 
   // Back platform: one slab spanning the full width of the chariot, where the rider stands.
-  const backPlatform = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.44, 1.2), wood);
-  backPlatform.position.set(0, 1.41, 1.3);
+  const backPlatform = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.44, 1.9), wood);
+  backPlatform.position.set(0, 1.41, 0.95); // front edge at z = 0, under the grab bar; back edge flush with the floor
   backPlatform.castShadow = true;
   backPlatform.receiveShadow = true;
   chariot.add(backPlatform);
