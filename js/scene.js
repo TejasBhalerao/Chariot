@@ -33,9 +33,6 @@ const NIGHT = {
 };
 
 const BRAHMAN_GLOW = new THREE.Color(0xfff1c0);
-// Dark mode: the road and grass are multiplied by this greyer tint, so they look less saturated at night.
-const NIGHT_TONE = new THREE.Color(0.88, 0.9, 0.88);
-const tonedMats = []; // road and pasture materials that change with day and night
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
@@ -189,7 +186,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
 
   const roadTex = makeCanvasTexture((ctx, s) => {
     // Packed earth base, with a fine grain of slight tone variation for a rough surface (no spots or lines).
-    ctx.fillStyle = '#c4681a';
+    ctx.fillStyle = '#9e7448';
     ctx.fillRect(0, 0, s, s);
     const img = ctx.getImageData(0, 0, s, s);
     const px = img.data;
@@ -214,7 +211,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     ctx.fillRect(0, 0, s, s);
   }, 1, 1);
   const road = new THREE.MeshStandardMaterial({ map: roadTex, bumpMap: roadTex, bumpScale: 0.25, alphaMap: roadAlpha, transparent: true, roughness: 0.96, metalness: 0 });
-  tonedMats.push(road);
 
   const silk = new THREE.MeshStandardMaterial({ color: 0xeeb319, roughness: 0.45, metalness: 0.15, side: THREE.DoubleSide });
   const horseMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.46, metalness: 0.04 });
@@ -284,10 +280,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     ctx.fillRect(0, 0, s, s);
   }, 1, 1);
   const pastureTex = makeCanvasTexture((ctx, s) => {
-    ctx.fillStyle = '#1a9400';
+    ctx.fillStyle = '#4c9a0e';
     ctx.fillRect(0, 0, s, s);
     for (let i = 0; i < 2600; i++) {
-      ctx.fillStyle = i % 3 === 0 ? 'rgba(170,255,40,1)' : 'rgba(4,40,0,0.8)';
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(96,210,22,0.55)' : 'rgba(20,70,0,0.45)';
       ctx.beginPath();
       ctx.ellipse(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 2 + Math.random() * 4, Math.random() * Math.PI, 0, Math.PI * 2);
       ctx.fill();
@@ -298,7 +294,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     const pasture = new THREE.MeshStandardMaterial({
       map: pastureTex, alphaMap: pastureAlpha(side > 0), transparent: true, depthWrite: false, roughness: 0.98, metalness: 0,
     });
-    tonedMats.push(pasture);
     const strip = new THREE.Mesh(new THREE.PlaneGeometry(PASTURE_W, 360), pasture);
     strip.rotation.x = -Math.PI / 2;
     strip.position.set(side * (4.5 + PASTURE_W / 2), 0.01, 0);
@@ -1205,7 +1200,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
 
     // Day and night blend.
     const L = state.level;
-    for (const m of tonedMats) m.color.setRGB(1, 1, 1).lerp(NIGHT_TONE, L);
     scene.background.copy(cDay.bg).lerp(cNight.bg, L).lerp(SPACE_BLACK, state.cosmos);
     scene.fog.color.copy(cDay.fog).lerp(cNight.fog, L);
     scene.fog.density = lerp(DAY.fogDensity, NIGHT.fogDensity, L) * (1 + w * 0.35);
