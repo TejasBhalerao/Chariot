@@ -58,6 +58,10 @@ the table and controls.
   the Katha Upanishad sources (GRETIL Sanskrit, KaU_n.nn = 1.3.n). Lesson
   citations checked: all match except Vishaya, whose "roads" image is not in
   1.3.4 (the verse says pastures). No UI change yet.
+- Like button (top right on desktop, above the language button on phones). The
+  count lives at abacus.jasoncameron.dev, namespace `chariot-of-the-self`, key
+  `likes`. Never change the namespace or the count restarts. No account needed.
+  Each device can like once (localStorage `chariot-liked`).
 - Commit and push only when asked.
 
 ## In progress (local, uncommitted at time of writing)
