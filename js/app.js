@@ -4,6 +4,7 @@ import { buildDock, setDockActive, setDockProgress, DOCK_KEYS } from './dock.js'
 import { TOUR } from './tour-script.js';
 import { getLang, setLang, t } from './i18n.js';
 import { LESSON_MR } from './content-mr.js';
+import { initLike } from './like.js';
 
 const $ = (id) => document.getElementById(id);
 const DARK_FROM_HOUR = 18; // dark from 6 PM ...
@@ -172,6 +173,7 @@ function applyLanguage() {
   // One button: it shows the language you are in, and a click switches to the other.
   $('lang-label').textContent = lang === 'en' ? 'EN' : 'MR';
   $('btn-lang').setAttribute('aria-label', lang === 'en' ? t('toMarathi') : t('toEnglish'));
+  $('btn-like').setAttribute('aria-label', t('likeLabel'));
 }
 
 function setLanguage(code) {
@@ -369,6 +371,7 @@ function bindControls() {
   $('btn-tour').addEventListener('click', toggleTourPause);
   $('lesson-close').addEventListener('click', closeLesson);
   $('btn-lang').addEventListener('click', () => setLanguage(getLang() === 'en' ? 'mr' : 'en'));
+  initLike($('btn-like'), $('like-count'));
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
