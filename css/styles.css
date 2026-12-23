@@ -193,6 +193,11 @@ html:lang(mr) blockquote {
   font-family: 'Noto Sans Devanagari', var(--sans);
 }
 
+/* Lesson title: Devanagari at 700 looks much heavier than the Latin title. */
+html:lang(mr) .lesson h2 {
+  font-weight: 500;
+}
+
 /* ---- Theme toggle (top-right) ---------------------------------------- */
 
 .theme-btn {

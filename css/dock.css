@@ -161,12 +161,12 @@ html:lang(mr) .card-label {
   position: relative;
   top: 3px; /* keeps the marks above the headline clear of the icon */
   font-size: 14px;
-  font-weight: 600; /* Devanagari looks heavier than Latin at 700 */
+  font-weight: 500; /* Devanagari looks heavier than Latin at 700 */
   letter-spacing: 0;
 }
 
 html:lang(mr) #tour-label {
-  font-weight: 600; /* same reason as .card-label */
+  font-weight: 500; /* same reason as .card-label */
 }
 
 .nav-slot {
