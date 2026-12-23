@@ -164,6 +164,7 @@ html:lang(mr) .lesson h2 {
   top: 16px;
   right: 132px;
   z-index: 10;
+  border: 1px solid var(--accent);
   height: 46px;
   padding: 0 14px 0 12px;
   border-radius: 999px;
