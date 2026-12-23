@@ -2,7 +2,7 @@ import { createScene } from './scene.js';
 import { LESSONS, LESSON_INDEX } from './content.js';
 import { buildDock, setDockActive, setDockProgress, DOCK_KEYS } from './dock.js';
 import { TOUR } from './tour-script.js';
-import { TOUR_MR } from './tour-script-mr.js';
+import { TOUR_MR, TOUR_MR_STARTS } from './tour-script-mr.js';
 import { getLang, setLang, t } from './i18n.js';
 import { LESSON_MR } from './content-mr.js';
 
@@ -352,7 +352,43 @@ function tourPlay(i) {
 
 function startTour() {
   stopTour();
+  if (getLang() === 'mr') {
+    startMarathiTour();
+    return;
+  }
   tourPlay(0);
+}
+
+// Marathi: one stitched narration file plays from Begin. Its timeline shows each part's card.
+function startMarathiTour() {
+  const audio = new Audio('audio/tour-mr/tour-mr-full.mp3');
+  tourAudio = audio;
+  tourIndex = 0;
+  tourPaused = false;
+  tourRemainingMs = null;
+  tourStepMs = 0; // the stitched file drives the progress line, not the English timer
+  setTourUi('playing');
+  showMrPart(0);
+  audio.addEventListener('timeupdate', () => onMrTime(audio));
+  audio.addEventListener('ended', () => stopTour());
+  audio.play().catch(() => {}); // blocked or missing: the tour simply does not start
+}
+
+function showMrPart(i) {
+  tourIndex = i;
+  inTourStep = true;
+  openLesson(LESSON_INDEX[TOUR_MR[i].key]);
+  inTourStep = false;
+}
+
+function onMrTime(audio) {
+  const t = audio.currentTime;
+  let i = 0;
+  while (i + 1 < TOUR_MR_STARTS.length && t >= TOUR_MR_STARTS[i + 1]) i++;
+  if (i !== tourIndex) showMrPart(i);
+  const end = i + 1 < TOUR_MR_STARTS.length ? TOUR_MR_STARTS[i + 1] : audio.duration;
+  const share = Math.min(1, Math.max(0, (t - TOUR_MR_STARTS[i]) / (end - TOUR_MR_STARTS[i])));
+  setDockProgress((i + share) / TOUR_MR.length);
 }
 
 function onScenePick(key) {

@@ -42,3 +42,7 @@ export const TOUR_MR = [
     line: 'शेवटी, वर पहा. ब्रह्म हे एकच सत्य आहे, जे रथात, घोड्यांत, रस्त्यात आणि प्रवाशात सर्वत्र आहे. तत् त्वम् असि: ते तूच आहेस. आत्म्याच्या रथातून हा प्रवास केल्याबद्दल धन्यवाद.',
   },
 ];
+
+// Where each part starts in audio/tour-mr/tour-mr-full.mp3, in seconds, in the same order as TOUR_MR.
+// Each part is one ElevenLabs clip, with a 0.9 s pause between clips (as the English tour does).
+export const TOUR_MR_STARTS = [0, 15.267, 31.815, 49.146, 66.973, 85.819, 102.915, 120.246, 137.734];
