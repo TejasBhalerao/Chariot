@@ -1,8 +1,8 @@
 // Like button: one shared count, stored by /api/like (a Vercel function backed by Upstash Redis).
 // Each browser can like once; that is remembered in localStorage.
-// If the site stays on GitHub Pages, change API_URL to the full Vercel address, e.g. https://YOUR-PROJECT.vercel.app/api/like
+// GitHub Pages cannot run /api, so the button calls the production Vercel function by its full address.
 
-const API_URL = '/api/like';
+const API_URL = 'https://chariot-ten.vercel.app/api/like';
 const STORAGE_KEY = 'chariot-liked';
 
 function readLiked() {
