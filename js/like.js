@@ -20,13 +20,22 @@ function visitorId() {
   }
 }
 
-// Small heart pop on each click, like a tweet's like animation.
-function pop(icon) {
-  if (!icon) return;
-  icon.classList.remove('pop');
-  void icon.getBoundingClientRect();
-  icon.classList.add('pop');
-  icon.addEventListener('animationend', () => icon.classList.remove('pop'), { once: true });
+// A burst of small coloured sprinkles flies out of the heart when it is liked.
+function sprinkle(button) {
+  const burst = document.createElement('span');
+  burst.className = 'burst';
+  burst.setAttribute('aria-hidden', 'true');
+  const colours = ['#e0245e', '#f3c86b', '#ff8fb1', '#ffffff'];
+  for (let i = 0; i < 8; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'spark';
+    dot.style.setProperty('--a', `${i * 45 + (Math.random() * 16 - 8)}deg`);
+    dot.style.setProperty('--d', `${20 + Math.random() * 8}px`);
+    dot.style.background = colours[i % colours.length];
+    burst.appendChild(dot);
+  }
+  button.appendChild(burst);
+  setTimeout(() => burst.remove(), 700);
 }
 
 export function initLike(button, countEl) {
@@ -50,7 +59,7 @@ export function initLike(button, countEl) {
 
   button.addEventListener('click', async () => {
     button.disabled = true;
-    pop(button.querySelector('svg'));
+    if (button.getAttribute('aria-pressed') !== 'true') sprinkle(button);
     try {
       const r = await fetch(url, { method: 'POST' });
       if (!r.ok) throw new Error(`like ${r.status}`);
