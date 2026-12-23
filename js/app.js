@@ -392,6 +392,7 @@ function bindControls() {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     switch (k) {
       case 'r': resetPov(); break;
+      case ' ': resetPov(); break;
       case 'm': setMode(mode === 'controlled' ? 'uncontrolled' : 'controlled'); break;
       case 'Escape': closeLesson(); break;
       default: return;

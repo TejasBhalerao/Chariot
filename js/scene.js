@@ -83,8 +83,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   controls.maxDistance = 220;
   controls.target.set(...POV.look);
   controls.update();
-  // Arrow keys pan the camera (up, down, left, right).
-  controls.listenToKeyEvents(window);
 
   // First-person rig: the rider's own hands gripping the brass bar. Only shown near the rider's seat.
   scene.add(camera);
@@ -1033,12 +1031,29 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
+  // Arrow keys: up and down change the speed, left and right move the chariot sideways.
+  const keys = { up: false, down: false, left: false, right: false };
+  const ARROW_KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  window.addEventListener('keydown', (e) => {
+    const k = ARROW_KEYS[e.key];
+    if (!k) return;
+    keys[k] = true;
+    e.preventDefault();
+  });
+  window.addEventListener('keyup', (e) => {
+    const k = ARROW_KEYS[e.key];
+    if (k) keys[k] = false;
+  });
+  window.addEventListener('blur', () => Object.keys(keys).forEach((k) => { keys[k] = false; }));
+
   // ---- State and loop --------------------------------------------------
   const state = {
     paused: false,
     wildTarget: 0,   // 0 = controlled mind, 1 = uncontrolled senses
     wild: 0,
     speed: 11,
+    boost: 0,    // arrow-key speed change: up adds, down takes away
+    lateral: 0,  // arrow-key sideways position of the chariot
     brahmanTarget: 0,
     brahman: 0,
     zoomedOut: false, // set by the Brahman zoom; lets the camera pull back past the normal limit
@@ -1079,7 +1094,12 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     last = now;
     const ease = (rate) => Math.min(1, dt * rate);
 
-    const speedTarget = state.paused ? 0 : lerp(11, 23, state.wildTarget);
+    // Arrow keys: up speeds the chariot up, down slows it, left and right move it sideways.
+    const boostTarget = (keys.up ? 12 : 0) - (keys.down ? 8 : 0);
+    state.boost += (boostTarget - state.boost) * ease(4);
+    const sideways = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    state.lateral = Math.max(-2.2, Math.min(2.2, state.lateral + sideways * 2.5 * dt));
+    const speedTarget = state.paused ? 0 : Math.max(2, lerp(11, 23, state.wildTarget) + state.boost);
     state.speed += (speedTarget - state.speed) * ease(4);
     state.wild += (state.wildTarget - state.wild) * ease(3);
     state.brahman += (state.brahmanTarget - state.brahman) * ease(3);
@@ -1183,7 +1203,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     });
 
     // Chariot sways only when the senses are unbridled.
-    chariot.position.x = Math.sin(t * 2.7) * 1.55 * w;
+    chariot.position.x = Math.sin(t * 2.7) * 1.55 * w + state.lateral;
     chariot.rotation.z = Math.sin(t * 5.2) * 0.065 * w;
 
     // The site is night only: the night palette is set at load, so only the cosmos blend remains.
