@@ -934,8 +934,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
 
   // ---- Camera flights ---------------------------------------------------
   let tween = null;
-  // lockAt: the share of the flight after which the look point has reached its target.
-  function startTween(eye, look, seconds, lockAt = 1) {
+  function startTween(eye, look, seconds) {
     tween = {
       fromPos: camera.position.clone(),
       fromTarget: controls.target.clone(),
@@ -943,7 +942,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       toTarget: new THREE.Vector3(...look),
       t0: performance.now(),
       dur: seconds * 1000,
-      lockAt,
     };
   }
   controls.addEventListener('start', () => { tween = null; });
@@ -1228,10 +1226,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       const p = Math.min(1, (now - tween.t0) / tween.dur);
       const e = easeInOut(p);
       camera.position.lerpVectors(tween.fromPos, tween.toPos, e);
-      // The look point reaches its target early (ease-out), so Earth stays centred while the camera pulls back.
-      const q = Math.min(1, p / tween.lockAt);
-      const eLook = 1 - (1 - q) * (1 - q);
-      controls.target.lerpVectors(tween.fromTarget, tween.toTarget, eLook);
+      controls.target.lerpVectors(tween.fromTarget, tween.toTarget, e);
       if (p >= 1) tween = null;
     }
     // Keep the wide zoom cap while the camera is still far out, so it glides in rather than snapping.
@@ -1247,7 +1242,14 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     focus(key) {
       const v = VIEWS[key];
       const leavingCosmos = state.cosmosTarget === 1 && key !== 'brahman';
-      if (v) startTween(v.eye, v.look, key === 'brahman' ? 6 : leavingCosmos ? 3.5 : 1.6, key === 'brahman' ? 0.5 : 1);
+      if (key === 'brahman' && v) {
+        // Brahman keeps the current camera angle: the camera only pulls straight back along its view line.
+        const pull = new THREE.Vector3(...v.eye).sub(new THREE.Vector3(...v.look)).length();
+        const target = controls.target.clone();
+        const dir = camera.position.clone().sub(target).normalize();
+        const eye = target.clone().addScaledVector(dir, pull);
+        startTween(eye.toArray(), target.toArray(), 6);
+      } else if (v) startTween(v.eye, v.look, leavingCosmos ? 3.5 : 1.6);
     },
     reset() {
       startTween(POV.eye, POV.look, 1.2);
