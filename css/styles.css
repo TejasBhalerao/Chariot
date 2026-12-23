@@ -174,10 +174,10 @@ html:lang(mr) .lesson h2 {
   font-size: 13px;
   color: var(--accent);
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.6s, color 0.6s, border-color 0.6s, box-shadow 0.6s, transform 0.6s, opacity 0.6s;
 }
-.like-btn:hover { transform: scale(1.04); box-shadow: 0 0 18px var(--accent-soft); }
-.like-btn:active { transform: scale(0.96); }
+.like-btn:hover { transform: scale(1.06); box-shadow: 0 0 18px var(--accent-soft); }
+.like-btn:active { transform: scale(0.95); }
 .like-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .like-btn svg { transition: fill 0.2s ease, stroke 0.2s ease; }
 .like-btn[aria-pressed="true"] svg { fill: #e0245e; stroke: #e0245e; }
