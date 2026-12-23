@@ -15,8 +15,8 @@ export const VIEWS = {
   brahman: { eye: [-150.0, 900.0, 3000.0], look: [-150.0, 60.0, -300.0] },
 };
 
-/** Landing view: the rider's own seat, looking down the road toward the horses. */
-export const POV = { eye: [0.0, 2.7, 1.45], look: [0.0, 2.05, -9.0] };
+/** Landing view: close in from the rider's seat, looking down at the grab bar and the rider's hands toward the driver. */
+export const POV = { eye: [0.0, 2.75, 0.6], look: [0.0, 2.03, -0.42] };
 
 /** Roadside milestones repeat every LOOP_LENGTH units: one samsara cycle. */
 const LOOP_LENGTH = 168;
