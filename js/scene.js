@@ -454,6 +454,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   earthHalo.position.copy(earth.position);
   earthHalo.scale.set(16, 16, 1);
   cosmos.add(earthHalo);
+  // Galaxies are hidden for now (set to true to bring them back in the Brahman view).
+  const SHOW_GALAXIES = false;
   const galaxyPts = 3200;
   const galaxyPos = new Float32Array(galaxyPts * 3);
   for (let i = 0; i < galaxyPts; i++) {
@@ -474,7 +476,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   galaxy.position.set(-150, 60, -300);
   galaxy.rotation.set(0.5, 0, 0.3);
   galaxy.scale.setScalar(2.2);
-  galaxy.visible = true;
+  galaxy.visible = SHOW_GALAXIES;
   cosmos.add(galaxy);
 
   // A few more spiral galaxies around the main one, for the Brahman view.
@@ -504,6 +506,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     pts.position.set(x, y, z);
     pts.rotation.set(0.3 + Math.random() * 0.8, Math.random() * Math.PI, Math.random() * 0.6);
     pts.scale.setScalar(2.2 * sc);
+    pts.visible = SHOW_GALAXIES;
     cosmos.add(pts);
     extraGalaxies.push(pts);
   }
