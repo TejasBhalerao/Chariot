@@ -16,6 +16,7 @@ const STRINGS = {
     themeTitle: 'Light / dark (T)',
     musicOn: 'Turn background music on',
     musicOff: 'Turn background music off',
+    tapForMusic: 'Tap for music',
     musicTitle: 'Background music on / off',
     close: 'Close lesson',
     reset: 'Reset view to my POV',
@@ -30,6 +31,7 @@ const STRINGS = {
     toMarathi: 'Switch to Marathi',
     toEnglish: 'Switch to English',
     langTitle: 'Language: English / Marathi',
+    likeLabel: 'Like this page',
   },
   mr: {
     docTitle: 'आत्म्याचा रथ',
@@ -42,6 +44,7 @@ const STRINGS = {
     themeTitle: 'फिकट / गडद',
     musicOn: 'पार्श्वसंगीत सुरू करा',
     musicOff: 'पार्श्वसंगीत बंद करा',
+    tapForMusic: 'संगीतासाठी स्पर्श करा',
     musicTitle: 'पार्श्वसंगीत चालू / बंद',
     close: 'धडा बंद करा',
     reset: 'माझ्या दृष्टिकोनाकडे परत जा',
@@ -56,16 +59,13 @@ const STRINGS = {
     toMarathi: 'मराठीवर जा',
     toEnglish: 'इंग्रजीवर जा',
     langTitle: 'भाषा: English / मराठी',
+    likeLabel: 'हे पान आवडले',
   },
 };
 
+// Always start in English. A language saved earlier is ignored on load;
+// switching language during a visit still works and is saved as before.
 let current = 'en';
-try {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved && STRINGS[saved]) current = saved;
-} catch {
-  // Storage can be blocked (private mode); English is the fallback.
-}
 
 export function getLang() {
   return current;
