@@ -394,8 +394,6 @@ function bindControls() {
       case 'r': resetPov(); break;
       case 'm': setMode(mode === 'controlled' ? 'uncontrolled' : 'controlled'); break;
       case 'Escape': closeLesson(); break;
-      case 'ArrowLeft': step(-1); break;
-      case 'ArrowRight': step(1); break;
       default: return;
     }
     e.preventDefault();

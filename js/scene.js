@@ -83,6 +83,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   controls.maxDistance = 220;
   controls.target.set(...POV.look);
   controls.update();
+  // Arrow keys pan the camera (up, down, left, right).
+  controls.listenToKeyEvents(window);
 
   // First-person rig: the rider's own hands gripping the brass bar. Only shown near the rider's seat.
   scene.add(camera);
@@ -214,7 +216,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const skinMat = new THREE.MeshStandardMaterial({ color: 0x35688c, roughness: 0.48, metalness: 0.05 });
   const seatMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7, metalness: 0.04 });
   const reinMat = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.75, metalness: 0 }); // ochre-beige rope
-  const saffronMat = new THREE.MeshStandardMaterial({ color: 0xe6641c, roughness: 0.65, side: THREE.DoubleSide });
+  const flagMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, side: THREE.DoubleSide });
   const hillMat = new THREE.MeshStandardMaterial({ color: 0x6a5c48, roughness: 1, fog: false }); // natural rock colour, not washed out by haze
   // Conifer foliage: dark green with speckled needle texture, in three slight tints.
   const needleTex = makeCanvasTexture((ctx, s) => {
@@ -582,7 +584,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     chariot.add(pole);
     tag(pole, 'sharira');
 
-    const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.72, 12, 3), saffronMat);
+    const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.72, 12, 3), flagMat);
     banner.position.set(x, 5.15, 2.65);
     banner.rotation.y = Math.PI / 2;
     chariot.add(banner);
@@ -767,7 +769,14 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   tag(krishna, 'buddhi');
   chariot.add(krishna);
 
-  // Atman: a second rider ("me") seated behind the driver, on a raised stage.
+  // Back platform: one slab spanning the full width of the chariot, where the rider stands.
+  const backPlatform = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.44, 1.2), wood);
+  backPlatform.position.set(0, 1.41, 1.3);
+  backPlatform.castShadow = true;
+  backPlatform.receiveShadow = true;
+  chariot.add(backPlatform);
+
+  // Atman: a second rider ("me") seated behind the driver, on the back platform.
   const riderSkin = new THREE.MeshStandardMaterial({ color: 0xd9a57a, roughness: 0.6 });
   const riderTunic = new THREE.MeshStandardMaterial({ color: 0x9c2a22, roughness: 0.7 });
   const bronze = new THREE.MeshStandardMaterial({ color: 0xa8783a, metalness: 0.75, roughness: 0.32 });
@@ -775,10 +784,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   // Body sits close behind the grab bar, so the arms reach it at a human length.
   const RIDER_BODY_Z = -0.2;
   const rider = new THREE.Group();
-  const stage = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.35, 1.0), wood);
-  stage.position.set(0.0, 1.455, RIDER_BODY_Z);
-  stage.castShadow = true;
-  rider.add(stage);
   const riderSeat = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.25, 0.75), seatMat);
   riderSeat.position.set(0.0, 1.73, RIDER_BODY_Z);
   rider.add(riderSeat);
