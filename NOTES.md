@@ -52,12 +52,18 @@ the table and controls.
 - Language: English (default) and Marathi. One toggle button (`#btn-lang`,
   shows EN or MR) sits beside the sound button; on phones it sits above the stack. Interface strings are in `js/i18n.js`, lesson cards in
   `js/content-mr.js` (with the bottom bar names, as `label`), and the choice is saved in localStorage. The tour
-  narration audio stays English, and the tour script is not translated.
-  Marathi text is a first draft and needs a native reader.
+  tour narration is English in `audio/tour/` (one file per part) and Marathi in
+  `audio/tour-mr/` (ElevenLabs voice Sarasvi M, `eleven_v4`). Begin in Marathi
+  plays the stitched `tour-mr-full.mp3`; part starts are `TOUR_MR_STARTS`. Marathi tour
+  text (`js/tour-script-mr.js`) is a first draft and needs a native reader.
 - Source check: `reference/katha-upanishad-source-notes.md` holds the notes on
   the Katha Upanishad sources (GRETIL Sanskrit, KaU_n.nn = 1.3.n). Lesson
   citations checked: all match except Vishaya, whose "roads" image is not in
   1.3.4 (the verse says pastures). No UI change yet.
+- Like button (top right on desktop, above the language button on phones). The shared
+  count is served by `api/like.js` (Vercel function), stored in Upstash Redis under the key
+  `chariot-likes`. Env vars come from the Upstash integration. Each browser can like once
+  (localStorage `chariot-liked`). `js/like.js` calls `/api/like`.
 - Commit and push only when asked.
 
 ## In progress (local, uncommitted at time of writing)

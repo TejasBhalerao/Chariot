@@ -2,8 +2,10 @@ import { createScene } from './scene.js';
 import { LESSONS, LESSON_INDEX } from './content.js';
 import { buildDock, setDockActive, setDockProgress, DOCK_KEYS } from './dock.js';
 import { TOUR } from './tour-script.js';
+import { TOUR_MR, TOUR_MR_STARTS } from './tour-script-mr.js';
 import { getLang, setLang, t } from './i18n.js';
 import { LESSON_MR } from './content-mr.js';
+import { initLike } from './like.js';
 
 const $ = (id) => document.getElementById(id);
 const DARK_FROM_HOUR = 18; // dark from 6 PM ...
@@ -32,34 +34,33 @@ function tickProgress(now) {
   progressLastFrame = now;
   if (tourIndex !== -1 && !tourPaused && tourStepMs > 0) {
     tourStepElapsed = Math.min(tourStepMs, tourStepElapsed + dt);
-    setDockProgress((tourIndex + tourStepElapsed / tourStepMs) / TOUR.length);
+    setDockProgress((tourIndex + tourStepElapsed / tourStepMs) / tourScript().length);
   }
   requestAnimationFrame(tickProgress);
 }
 let tourStepEnd = 0; // when that timer will fire
 let tourAdvance = null; // moves the tour to the next part
-// Quiet background music, always on. It loops from the first click or key press,
-// because browsers block audio until the visitor interacts with the page.
+// Background music. It is off (crossed-out icon) until the visitor clicks the sound button.
+// Only that button starts the music; other clicks, key presses or mode changes do not.
 const bgMusic = new Audio('audio/tour/bg.mp3');
 bgMusic.loop = true;
 bgMusic.volume = 0.18;
-let bgMuted = false;
-// Keep trying on each click, tap or key press until the music is actually playing.
-// Chrome blocks sound until the visitor interacts, and a blocked attempt must not stop the retries.
-function startBgMusic() {
-  if (bgMuted || !bgMusic.paused) return;
-  bgMusic.play().catch(() => {});
-}
-['pointerdown', 'keydown', 'touchend'].forEach((type) => window.addEventListener(type, startBgMusic));
+let bgMuted = true;
 bgMusic.addEventListener('playing', () => {
-  ['pointerdown', 'keydown', 'touchend'].forEach((type) => window.removeEventListener(type, startBgMusic));
+  bgMuted = false;
+  document.body.classList.add('music-started');
+  syncMusicIcon();
 });
 
 function setBgMuted(muted) {
   bgMuted = muted;
   if (muted) bgMusic.pause();
   else bgMusic.play().catch(() => {});
-  $('btn-audio').setAttribute('aria-pressed', String(!muted));
+  syncMusicIcon();
+}
+
+function syncMusicIcon() {
+  $('btn-audio').setAttribute('aria-pressed', String(!bgMuted));
   syncMusicLabel();
 }
 
@@ -100,11 +101,6 @@ function setPaused(next) {
 function setBrahman(next) {
   brahmanOn = next;
   scene?.setBrahman(brahmanOn);
-}
-
-// Brahman lesson only: the scene zooms out to the Earth and galaxy.
-function setCosmos(on) {
-  scene?.setCosmos(on);
 }
 
 // Display order in the side list. '---' marks a divider between groups.
@@ -172,6 +168,7 @@ function applyLanguage() {
   // One button: it shows the language you are in, and a click switches to the other.
   $('lang-label').textContent = lang === 'en' ? 'EN' : 'MR';
   $('btn-lang').setAttribute('aria-label', lang === 'en' ? t('toMarathi') : t('toEnglish'));
+  $('btn-like').setAttribute('aria-label', t('likeLabel'));
 }
 
 function setLanguage(code) {
@@ -196,7 +193,6 @@ function openLesson(index) {
   markJourney(index);
   scene?.focus(L.key);
   if (L.key === 'brahman' && !brahmanOn) setBrahman(true);
-  setCosmos(L.key === 'brahman');
 }
 
 function closeLesson() {
@@ -300,20 +296,26 @@ function startStepTimer(ms) {
   tourTimer = setTimeout(tourAdvance, ms);
 }
 
+// The Marathi tour uses its own script and its own narration files; English is the default.
+function tourScript() {
+  return getLang() === 'mr' ? TOUR_MR : TOUR;
+}
+
 function tourPlay(i) {
   clearTimeout(tourTimer);
   if (tourAudio) {
     tourAudio.pause();
     tourAudio = null;
   }
-  if (i >= TOUR.length) {
+  const script = tourScript();
+  if (i >= script.length) {
     stopTour();
     return;
   }
   tourIndex = i;
   tourPaused = false;
   tourRemainingMs = null;
-  const step = TOUR[i];
+  const step = script[i];
   tourStepMs = tourDuration(step.line);
   tourStepElapsed = 0;
   setTourUi('playing');
@@ -331,7 +333,8 @@ function tourPlay(i) {
   };
 
   // Use the narrated file when it exists. Playing cancels the fallback timer.
-  const audio = new Audio(`audio/tour/${step.key}.mp3`);
+  const folder = getLang() === 'mr' ? 'tour-mr' : 'tour';
+  const audio = new Audio(`audio/${folder}/${step.key}.mp3`);
   audio.addEventListener('playing', () => clearTimeout(tourTimer));
   audio.addEventListener('loadedmetadata', () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) tourStepMs = audio.duration * 1000;
@@ -344,7 +347,43 @@ function tourPlay(i) {
 
 function startTour() {
   stopTour();
+  if (getLang() === 'mr') {
+    startMarathiTour();
+    return;
+  }
   tourPlay(0);
+}
+
+// Marathi: one stitched narration file plays from Begin. Its timeline shows each part's card.
+function startMarathiTour() {
+  const audio = new Audio('audio/tour-mr/tour-mr-full.mp3');
+  tourAudio = audio;
+  tourIndex = 0;
+  tourPaused = false;
+  tourRemainingMs = null;
+  tourStepMs = 0; // the stitched file drives the progress line, not the English timer
+  setTourUi('playing');
+  showMrPart(0);
+  audio.addEventListener('timeupdate', () => onMrTime(audio));
+  audio.addEventListener('ended', () => stopTour());
+  audio.play().catch(() => {}); // blocked or missing: the tour simply does not start
+}
+
+function showMrPart(i) {
+  tourIndex = i;
+  inTourStep = true;
+  openLesson(LESSON_INDEX[TOUR_MR[i].key]);
+  inTourStep = false;
+}
+
+function onMrTime(audio) {
+  const t = audio.currentTime;
+  let i = 0;
+  while (i + 1 < TOUR_MR_STARTS.length && t >= TOUR_MR_STARTS[i + 1]) i++;
+  if (i !== tourIndex) showMrPart(i);
+  const end = i + 1 < TOUR_MR_STARTS.length ? TOUR_MR_STARTS[i + 1] : audio.duration;
+  const share = Math.min(1, Math.max(0, (t - TOUR_MR_STARTS[i]) / (end - TOUR_MR_STARTS[i])));
+  setDockProgress((i + share) / TOUR_MR.length);
 }
 
 function onScenePick(key) {
@@ -369,6 +408,7 @@ function bindControls() {
   $('btn-tour').addEventListener('click', toggleTourPause);
   $('lesson-close').addEventListener('click', closeLesson);
   $('btn-lang').addEventListener('click', () => setLanguage(getLang() === 'en' ? 'mr' : 'en'));
+  initLike($('btn-like'), $('like-count'));
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -420,8 +460,9 @@ function init() {
 
   // Landing camera sits at the Atman view, but no lesson card is opened or selected.
   scene?.focus('atman');
-  // Background music starts by default. Browsers may block this until the first interaction.
-  if (!bgMuted) bgMusic.play().catch(() => {});
+  syncMusicIcon();
+  // The "Tap for music" hint appears after 2 seconds and fades in, until the music starts.
+  setTimeout(() => document.body.classList.add('music-tip-on'), 2000);
   requestAnimationFrame(() => $('loader').classList.add('done'));
 }
 

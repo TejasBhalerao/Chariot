@@ -143,7 +143,7 @@ kbd {
 .lang-btn {
   position: fixed;
   top: 16px;
-  right: 132px;
+  right: 16px;
   z-index: 10;
   width: 46px;
   height: 46px;
@@ -170,12 +170,37 @@ html:lang(mr) .lesson h2 {
   font-weight: 500;
 }
 
+/* ---- Like button (top-right, left of the language button) ------------- */
+
+.like-btn {
+  position: fixed;
+  top: 16px;
+  right: 190px;
+  z-index: 10;
+  height: 46px;
+  padding: 0 14px 0 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.like-btn:hover { transform: scale(1.04); box-shadow: 0 0 18px var(--accent-soft); }
+.like-btn:active { transform: scale(0.96); }
+.like-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.like-btn[aria-pressed="true"] svg { fill: currentColor; }
+.like-count { font-weight: 600; min-width: 1ch; font-variant-numeric: tabular-nums; }
+
 /* ---- Theme toggle (top-right) ---------------------------------------- */
 
 .theme-btn {
   position: fixed;
   top: 16px;
-  right: 16px;
+  right: 132px;
   z-index: 10;
   width: 46px;
   height: 46px;
@@ -354,9 +379,10 @@ html:lang(mr) .lesson h2 {
 @media (max-width: 760px) {
   .theme-btn,
   .audio-btn { top: auto; bottom: auto; left: auto; width: 40px; height: 40px; right: 10px; }
-  .audio-btn { bottom: 140px; }
-  .theme-btn { bottom: 188px; }
-  .lang-btn { top: auto; right: 10px; bottom: 236px; width: 40px; height: 40px; font-size: 12px; }
+  .lang-btn { top: auto; right: 10px; bottom: 140px; width: 40px; height: 40px; font-size: 12px; }
+  .audio-btn { bottom: 188px; }
+  .theme-btn { bottom: 236px; }
+  .like-btn { top: auto; right: 10px; bottom: 284px; height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
 
   .lesson {
     top: 12px;
