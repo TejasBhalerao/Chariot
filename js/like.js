@@ -20,6 +20,15 @@ function visitorId() {
   }
 }
 
+// Small heart pop on each click, like a tweet's like animation.
+function pop(icon) {
+  if (!icon) return;
+  icon.classList.remove('pop');
+  void icon.getBoundingClientRect();
+  icon.classList.add('pop');
+  icon.addEventListener('animationend', () => icon.classList.remove('pop'), { once: true });
+}
+
 export function initLike(button, countEl) {
   const id = visitorId();
   const url = `${API_URL}?visitor=${encodeURIComponent(id)}`;
@@ -41,6 +50,7 @@ export function initLike(button, countEl) {
 
   button.addEventListener('click', async () => {
     button.disabled = true;
+    pop(button.querySelector('svg'));
     try {
       const r = await fetch(url, { method: 'POST' });
       if (!r.ok) throw new Error(`like ${r.status}`);
