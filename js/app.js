@@ -8,13 +8,9 @@ import { LESSON_MR } from './content-mr.js';
 import { initLike } from './like.js';
 
 const $ = (id) => document.getElementById(id);
-const DARK_FROM_HOUR = 18; // dark from 6 PM ...
-const DARK_UNTIL_HOUR = 6; // ... until 6 AM
 
 let scene = null;
 let openIndex = -1;
-let theme = 'light';
-let manualTheme = false; // true once the user flips the switch; then time no longer changes it
 let mode = 'controlled';
 let paused = false;
 let brahmanOn = false;
@@ -66,23 +62,6 @@ function syncMusicIcon() {
 
 function syncMusicLabel() {
   $('btn-audio').setAttribute('aria-label', bgMuted ? t('musicOn') : t('musicOff'));
-}
-
-function syncThemeLabel() {
-  $('btn-theme').setAttribute('aria-label', theme === 'dark' ? t('themeToLight') : t('themeToDark'));
-}
-
-function themeForNow() {
-  const h = new Date().getHours();
-  return h >= DARK_FROM_HOUR || h < DARK_UNTIL_HOUR ? 'dark' : 'light';
-}
-
-function setTheme(next, byUser = false) {
-  if (byUser) manualTheme = true;
-  theme = next;
-  document.documentElement.dataset.theme = next;
-  syncThemeLabel();
-  scene?.setTheme(next);
 }
 
 function setMode(next) {
@@ -155,7 +134,6 @@ function applyLanguage() {
       el.setAttribute(attr.trim(), t(key.trim()));
     }
   });
-  syncThemeLabel();
   syncMusicLabel();
   document.querySelectorAll('.item-card').forEach((card, i) => {
     const { key, label } = card.dataset;
@@ -402,7 +380,6 @@ function resetPov() {
 }
 
 function bindControls() {
-  $('btn-theme').addEventListener('click', () => setTheme(theme === 'dark' ? 'light' : 'dark', true));
   $('btn-reset').addEventListener('click', resetPov);
   $('btn-audio').addEventListener('click', () => setBgMuted(!bgMuted));
   $('btn-tour').addEventListener('click', toggleTourPause);
@@ -416,7 +393,6 @@ function bindControls() {
     switch (k) {
       case 'r': resetPov(); break;
       case 'm': setMode(mode === 'controlled' ? 'uncontrolled' : 'controlled'); break;
-      case 't': setTheme(theme === 'dark' ? 'light' : 'dark', true); break;
       case 'Escape': closeLesson(); break;
       case 'ArrowLeft': step(-1); break;
       case 'ArrowRight': step(1); break;
@@ -427,9 +403,6 @@ function bindControls() {
 }
 
 function init() {
-  theme = themeForNow();
-  document.documentElement.dataset.theme = theme;
-
   try {
     scene = createScene($('scene'), {
       onPick: onScenePick,
@@ -441,11 +414,6 @@ function init() {
     return;
   }
 
-  scene.setTheme(theme);
-  // Follow the time of day, checked each minute, until the user picks a theme.
-  setInterval(() => {
-    if (!manualTheme && themeForNow() !== theme) setTheme(themeForNow());
-  }, 60000);
   scene.setMode(mode);
   scene.setPaused(paused);
   scene.setBrahman(brahmanOn);

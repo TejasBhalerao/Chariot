@@ -21,11 +21,6 @@ export const POV = { eye: [0.0, 2.7, 1.45], look: [0.0, 2.05, -9.0] };
 /** Roadside milestones repeat every LOOP_LENGTH units: one samsara cycle. */
 const LOOP_LENGTH = 168;
 
-const DAY = {
-  bg: 0xa9daf7, fog: 0xcdeefc, fogDensity: 0.008,
-  hemiSky: 0xfff1d4, hemiGround: 0x7a5430, hemi: 0.95,
-  sunColor: 0xffd28a, sun: 1.85, rim: 0.65, exposure: 1.0, env: 1.0,
-};
 const NIGHT = {
   bg: 0x080d1c, fog: 0x080d1c, fogDensity: 0.014,
   hemiSky: 0x7b8fcc, hemiGround: 0x1d2236, hemi: 0.42,
@@ -70,8 +65,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(DAY.bg);
-  scene.fog = new THREE.FogExp2(DAY.fog, DAY.fogDensity);
+  scene.background = new THREE.Color(NIGHT.bg);
+  scene.fog = new THREE.FogExp2(NIGHT.fog, NIGHT.fogDensity);
 
   // Image-based lighting so gold and wood read as physical materials.
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -134,10 +129,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   });
 
   // ---- Lights -----------------------------------------------------------
-  const hemi = new THREE.HemisphereLight(DAY.hemiSky, DAY.hemiGround, DAY.hemi);
+  const hemi = new THREE.HemisphereLight(NIGHT.hemiSky, NIGHT.hemiGround, NIGHT.hemi);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(DAY.sunColor, DAY.sun);
+  const sun = new THREE.DirectionalLight(NIGHT.sunColor, NIGHT.sun);
   sun.position.set(16, 24, -60);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -146,11 +141,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   sun.shadow.bias = -0.0005;
   scene.add(sun);
 
-  const rim = new THREE.DirectionalLight(0xf6c289, DAY.rim);
+  const rim = new THREE.DirectionalLight(0xf6c289, NIGHT.rim);
   rim.position.set(10, 10, 16);
   scene.add(rim);
 
-  const cDay = { bg: new THREE.Color(DAY.bg), fog: new THREE.Color(DAY.fog), hemiSky: new THREE.Color(DAY.hemiSky), hemiGround: new THREE.Color(DAY.hemiGround), sun: new THREE.Color(DAY.sunColor) };
   const cNight = { bg: new THREE.Color(NIGHT.bg), fog: new THREE.Color(NIGHT.fog), hemiSky: new THREE.Color(NIGHT.hemiSky), hemiGround: new THREE.Color(NIGHT.hemiGround), sun: new THREE.Color(NIGHT.sunColor) };
 
   // ---- Materials --------------------------------------------------------
@@ -1047,8 +1041,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     wildTarget: 0,   // 0 = controlled mind, 1 = uncontrolled senses
     wild: 0,
     speed: 11,
-    levelTarget: 0,  // 0 = day, 1 = night
-    level: 0,
     brahmanTarget: 0,
     brahman: 0,
     zoomedOut: false, // set by the Brahman zoom; lets the camera pull back past the normal limit
@@ -1092,7 +1084,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     const speedTarget = state.paused ? 0 : lerp(11, 23, state.wildTarget);
     state.speed += (speedTarget - state.speed) * ease(4);
     state.wild += (state.wildTarget - state.wild) * ease(3);
-    state.level += (state.levelTarget - state.level) * ease(2.5);
     state.brahman += (state.brahmanTarget - state.brahman) * ease(3);
     // The Brahman zoom follows the open lesson (setCosmos), not the glow latch.
     state.cosmos += (state.cosmosTarget - state.cosmos) * ease(state.cosmosTarget ? 0.8 : 1.0);
@@ -1207,20 +1198,15 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     chariot.position.x = Math.sin(t * 2.7) * 1.55 * w;
     chariot.rotation.z = Math.sin(t * 5.2) * 0.065 * w;
 
-    // Day and night blend.
-    const L = state.level;
-    scene.background.copy(cDay.bg).lerp(cNight.bg, L).lerp(SPACE_BLACK, state.cosmos);
-    scene.fog.color.copy(cDay.fog).lerp(cNight.fog, L);
-    scene.fog.density = lerp(DAY.fogDensity, NIGHT.fogDensity, L) * (1 + w * 0.35);
-    hemi.color.copy(cDay.hemiSky).lerp(cNight.hemiSky, L);
-    hemi.groundColor.copy(cDay.hemiGround).lerp(cNight.hemiGround, L);
-    hemi.intensity = lerp(DAY.hemi, NIGHT.hemi, L);
-    sun.color.copy(cDay.sun).lerp(cNight.sun, L);
-    sun.intensity = lerp(DAY.sun, NIGHT.sun, L);
-    rim.intensity = lerp(DAY.rim, NIGHT.rim, L);
-    renderer.toneMappingExposure = lerp(DAY.exposure, NIGHT.exposure, L);
-    scene.environmentIntensity = lerp(DAY.env, NIGHT.env, L);
-    starMat.opacity = 0.9 * L;
+    // The site is night only: the night palette is set at load, so only the cosmos blend remains.
+    scene.background.copy(cNight.bg).lerp(SPACE_BLACK, state.cosmos);
+    scene.fog.density = NIGHT.fogDensity * (1 + w * 0.35);
+    hemi.intensity = NIGHT.hemi;
+    sun.intensity = NIGHT.sun;
+    rim.intensity = NIGHT.rim;
+    renderer.toneMappingExposure = NIGHT.exposure;
+    scene.environmentIntensity = NIGHT.env;
+    starMat.opacity = 0.9;
 
     // Brahman: a shared warm glow across every lit surface, gently pulsing.
     const B = state.brahman;
@@ -1280,9 +1266,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     },
     setCosmos(on) {
       state.cosmosTarget = on ? 1 : 0;
-    },
-    setTheme(theme) {
-      state.levelTarget = theme === 'dark' ? 1 : 0;
     },
   };
 }

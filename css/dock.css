@@ -255,8 +255,7 @@ html:lang(mr) #tour-label {
 /* The bar is 1280px wide; js/dock.js sets --dock-scale so it fits the window
    (at most 0.66, so it is full width on phones). */
 
-/* Round buttons (sound, light/dark, recentre) use the same dark-gold style as the bar's cards. */
-.theme-btn,
+/* Round buttons (sound, language, recentre) use the same dark-gold style as the bar's cards. */
 .audio-btn,
 .lang-btn,
 .fab {
@@ -271,7 +270,6 @@ html:lang(mr) #tour-label {
   -webkit-backdrop-filter: none;
 }
 
-.theme-btn:hover,
 .audio-btn:hover,
 .lang-btn:hover,
 .fab:hover {
@@ -283,90 +281,7 @@ html:lang(mr) #tour-label {
   filter: brightness(1.12);
 }
 
-/* ---- Light theme: cream and gold instead of dark brown ---------------- */
-
-[data-theme="light"] .ui-arc-bg {
-  background: radial-gradient(
-    circle at 50% 0%,
-    rgba(255, 248, 228, 0.8) 0%,
-    rgba(244, 226, 186, 0.8) 22%,
-    rgba(226, 198, 146, 0.84) 50%
-  );
-  border-top: 3px solid #b8862c;
-  box-shadow:
-    0 -8px 28px rgba(60, 35, 10, 0.22),
-    inset 0 2px 14px rgba(255, 255, 255, 0.7);
-}
-
-[data-theme="light"] .item-card {
-  background: linear-gradient(180deg, #fffaf0 0%, #f2e3c2 100%);
-  border-color: #b8862c;
-  box-shadow:
-    0 7px 16px rgba(60, 35, 10, 0.25),
-    inset 0 1px 0 #ffffff,
-    inset 0 -2px 6px rgba(120, 80, 20, 0.15);
-}
-[data-theme="light"] .item-card:hover {
-  border-color: #8a5a14;
-}
-[data-theme="light"] .item-card.active {
-  border-color: #8a5a14;
-  box-shadow:
-    0 0 18px rgba(212, 163, 72, 0.7),
-    0 8px 18px rgba(60, 35, 10, 0.3),
-    inset 0 1px 0 #ffffff;
-  filter: none;
-}
-
-[data-theme="light"] .card-label {
-  color: #4a2e10;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
-}
-
-[data-theme="light"] .arc-divider {
-  background: linear-gradient(180deg, rgba(120, 80, 20, 0.05) 0%, rgba(150, 100, 25, 0.6) 50%, rgba(120, 80, 20, 0.08) 100%);
-  box-shadow: none;
-}
-
-[data-theme="light"] .nav-arrow {
-  color: #7a4e12;
-  text-shadow: none;
-}
-[data-theme="light"] .nav-arrow:hover {
-  color: #3d2508;
-}
-
-[data-theme="light"] .progress-track-border {
-  stroke: rgba(150, 100, 25, 0.3);
-}
-[data-theme="light"] .progress-track {
-  stroke: rgba(150, 100, 25, 0.22);
-}
-[data-theme="light"] .progress-orb {
-  fill: #8a5a14;
-  filter: drop-shadow(0 0 4px rgba(212, 163, 72, 0.9));
-}
-
-[data-theme="light"] .theme-btn,
-[data-theme="light"] .audio-btn,
-[data-theme="light"] .lang-btn,
-[data-theme="light"] .fab {
-  background: linear-gradient(180deg, #fffaf0 0%, #f0dcaa 100%);
-  border-color: #b8862c;
-  color: #7a4e12;
-  box-shadow:
-    0 6px 14px rgba(60, 35, 10, 0.25),
-    inset 0 1px 0 #ffffff;
-}
-[data-theme="light"] .theme-btn:hover,
-[data-theme="light"] .audio-btn:hover,
-[data-theme="light"] .lang-btn:hover,
-[data-theme="light"] .fab:hover {
-  border-color: #8a5a14;
-}
-
-
-/* Begin Journey: curved lens shape. Cream gradient in light mode, dark brown in dark mode. */
+/* Begin Journey: curved lens shape, dark brown. */
 .journey-arc-btn {
   background: none;
   border: none;
@@ -397,25 +312,12 @@ html:lang(mr) #tour-label {
   outline-offset: 4px;
   border-radius: 18px;
 }
-[data-theme="dark"] .journey-arc-btn .rail {
+.journey-arc-btn .rail {
   fill: url(#journeyRailDark);
   stroke: #d4a348;
 }
-[data-theme="dark"] .journey-arc-btn text {
+.journey-arc-btn text {
   fill: #fff3cc;
-}
-
-/* Light mode: the round buttons' icons are darker and a little heavier. */
-[data-theme="light"] .theme-btn,
-[data-theme="light"] .audio-btn,
-[data-theme="light"] .lang-btn,
-[data-theme="light"] .fab {
-  color: #3d2208;
-}
-[data-theme="light"] .theme-btn svg *,
-[data-theme="light"] .audio-btn svg *,
-[data-theme="light"] .fab svg * {
-  stroke-width: 2.3;
 }
 
 /* Landing hint, "Tap for music": appears 2 seconds after load and fades in slowly.

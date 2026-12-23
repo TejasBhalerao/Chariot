@@ -38,14 +38,13 @@ python3 -m http.server 8000
 - **Mode**: *Controlled Mind* keeps the horses steady; *Uncontrolled Senses* (`M`) lets them bolt.
 - **Pause** (`P`) freezes the journey.
 - **Reveal Brahman** (`B`) lights every surface with the same glow.
-- **Light / dark** (top right, or `T`) switches the scene from golden hour to night. The Moksha sun stays lit.
 
 ## Project layout
 
 ```
 index.html           page shell and UI markup
-css/styles.css       layout, light/dark theme, responsive rules
-js/app.js            UI wiring: journey list, lesson card, keyboard, theme
+css/styles.css       layout, responsive rules
+js/app.js            UI wiring: journey list, lesson card, keyboard
 js/scene.js          three.js scene: chariot, horses, road, lighting, camera flights
 js/content.js        lesson text (teachings, human and world lenses, quotes, reflections)
 reference/           the original single-file prototype, kept for reference

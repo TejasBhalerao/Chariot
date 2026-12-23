@@ -40,7 +40,7 @@ the table and controls.
 
 - Phone bar is sized to `fit * 1.4`, so it runs past the screen edges. This was
   chosen on purpose. Icons do not pan.
-- Recentre button on phones sits at `bottom: 92px`. The sound and theme buttons
+- Recentre button on phones sits at `bottom: 92px`. The sound and like buttons
   stack above it on the right.
 - Lesson card on phones is compact, with the title and role on one line.
 - Brahman zoom-out uses 3D only. No photographs. The user's reference images

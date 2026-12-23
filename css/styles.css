@@ -1,22 +1,6 @@
-/* Chariot of the Self — styles. Light (golden hour) is the default; [data-theme="dark"] is night. */
+/* Chariot of the Self — styles. Night palette only. */
 
 :root {
-  --panel-bg: rgba(255, 248, 232, 0.86);
-  --panel-border: rgba(150, 100, 25, 0.4);
-  --panel-shadow: 0 12px 36px rgba(60, 35, 10, 0.25);
-  --text: #3a2412;
-  --muted: #6b4f33;
-  --accent: #9a6a12;
-  --accent-soft: rgba(154, 106, 18, 0.14);
-  --btn-bg: rgba(154, 106, 18, 0.08);
-  --btn-hover: rgba(154, 106, 18, 0.18);
-  --danger-1: #f06d4f;
-  --danger-2: #bd3b20;
-  --serif: 'Cormorant Garamond', Georgia, serif;
-  --sans: 'Inter', system-ui, -apple-system, sans-serif;
-}
-
-[data-theme="dark"] {
   --panel-bg: rgba(22, 15, 10, 0.8);
   --panel-border: rgba(212, 175, 55, 0.45);
   --panel-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
@@ -26,6 +10,10 @@
   --accent-soft: rgba(243, 200, 107, 0.14);
   --btn-bg: rgba(243, 200, 107, 0.07);
   --btn-hover: rgba(243, 200, 107, 0.18);
+  --danger-1: #f06d4f;
+  --danger-2: #bd3b20;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -36,9 +24,8 @@ html, body {
   overflow: hidden;
   font-family: var(--sans);
   color: var(--text);
-  background: #c9925a;
+  background: #080d1c;
 }
-[data-theme="dark"] body { background: #080d1c; }
 
 #scene {
   position: fixed;
@@ -175,7 +162,7 @@ html:lang(mr) .lesson h2 {
 .like-btn {
   position: fixed;
   top: 16px;
-  right: 190px;
+  right: 132px;
   z-index: 10;
   height: 46px;
   padding: 0 14px 0 12px;
@@ -195,20 +182,6 @@ html:lang(mr) .lesson h2 {
 .like-btn[aria-pressed="true"] svg { fill: currentColor; }
 .like-count { font-weight: 600; min-width: 1ch; font-variant-numeric: tabular-nums; }
 
-/* ---- Theme toggle (top-right) ---------------------------------------- */
-
-.theme-btn {
-  position: fixed;
-  top: 16px;
-  right: 132px;
-  z-index: 10;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border-radius: 50%;
-}
-.theme-btn svg { width: 22px; height: 22px; }
-
 .audio-btn {
   position: fixed;
   top: 16px;
@@ -224,9 +197,6 @@ html:lang(mr) .lesson h2 {
 .audio-btn .icon-sound-off { display: none; }
 .audio-btn[aria-pressed="false"] .icon-sound-on { display: none; }
 .audio-btn[aria-pressed="false"] .icon-sound-off { display: block; }
-.theme-btn .icon-moon { display: none; }
-[data-theme="dark"] .theme-btn .icon-sun { display: none; }
-[data-theme="dark"] .theme-btn .icon-moon { display: block; }
 
 /* ---- Lesson card (right) --------------------------------------------- */
 
@@ -377,12 +347,10 @@ html:lang(mr) .lesson h2 {
 /* ---- Small screens ---------------------------------------------------- */
 
 @media (max-width: 760px) {
-  .theme-btn,
   .audio-btn { top: auto; bottom: auto; left: auto; width: 40px; height: 40px; right: 10px; }
   .lang-btn { top: auto; right: 10px; bottom: 140px; width: 40px; height: 40px; font-size: 12px; }
   .audio-btn { bottom: 188px; }
-  .theme-btn { bottom: 236px; }
-  .like-btn { top: auto; right: 10px; bottom: 284px; height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
+  .like-btn { top: auto; right: 10px; bottom: 236px; height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
 
   .lesson {
     top: 12px;
@@ -417,7 +385,6 @@ html:lang(mr) .lesson h2 {
 .icon-btn,
 .fab,
 .journey-arc-btn,
-.theme-btn,
 .audio-btn {
   transition: background 0.6s ease, color 0.6s ease, border-color 0.6s ease,
     box-shadow 0.6s ease, transform 0.6s ease, opacity 0.6s ease;
