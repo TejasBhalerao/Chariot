@@ -1,11 +1,8 @@
-// Like button: one shared count, kept outside the site, so it survives every new version of the site.
-// The count is stored by abacus.jasoncameron.dev (no account needed). Do not change NAMESPACE:
-// a new namespace starts the count again at zero.
-// Each device can like once; that is remembered in localStorage.
+// Like button: one shared count, stored by /api/like (a Vercel function backed by Upstash Redis).
+// Each browser can like once; that is remembered in localStorage.
+// If the site stays on GitHub Pages, change API_URL to the full Vercel address, e.g. https://YOUR-PROJECT.vercel.app/api/like
 
-const API = 'https://abacus.jasoncameron.dev';
-const NAMESPACE = 'chariot-of-the-self';
-const KEY = 'likes';
+const API_URL = '/api/like';
 const STORAGE_KEY = 'chariot-liked';
 
 function readLiked() {
@@ -20,7 +17,7 @@ function writeLiked() {
   try {
     localStorage.setItem(STORAGE_KEY, '1');
   } catch {
-    // Storage can be blocked; the like still counts for this visit.
+    // Storage can be blocked; the like still shows for this visit.
   }
 }
 
@@ -28,25 +25,25 @@ export function initLike(button, countEl) {
   const show = (n) => {
     countEl.textContent = Number.isFinite(n) ? n.toLocaleString() : '';
   };
-  const liked = readLiked();
+  let liked = readLiked();
   button.setAttribute('aria-pressed', String(liked));
 
-  fetch(`${API}/get/${NAMESPACE}/${KEY}`)
+  fetch(API_URL)
     .then((r) => {
-      if (r.status === 404) return { value: 0 };
       if (!r.ok) throw new Error(`count ${r.status}`);
       return r.json();
     })
-    .then((d) => show(Number(d.value)))
+    .then((d) => show(Number(d.count)))
     .catch(() => show(NaN));
 
   button.addEventListener('click', async () => {
-    if (readLiked()) return;
+    if (liked) return;
     try {
-      const r = await fetch(`${API}/hit/${NAMESPACE}/${KEY}`);
-      if (!r.ok) throw new Error(`hit ${r.status}`);
+      const r = await fetch(API_URL, { method: 'POST' });
+      if (!r.ok) throw new Error(`like ${r.status}`);
       const d = await r.json();
-      show(Number(d.value));
+      show(Number(d.count));
+      liked = true;
       writeLiked();
       button.setAttribute('aria-pressed', 'true');
     } catch {
