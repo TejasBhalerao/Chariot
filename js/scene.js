@@ -186,7 +186,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
 
   const roadTex = makeCanvasTexture((ctx, s) => {
     // Packed earth base, with a fine grain of slight tone variation for a rough surface (no spots or lines).
-    ctx.fillStyle = '#9e7448';
+    ctx.fillStyle = '#b5702c';
     ctx.fillRect(0, 0, s, s);
     const img = ctx.getImageData(0, 0, s, s);
     const px = img.data;
@@ -280,10 +280,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     ctx.fillRect(0, 0, s, s);
   }, 1, 1);
   const pastureTex = makeCanvasTexture((ctx, s) => {
-    ctx.fillStyle = '#4c9a0e';
+    ctx.fillStyle = '#56b20c';
     ctx.fillRect(0, 0, s, s);
     for (let i = 0; i < 2600; i++) {
-      ctx.fillStyle = i % 3 === 0 ? 'rgba(96,210,22,0.55)' : 'rgba(20,70,0,0.45)';
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(112,238,22,0.6)' : 'rgba(12,62,0,0.5)';
       ctx.beginPath();
       ctx.ellipse(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 2 + Math.random() * 4, Math.random() * Math.PI, 0, Math.PI * 2);
       ctx.fill();
