@@ -255,9 +255,10 @@ html:lang(mr) #tour-label {
 /* The bar is 1280px wide; js/dock.js sets --dock-scale so it fits the window
    (at most 0.66, so it is full width on phones). */
 
-/* Round buttons (sound, language, recentre) use the same dark-gold style as the bar's cards. */
+/* Round buttons (sound, language, recentre) and the like pill use the same dark-gold style as the bar's cards. */
 .audio-btn,
 .lang-btn,
+.like-btn,
 .fab {
   background: linear-gradient(180deg, rgba(105, 69, 33, 0.94) 0%, rgba(56, 34, 13, 0.94) 55%, rgba(33, 19, 6, 0.96) 100%);
   border: 2px solid #c9973e;
@@ -272,6 +273,7 @@ html:lang(mr) #tour-label {
 
 .audio-btn:hover,
 .lang-btn:hover,
+.like-btn:hover,
 .fab:hover {
   border-color: var(--gold-light);
   box-shadow:
