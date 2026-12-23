@@ -373,10 +373,10 @@ function onScenePick(key) {
   if (index !== undefined) openLesson(index);
 }
 
-// Recentre goes back to the start view (the Atman camera angle), with no card open.
+// Recentre goes back to the state the page loads in, with no card open.
 function resetPov() {
   closeLesson();
-  scene?.focus('atman');
+  scene?.reset();
 }
 
 function bindControls() {
@@ -389,10 +389,15 @@ function bindControls() {
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // Space presses the recenter button, so it does exactly what a click does.
+    if (e.key === ' ') {
+      e.preventDefault();
+      $('btn-reset').click();
+      return;
+    }
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     switch (k) {
       case 'r': resetPov(); break;
-      case ' ': resetPov(); break;
       case 'm': setMode(mode === 'controlled' ? 'uncontrolled' : 'controlled'); break;
       case 'Escape': closeLesson(); break;
       default: return;
