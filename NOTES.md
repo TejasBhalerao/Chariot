@@ -32,6 +32,7 @@ the table and controls.
 - `js/dock.js`: the bottom arc bar. `fitDock` sets `--dock-scale`. Progress is
   drawn by `setDockProgress`.
 - `js/content.js`: lesson text. `js/tour-script.js`: tour narration.
+  `js/tour-script-mr.js`: Marathi narration, first draft, not wired in yet.
 - `css/styles.css`: base and phone layout (`@media (max-width: 760px)`).
   `css/dock.css`: the bar and round buttons.
 - `audio/`: background music.
