@@ -31,6 +31,7 @@ const STRINGS = {
     toMarathi: 'Switch to Marathi',
     toEnglish: 'Switch to English',
     langTitle: 'Language: English / Marathi',
+    likeLabel: 'Like this page',
   },
   mr: {
     docTitle: 'आत्म्याचा रथ',
@@ -58,6 +59,7 @@ const STRINGS = {
     toMarathi: 'मराठीवर जा',
     toEnglish: 'इंग्रजीवर जा',
     langTitle: 'भाषा: English / मराठी',
+    likeLabel: 'हे पान आवडले',
   },
 };
 
