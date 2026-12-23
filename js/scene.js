@@ -15,8 +15,8 @@ export const VIEWS = {
   brahman: { eye: [-150.0, 900.0, 3000.0], look: [-150.0, 60.0, -300.0] },
 };
 
-/** Landing view: the rider's own seat, looking down the road toward the horses. */
-export const POV = { eye: [0.0, 2.7, 1.45], look: [0.0, 2.05, -9.0] };
+/** Landing view: close in from the rider's seat, looking down at the grab bar and the rider's hands toward the driver. */
+export const POV = { eye: [0.0, 2.75, 0.6], look: [0.0, 2.03, -0.42] };
 
 /** Roadside milestones repeat every LOOP_LENGTH units: one samsara cycle. */
 const LOOP_LENGTH = 168;
@@ -83,6 +83,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   controls.maxDistance = 220;
   controls.target.set(...POV.look);
   controls.update();
+  // Arrow keys pan the camera (up, down, left, right).
+  controls.listenToKeyEvents(window);
 
   // First-person rig: the rider's own hands gripping the brass bar. Only shown near the rider's seat.
   scene.add(camera);
@@ -214,7 +216,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const skinMat = new THREE.MeshStandardMaterial({ color: 0x35688c, roughness: 0.48, metalness: 0.05 });
   const seatMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7, metalness: 0.04 });
   const reinMat = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.75, metalness: 0 }); // ochre-beige rope
-  const saffronMat = new THREE.MeshStandardMaterial({ color: 0xe6641c, roughness: 0.65, side: THREE.DoubleSide });
   const hillMat = new THREE.MeshStandardMaterial({ color: 0x6a5c48, roughness: 1, fog: false }); // natural rock colour, not washed out by haze
   // Conifer foliage: dark green with speckled needle texture, in three slight tints.
   const needleTex = makeCanvasTexture((ctx, s) => {
@@ -575,18 +576,12 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     tag(knob, 'sharira');
   });
 
-  const banners = [];
   [-1.7, 1.7].forEach((x) => {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 3.6, 10), gold);
     pole.position.set(x, 3.8, 1.78);
     chariot.add(pole);
     tag(pole, 'sharira');
 
-    const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.72, 12, 3), saffronMat);
-    banner.position.set(x, 5.15, 2.65);
-    banner.rotation.y = Math.PI / 2;
-    chariot.add(banner);
-    banners.push(banner);
   });
 
   const yokeMain = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 4.4, 10), wood);
@@ -767,7 +762,14 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   tag(krishna, 'buddhi');
   chariot.add(krishna);
 
-  // Atman: a second rider ("me") seated behind the driver, on a raised stage.
+  // Back platform: one slab spanning the full width of the chariot, where the rider stands.
+  const backPlatform = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.44, 1.9), wood);
+  backPlatform.position.set(0, 1.41, 0.95); // front edge at z = 0, under the grab bar; back edge flush with the floor
+  backPlatform.castShadow = true;
+  backPlatform.receiveShadow = true;
+  chariot.add(backPlatform);
+
+  // Atman: a second rider ("me") seated behind the driver, on the back platform.
   const riderSkin = new THREE.MeshStandardMaterial({ color: 0xd9a57a, roughness: 0.6 });
   const riderTunic = new THREE.MeshStandardMaterial({ color: 0x9c2a22, roughness: 0.7 });
   const bronze = new THREE.MeshStandardMaterial({ color: 0xa8783a, metalness: 0.75, roughness: 0.32 });
@@ -775,10 +777,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   // Body sits close behind the grab bar, so the arms reach it at a human length.
   const RIDER_BODY_Z = -0.2;
   const rider = new THREE.Group();
-  const stage = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.35, 1.0), wood);
-  stage.position.set(0.0, 1.455, RIDER_BODY_Z);
-  stage.castShadow = true;
-  rider.add(stage);
   const riderSeat = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.25, 0.75), seatMat);
   riderSeat.position.set(0.0, 1.73, RIDER_BODY_Z);
   rider.add(riderSeat);
@@ -1146,16 +1144,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       onCycle(cycle);
     }
 
-    // Banners ripple; faster when the senses are unbridled.
-    const waveFreq = lerp(6.5, 13, w);
-    banners.forEach((b, bi) => {
-      const pos = b.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const u = pos.getX(i);
-        pos.setZ(i, Math.sin(t * waveFreq - u * 3.8 + bi) * (0.08 + (u + 0.85) * 0.14));
-      }
-      pos.needsUpdate = true;
-    });
 
     leftWheel.rotation.x -= step * 0.015;
     rightWheel.rotation.x -= step * 0.015;
