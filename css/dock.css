@@ -417,3 +417,33 @@ html:lang(mr) #tour-label {
 [data-theme="light"] .fab svg * {
   stroke-width: 2.3;
 }
+
+/* Landing hint, "Tap for music": appears 2 seconds after load and fades in slowly.
+   It stays until the music starts. Desktop: below the sound button. Phones: beside it, to the left.
+   Clicks pass through it. */
+.music-hint {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #0c0c0c;
+  border: none;
+  color: #f5ebd6;
+  font: 14px var(--serif);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+body.music-tip-on .music-hint { opacity: 1; }
+body.music-started .music-hint { display: none; }
+@media (min-width: 769px) {
+  .music-hint {
+    right: auto;
+    left: 50%;
+    top: calc(100% + 10px);
+    transform: translateX(-50%);
+  }
+}

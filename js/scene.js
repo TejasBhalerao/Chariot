@@ -1051,6 +1051,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     level: 0,
     brahmanTarget: 0,
     brahman: 0,
+    zoomedOut: false, // set by the Brahman zoom; lets the camera pull back past the normal limit
+    zoomStart: 1,     // camera distance when the Brahman zoom-out began
     cosmosTarget: 0,
     cosmos: 0,
     distance: 0,
@@ -1098,7 +1100,14 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     world.scale.setScalar(1 - state.cosmos * 0.985);
     world.position.copy(earthSpot).multiplyScalar(state.cosmos * 0.985);
     // Google Earth style: the scene fades away as the camera leaves, and Earth fades in and grows.
-    const worldFade = 1 - smooth(0.25, 0.9, state.cosmos);
+    // During the Brahman zoom-out the scene also fades away as the camera pulls back.
+    // Progress of the Brahman zoom-out, as a multiple of the distance the camera started from.
+    const pullRatio = state.zoomedOut ? camera.position.distanceTo(controls.target) / state.zoomStart : 1;
+    const pullFade = state.zoomedOut ? 1 - smooth(1.5, 10, pullRatio) : 1;
+    // The Moksha sun turns blue as the camera pulls back.
+    const sunBlue = state.zoomedOut ? smooth(1.5, 10, pullRatio) : 0;
+    sunSprite.material.color.setRGB(1 - 0.7 * sunBlue, 1 - 0.45 * sunBlue, 1);
+    const worldFade = (1 - smooth(0.25, 0.9, state.cosmos)) * pullFade;
     world.visible = worldFade > 0.01;
     for (const w of worldMats) {
       w.m.opacity = w.o * worldFade;
@@ -1230,7 +1239,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       if (p >= 1) tween = null;
     }
     // Keep the wide zoom cap while the camera is still far out, so it glides in rather than snapping.
-    controls.maxDistance = state.cosmosTarget || state.cosmos > 0.02 || tween ? 4000 : 220;
+    controls.maxDistance = state.zoomedOut ? 20000 : state.cosmosTarget || state.cosmos > 0.02 || tween ? 4000 : 220;
     controls.update();
     povRig.visible = camera.position.distanceTo(povEye) < 1.0;
     updateHover(now);
@@ -1243,15 +1252,21 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       const v = VIEWS[key];
       const leavingCosmos = state.cosmosTarget === 1 && key !== 'brahman';
       if (key === 'brahman' && v) {
-        // Brahman keeps the current camera angle: the camera only pulls straight back along its view line.
-        const pull = new THREE.Vector3(...v.eye).sub(new THREE.Vector3(...v.look)).length();
+        // Brahman: a slow, slight pull back from the current view. Angle and target stay the same.
         const target = controls.target.clone();
-        const dir = camera.position.clone().sub(target).normalize();
-        const eye = target.clone().addScaledVector(dir, pull);
-        startTween(eye.toArray(), target.toArray(), 6);
-      } else if (v) startTween(v.eye, v.look, leavingCosmos ? 3.5 : 1.6);
+        const offset = camera.position.clone().sub(target);
+        const dist = offset.length();
+        const eye = target.clone().addScaledVector(offset.normalize(), Math.min(Math.max(dist * 10, dist + 150), 20000));
+        state.zoomedOut = true;
+        state.zoomStart = Math.max(dist, 0.01);
+        startTween(eye.toArray(), target.toArray(), 4);
+      } else if (v) {
+        state.zoomedOut = false;
+        startTween(v.eye, v.look, leavingCosmos ? 3.5 : 1.6);
+      }
     },
     reset() {
+      state.zoomedOut = false;
       startTween(POV.eye, POV.look, 1.2);
     },
     setMode(mode) {
