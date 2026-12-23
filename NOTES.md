@@ -59,8 +59,9 @@ the table and controls.
   citations checked: all match except Vishaya, whose "roads" image is not in
   1.3.4 (the verse says pastures). No UI change yet.
 - Like button (top right on desktop, above the language button on phones). The
-  count is local to each browser (localStorage `chariot-like-count`, `chariot-liked`).
-  Other visitors' likes are not counted.
+  count lives at abacus.jasoncameron.dev, namespace `chariot-of-the-self`, key
+  `likes`. Never change the namespace or the count restarts. No account needed.
+  Each device can like once (localStorage `chariot-liked`).
 - Commit and push only when asked.
 
 ## In progress (local, uncommitted at time of writing)
