@@ -178,7 +178,7 @@ html:lang(mr) .lesson h2 {
 }
 .like-btn:hover { transform: scale(1.04); box-shadow: 0 0 18px var(--accent-soft); }
 .like-btn:active { transform: scale(0.96); }
-.like-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.like-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .like-btn svg { transition: fill 0.2s ease, stroke 0.2s ease; }
 .like-btn[aria-pressed="true"] svg { fill: #e0245e; stroke: #e0245e; }
 /* Sprinkles: a few small dots fly out from the heart when it is liked. */
