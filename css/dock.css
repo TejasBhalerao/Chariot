@@ -166,7 +166,7 @@ html:lang(mr) .card-label {
 }
 
 html:lang(mr) #tour-label {
-  font-weight: 500; /* same reason as .card-label */
+  font-weight: 600; /* slightly heavier than the other Marathi labels, as asked */
 }
 
 .nav-slot {
