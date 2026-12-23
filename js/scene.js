@@ -34,7 +34,7 @@ const NIGHT = {
 
 const BRAHMAN_GLOW = new THREE.Color(0xfff1c0);
 // Dark mode: the road and grass are multiplied by this greyer tint, so they look less saturated at night.
-const NIGHT_TONE = new THREE.Color(0.74, 0.78, 0.74);
+const NIGHT_TONE = new THREE.Color(0.88, 0.9, 0.88);
 const tonedMats = []; // road and pasture materials that change with day and night
 
 const lerp = (a, b, t) => a + (b - a) * t;
