@@ -156,14 +156,7 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n-attrs]').forEach((el) => {
     for (const pair of el.dataset.i18nAttrs.split(';')) {
       const [attr, key] = pair.split('=');
-      // Panel buttons get a page-styled tooltip (data-tip, see styles.css). Native title tips
-      // ignore the page's fonts, so Marathi showed the system's Devanagari face.
-      if (attr.trim() === 'title' && el.classList.contains('panel')) {
-        el.removeAttribute('title');
-        el.dataset.tip = t(key.trim());
-      } else {
-        el.setAttribute(attr.trim(), t(key.trim()));
-      }
+      el.setAttribute(attr.trim(), t(key.trim()));
     }
   });
   syncThemeLabel();
