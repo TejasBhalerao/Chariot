@@ -2,6 +2,7 @@ import { createScene } from './scene.js';
 import { LESSONS, LESSON_INDEX } from './content.js';
 import { buildDock, setDockActive, setDockProgress, DOCK_KEYS } from './dock.js';
 import { TOUR } from './tour-script.js';
+import { TOUR_MR } from './tour-script-mr.js';
 import { getLang, setLang, t } from './i18n.js';
 import { LESSON_MR } from './content-mr.js';
 
@@ -32,7 +33,7 @@ function tickProgress(now) {
   progressLastFrame = now;
   if (tourIndex !== -1 && !tourPaused && tourStepMs > 0) {
     tourStepElapsed = Math.min(tourStepMs, tourStepElapsed + dt);
-    setDockProgress((tourIndex + tourStepElapsed / tourStepMs) / TOUR.length);
+    setDockProgress((tourIndex + tourStepElapsed / tourStepMs) / tourScript().length);
   }
   requestAnimationFrame(tickProgress);
 }
@@ -300,20 +301,26 @@ function startStepTimer(ms) {
   tourTimer = setTimeout(tourAdvance, ms);
 }
 
+// The Marathi tour uses its own script and its own narration files; English is the default.
+function tourScript() {
+  return getLang() === 'mr' ? TOUR_MR : TOUR;
+}
+
 function tourPlay(i) {
   clearTimeout(tourTimer);
   if (tourAudio) {
     tourAudio.pause();
     tourAudio = null;
   }
-  if (i >= TOUR.length) {
+  const script = tourScript();
+  if (i >= script.length) {
     stopTour();
     return;
   }
   tourIndex = i;
   tourPaused = false;
   tourRemainingMs = null;
-  const step = TOUR[i];
+  const step = script[i];
   tourStepMs = tourDuration(step.line);
   tourStepElapsed = 0;
   setTourUi('playing');
@@ -331,7 +338,8 @@ function tourPlay(i) {
   };
 
   // Use the narrated file when it exists. Playing cancels the fallback timer.
-  const audio = new Audio(`audio/tour/${step.key}.mp3`);
+  const folder = getLang() === 'mr' ? 'tour-mr' : 'tour';
+  const audio = new Audio(`audio/${folder}/${step.key}.mp3`);
   audio.addEventListener('playing', () => clearTimeout(tourTimer));
   audio.addEventListener('loadedmetadata', () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) tourStepMs = audio.duration * 1000;
