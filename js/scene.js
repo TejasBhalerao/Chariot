@@ -1225,12 +1225,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     if (tween) {
       const p = Math.min(1, (now - tween.t0) / tween.dur);
       const e = easeInOut(p);
-      if (tween.pan) {
-        tween.pan(e, p);
-      } else {
-        camera.position.lerpVectors(tween.fromPos, tween.toPos, e);
-        controls.target.lerpVectors(tween.fromTarget, tween.toTarget, e);
-      }
+      camera.position.lerpVectors(tween.fromPos, tween.toPos, e);
+      controls.target.lerpVectors(tween.fromTarget, tween.toTarget, e);
       if (p >= 1) tween = null;
     }
     // Keep the wide zoom cap while the camera is still far out, so it glides in rather than snapping.
@@ -1247,23 +1243,12 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       const v = VIEWS[key];
       const leavingCosmos = state.cosmosTarget === 1 && key !== 'brahman';
       if (key === 'brahman' && v) {
-        // Brahman keeps the current view direction. The camera slides sideways (a pan, not a turn)
-        // until Earth is on the view line, then pulls straight back with Earth in the centre.
-        const c0 = camera.position.clone();
-        const dir = controls.target.clone().sub(c0).normalize();
-        const dist0 = controls.target.distanceTo(c0);
-        const earth = new THREE.Vector3(...v.look);
-        const pull = new THREE.Vector3(...v.eye).sub(earth).length();
-        const a0 = earth.clone().sub(c0).dot(dir);
-        const lateral = c0.clone().sub(earth.clone().addScaledVector(dir, -a0)); // offset from the line to Earth
-        startTween(v.eye, v.look, 6);
-        tween.pan = (e, p) => {
-          const k = easeInOut(Math.min(1, p / 0.5));
-          const dist = dist0 + e * (pull - dist0);
-          const ahead = a0 + e * (pull - a0);
-          camera.position.copy(earth).addScaledVector(dir, -ahead).addScaledVector(lateral, 1 - k);
-          controls.target.copy(camera.position).addScaledVector(dir, dist);
-        };
+        // Brahman keeps the current camera angle: the camera only pulls straight back along its view line.
+        const pull = new THREE.Vector3(...v.eye).sub(new THREE.Vector3(...v.look)).length();
+        const target = controls.target.clone();
+        const dir = camera.position.clone().sub(target).normalize();
+        const eye = target.clone().addScaledVector(dir, pull);
+        startTween(eye.toArray(), target.toArray(), 6);
       } else if (v) startTween(v.eye, v.look, leavingCosmos ? 3.5 : 1.6);
     },
     reset() {
