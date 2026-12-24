@@ -342,4 +342,15 @@ html:lang(mr) #tour-label {
   transition: opacity 1.6s ease;
 }
 body.music-tip-on .music-hint { opacity: 1; }
+/* Small chevron on the hint's right edge, pointing at the sound button. */
+.music-hint::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left-color: #0c0c0c;
+}
 body.music-started .music-hint { display: none; }
