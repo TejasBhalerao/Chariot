@@ -38,6 +38,6 @@ export const TOUR = [
   },
   {
     key: 'brahman',
-    line: 'Finally, look up. Brahman is the one reality that pervades the chariot, the horses, the road and the traveller. Tat tvam asi: That thou art. Thank you for taking this journey through the Chariot of the Self.',
+    line: 'Finally, look up. Brahm is the one reality that pervades the chariot, the horses, the road and the traveller. Tat tvam asi: That thou art. Thank you for taking this journey through the Chariot of the Self.',
   },
 ];

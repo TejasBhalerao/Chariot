@@ -158,15 +158,15 @@ export const LESSONS = [
   },
   {
     key: 'brahman',
-    title: 'Brahman (Ultimate Reality)',
+    title: 'Brahm (Ultimate Reality)',
     subtitle: 'What pervades all',
     about: "The one reality of pure consciousness (god) present in everything, including you.",
     sanskrit: 'ब्रह्मन्',
-    name: 'Brahman',
+    name: 'Brahm',
     english: 'The ultimate reality',
     role: 'Not one more object on the road: the reality in which every object appears.',
     teaching:
-      'Brahman is the one consciousness that pervades the chariot, the horses, the road and the sun alike. The Isha Upanishad begins: all this is to be clothed by the Lord. Look up from the road, and every part of the scene glows with the same light.',
+      'Brahm is the one consciousness that pervades the chariot, the horses, the road and the sun alike. The Isha Upanishad begins: all this is to be clothed by the Lord. Look up from the road, and every part of the scene glows with the same light.',
     self: 'The awareness shared by all experience, the common ground beneath “me” and “you”.',
     world: 'The one reality that underlies the many: the unity that makes compassion and understanding possible.',
     quote: {

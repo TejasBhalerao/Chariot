@@ -139,7 +139,7 @@ const ITEMS = [
       </svg>`,
   },
   {
-    key: 'brahman', label: 'BRAHMAN',
+    key: 'brahman', label: 'BRAHM',
     svg: `<svg viewBox="0 0 80 56">
         <defs>
           <radialGradient id="moon3d" cx="42%" cy="38%" r="55%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#fff3c4"/><stop offset="100%" stop-color="#c9b47b"/></radialGradient>
