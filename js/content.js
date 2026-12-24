@@ -8,7 +8,7 @@ export const LESSONS = [
     key: 'atman',
     title: 'Atman (True self)',
     subtitle: 'The rider',
-    about: "The real you behind your body and thoughts. It sits in the chariot and experiences the whole journey of life.",
+    about: "The real you behind your body and thoughts. It sits in the chariot and experiences the journey of life.",
     sanskrit: 'आत्मन्',
     name: 'Atman',
     english: 'The self, the rider',
