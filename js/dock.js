@@ -355,7 +355,10 @@ function setTransform({ node, offset, kind, dir }, step, u, gap) {
 }
 function render(step = dockStep) {
   dockStep = step;
-  const gap = PHONE.matches ? DIVIDER_GAP_DEG : 0;
+  const phone = PHONE.matches;
+  const gap = phone ? DIVIDER_GAP_DEG : 0;
+  // On phones the dividers fade out while the bar is moving, so no icon crosses a divider line.
+  const atRest = Math.abs(scrollPos - phoneMinScroll) < 0.01;
   placed.forEach((part) => {
     if (part.kind === 'arrow') {
       setTransform(part, step, part.offset, 0);
@@ -363,7 +366,8 @@ function render(step = dockStep) {
     }
     // Cards and dividers move together along the arc.
     setTransform(part, step, part.offset - scrollPos, gap);
-    part.node.style.opacity = '';
+    if (part.kind === 'divider') part.node.style.opacity = phone && !atRest ? '0' : '';
+    else part.node.style.opacity = '';
   });
 }
 function place(node, offset, kind, dir = 0, idx = -1) {
