@@ -7,7 +7,7 @@ export const DOCK_KEYS = ['atman', 'buddhi', 'manas', 'indriyas', 'sharira', 'vi
 const ITEMS = [
   {
     key: 'atman', label: 'ATMAN',
-    svg: `<svg viewBox="0 0 80 56">
+    svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="atmanBg3d" cx="50%" cy="35%" r="70%"><stop offset="0%" stop-color="#7c4e2e"/><stop offset="100%" stop-color="#241308"/></radialGradient>
           <radialGradient id="atmanGold3d" cx="35%" cy="28%" r="65%"><stop offset="0%" stop-color="#fff4be"/><stop offset="45%" stop-color="#d49837"/><stop offset="100%" stop-color="#5a3408"/></radialGradient>
@@ -27,7 +27,7 @@ const ITEMS = [
   },
   {
     key: 'buddhi', label: 'BUDDHI',
-    svg: `<svg viewBox="0 0 80 56">
+    svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="buddhiBg3d" cx="50%" cy="35%" r="70%"><stop offset="0%" stop-color="#624429"/><stop offset="100%" stop-color="#1d1108"/></radialGradient>
           <linearGradient id="buddhiBlue3d" x1="20%" y1="0%" x2="80%" y2="100%"><stop offset="0%" stop-color="#58a8e3"/><stop offset="60%" stop-color="#27628f"/><stop offset="100%" stop-color="#12314a"/></linearGradient>
@@ -44,7 +44,7 @@ const ITEMS = [
   },
   {
     key: 'manas', label: 'MANAS',
-    svg: `<svg viewBox="0 0 80 56">
+    svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="manasBg3d" cx="50%" cy="35%" r="72%"><stop offset="0%" stop-color="#754c28"/><stop offset="100%" stop-color="#211207"/></radialGradient>
           <linearGradient id="rein3d" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8c6432"/><stop offset="50%" stop-color="#f5dc9f"/><stop offset="100%" stop-color="#6e4b20"/></linearGradient>
@@ -60,7 +60,7 @@ const ITEMS = [
   },
   {
     key: 'indriyas', label: 'INDRIYAS',
-    svg: `<svg viewBox="0 0 80 56">
+    svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="horseBody3d" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#bdbdbd"/><stop offset="45%" stop-color="#ffffff"/><stop offset="100%" stop-color="#9e9e9e"/></linearGradient>
         </defs>
@@ -79,7 +79,7 @@ const ITEMS = [
   },
   {
     key: 'sharira', label: 'SHARIRA',
-    svg: `<svg viewBox="0 0 80 56">
+    svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="chariotWood3d" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#9c6632"/><stop offset="100%" stop-color="#45270e"/></linearGradient>
           <linearGradient id="chariotGold3d" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff0b8"/><stop offset="100%" stop-color="#b87e28"/></linearGradient>
@@ -98,7 +98,7 @@ const ITEMS = [
   },
   {
     key: 'vishaya', label: 'VISHAYA',
-    svg: `<svg viewBox="0 0 80 56">
+    svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="skyV3d" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#6a92b8"/><stop offset="100%" stop-color="#d5e3f0"/></linearGradient>
           <linearGradient id="groundV3d" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#b8915c"/><stop offset="100%" stop-color="#6e502a"/></linearGradient>
@@ -114,7 +114,7 @@ const ITEMS = [
   },
   {
     key: 'samsara', label: 'SAMSARA',
-    svg: `<svg viewBox="0 0 80 56">
+    svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="skyS3d" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#84a0bd"/><stop offset="100%" stop-color="#dde5ed"/></linearGradient>
         </defs>
@@ -128,7 +128,7 @@ const ITEMS = [
   },
   {
     key: 'moksha', label: 'MOKSHA',
-    svg: `<svg viewBox="0 0 80 56">
+    svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="moksha3d" cx="50%" cy="62%" r="60%"><stop offset="0%" stop-color="#ffffff"/><stop offset="32%" stop-color="#fff0a6"/><stop offset="100%" stop-color="#a86d20"/></radialGradient>
         </defs>
@@ -140,7 +140,7 @@ const ITEMS = [
   },
   {
     key: 'brahman', label: 'BRAHM',
-    svg: `<svg viewBox="0 0 80 56">
+    svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="moon3d" cx="42%" cy="38%" r="55%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#fff3c4"/><stop offset="100%" stop-color="#c9b47b"/></radialGradient>
           <radialGradient id="halo3d" cx="50%" cy="50%" r="52%"><stop offset="0%" stop-color="#fff4c4" stop-opacity="0.75"/><stop offset="100%" stop-color="#0b1021" stop-opacity="0"/></radialGradient>
