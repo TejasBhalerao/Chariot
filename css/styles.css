@@ -161,11 +161,7 @@ html:lang(mr) .lesson h2 {
 /* ---- Like button (top-right, left of the language button) ------------- */
 
 .like-btn {
-  position: fixed;
-  top: auto;
-  bottom: 178px;
-  right: 16px;
-  z-index: 10;
+  position: relative;
   height: 46px;
   padding: 0 14px 0 12px;
   border-radius: 999px;
@@ -197,9 +193,21 @@ html:lang(mr) .lesson h2 {
 @media (prefers-reduced-motion: reduce) { .like-btn .burst { display: none; } }
 .like-count { font-weight: 600; min-width: 1ch; font-variant-numeric: tabular-nums; }
 
+/* ---- Like and share, top right (share sits right of like) ----------- */
+
+.top-actions {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* ---- Share button (right of the like button) ------------------------- */
 
-.share-btn { right: 16px; bottom: 232px; }
+.share-btn { position: relative; }
 .share-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .share-note { font-size: 12px; font-weight: 600; white-space: nowrap; }
 .share-note:empty { display: none; }
@@ -374,11 +382,11 @@ html:lang(mr) .lesson h2 {
   /* Phone buttons sit 40px higher than before, so the recentre button clears the bottom bar. */
   .lang-btn { top: auto; right: 10px; bottom: 180px; width: 40px; height: 40px; font-size: 12px; }
   .audio-btn { bottom: 228px; }
-  .like-btn { top: auto; right: 10px; bottom: 276px; height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
-  .share-btn { right: 10px; bottom: 324px; }
+  .top-actions { top: 12px; right: 10px; gap: 6px; }
+  .like-btn { height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
 
   .lesson {
-    top: 12px;
+    top: 64px;
     left: 12px;
     right: 12px;
     bottom: auto;
