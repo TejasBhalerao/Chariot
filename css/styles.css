@@ -508,3 +508,6 @@ body.journey-on .lesson { transition: opacity 0.3s ease, transform 0.3s ease, to
     transition: none !important;
   }
 }
+
+/* Devanagari म sits small in the round language button; enlarge it inside the same circle. */
+html:lang(mr) #lang-label { font-size: 1.5em; }
