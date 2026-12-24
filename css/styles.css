@@ -267,7 +267,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   overflow: auto;
   padding: 18px 20px 16px;
   z-index: 9;
-  transition: opacity 0.3s ease, transform 0.3s ease, translate 1s ease-in-out;
+  transition: opacity 0.3s ease, transform 0.3s ease, top 1s ease-in-out, left 1s ease-in-out;
 }
 /* Previous and next: only the text fades out, swaps, then fades back in. The card stays in place. */
 .lesson > * { transition: opacity 0.3s ease !important; }
@@ -453,7 +453,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   /* The lesson card moves to the left, so the stack and the hint on the right are clear of it. */
   .lesson { top: 16px; right: auto; left: 16px; width: min(330px, calc(50vw - 24px)); max-height: calc(100vh - 130px); }
   /* In journey mode the card stays above the bottom bar, scrolling if it needs more room. */
-  body.journey-on .lesson { top: 8px; max-height: calc(100vh - 280px); overflow: auto; }
+  body.journey-on .lesson { top: 8px; left: calc(50% - 165px); max-height: calc(100vh - 280px); overflow: auto; }
   .audio-btn .music-hint { top: auto; right: 0; bottom: calc(100% + 8px); transform: none; }
   .audio-btn .music-hint::after {
     left: auto;
@@ -490,17 +490,22 @@ body.journey-on .fab {
   visibility: hidden;
   pointer-events: none;
 }
-/* One slow fade for the title and buttons, out on Begin and back in on pause. */
+/* Title and buttons: fade out at once on Begin; on pause they wait for the card to slide down, then fade in. */
 body .site-title,
-body .top-actions { transition: opacity 1s ease-in-out, visibility 1s ease-in-out; }
+body .top-actions { transition: opacity 1s ease-in-out 1s, visibility 1s ease-in-out 1s; }
 body .lang-btn,
 body .audio-btn,
 body .fab {
   transition: background 0.6s ease, color 0.6s ease, border-color 0.6s ease,
-    box-shadow 0.6s ease, transform 0.6s ease, opacity 1s ease-in-out, visibility 1s ease-in-out;
+    box-shadow 0.6s ease, transform 0.6s ease, opacity 1s ease-in-out 1s, visibility 1s ease-in-out 1s;
 }
-/* The tooltip slides up slowly on Begin and back down on pause. */
-body.journey-on .lesson { translate: 0 -10px; }
+body.journey-on .site-title,
+body.journey-on .top-actions,
+body.journey-on .lang-btn,
+body.journey-on .audio-btn,
+body.journey-on .fab { transition: opacity 1s ease-in-out, visibility 1s ease-in-out; }
+/* The card slides to its journey spot after the title and buttons have faded out. */
+body.journey-on .lesson { transition: opacity 0.3s ease, transform 0.3s ease, top 1s ease-in-out 1s, left 1s ease-in-out 1s; }
 
 @media (prefers-reduced-motion: reduce) {
   body .site-title, body .top-actions, body .lang-btn, body .audio-btn, body .fab, body .lesson {

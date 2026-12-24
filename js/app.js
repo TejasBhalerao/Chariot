@@ -48,8 +48,9 @@ const MUSIC_VOLUME_IN_JOURNEY = 0.06;
 // Level goes through a Web Audio gain node where possible: some browsers (iOS Safari) ignore element.volume.
 let musicCtx = null;
 let musicGain = null;
+// Lower only while the journey plays: a pause or the end brings the music back to normal.
 function musicLevel() {
-  return tourIndex !== -1 ? MUSIC_VOLUME_IN_JOURNEY : MUSIC_VOLUME;
+  return tourIndex !== -1 && !tourPaused ? MUSIC_VOLUME_IN_JOURNEY : MUSIC_VOLUME;
 }
 function ensureMusicGain() {
   if (musicGain) return;
@@ -282,6 +283,7 @@ function setTourUi(state) {
   btn.setAttribute('aria-pressed', String(state === 'playing'));
   // The title and floating buttons hide only while the journey plays; pausing brings them back.
   document.body.classList.toggle('journey-on', state === 'playing');
+  syncJourneyUi(); // music level follows play and pause too
   btn.title = state === 'done' ? t('restartTitle') : t('beginTitle');
   // The tooltip card carries the text, so the separate caption strip stays hidden.
   $('tour-caption').classList.remove('is-on');
