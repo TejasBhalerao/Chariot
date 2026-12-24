@@ -373,10 +373,10 @@ function onScenePick(key) {
   if (index !== undefined) openLesson(index);
 }
 
-// Recentre goes back to the state the page loads in, with no card open.
+// Recentre goes back to the start view (the Atman camera angle), with no card open.
 function resetPov() {
   closeLesson();
-  scene?.reset();
+  scene?.focus('atman');
 }
 
 function bindControls() {
@@ -389,12 +389,6 @@ function bindControls() {
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    // Space presses the recenter button, so it does exactly what a click does.
-    if (e.key === ' ') {
-      e.preventDefault();
-      $('btn-reset').click();
-      return;
-    }
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     switch (k) {
       case 'r': resetPov(); break;
@@ -430,8 +424,8 @@ function init() {
   setPaused(paused);
   setBrahman(brahmanOn);
 
-  // Landing camera is the same view as recentre, with no lesson card opened or selected.
-  scene?.reset();
+  // Landing camera sits at the Atman view, but no lesson card is opened or selected.
+  scene?.focus('atman');
   syncMusicIcon();
   // The "Tap for music" hint appears after 2 seconds and fades in, until the music starts.
   setTimeout(() => document.body.classList.add('music-tip-on'), 2000);
