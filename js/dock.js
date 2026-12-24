@@ -326,20 +326,21 @@ let dockScale = 0.66;
 // The one divider sits after Sharira, in card units from the centre card.
 const DIVIDER_GAP_DEG = 2.4;
 const DIVIDER_UNITS = [0.5];
-// The gap eases in over half a card as a card passes a divider, so nothing jumps while scrolling.
-function unitDeg(u, step, gap) {
+// u is the screen position in card units; shift is the scroll, so u + shift is the card's fixed slot on the ring.
+// The gap follows the slot, not the screen, so divider and icons keep their spacing while scrolling.
+function unitDeg(u, step, gap, shift = 0) {
+  const slot = u + shift;
   let extra = 0;
   if (gap) {
     for (const x of DIVIDER_UNITS) {
-      if (x > 0) extra += gap * Math.max(0, Math.min(1, (u - x) / 0.5));
-      else extra -= gap * Math.max(0, Math.min(1, (x - u) / 0.5));
+      if (slot > x) extra += gap;
     }
   }
   return u * step + extra;
 }
-function setTransform({ node, offset, kind, dir }, step, u, gap) {
+function setTransform({ node, offset, kind, dir }, step, u, gap, shift) {
   if (kind === 'card') {
-    const deg = unitDeg(u, step, gap);
+    const deg = unitDeg(u, step, gap, shift);
     const p = arcPoint(deg, ARCH_RADIUS);
     node.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${deg}deg)`;
   } else if (kind === 'arrow') {
@@ -348,7 +349,7 @@ function setTransform({ node, offset, kind, dir }, step, u, gap) {
     node.style.transform = `translate(${p.x + dir * 72}px, ${p.y + 26}px) rotate(${deg}deg)`;
   } else {
     // Divider: u is its boundary, halfway between the two cards either side.
-    const deg = (unitDeg(u - 0.5, step, gap) + unitDeg(u + 0.5, step, gap)) / 2;
+    const deg = (unitDeg(u - 0.5, step, gap, shift) + unitDeg(u + 0.5, step, gap, shift)) / 2;
     // On phones the divider sits on the same arc as the icons, so it stays in the gap between them.
     const p = arcPoint(deg, PHONE.matches ? ARCH_RADIUS : ARCH_RADIUS + 6);
     node.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${deg}deg)`;
@@ -363,7 +364,7 @@ function render(step = dockStep) {
       return;
     }
     // Cards and dividers move together along the arc.
-    setTransform(part, step, part.offset - scrollPos, gap);
+    setTransform(part, step, part.offset - scrollPos, gap, scrollPos);
   });
 }
 function place(node, offset, kind, dir = 0, idx = -1) {
