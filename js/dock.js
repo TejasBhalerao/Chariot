@@ -233,9 +233,13 @@ export function buildDock({ onPick, onPrev, onNext }) {
     card.addEventListener('click', () => {
       if (suppressClick) return;
       // On phones, an icon in the right-hand edge zone brings itself into view instead of opening.
+      // If the bar can't turn any further, the icon opens as usual.
       if (PHONE.matches && card.getBoundingClientRect().right > window.innerWidth - 48) {
-        snapTo(Math.max(phoneMinScroll, Math.min(phoneMaxScroll, offset)));
-        return;
+        const target = Math.max(phoneMinScroll, Math.min(phoneMaxScroll, offset));
+        if (Math.abs(target - scrollPos) > 0.01) {
+          snapTo(target);
+          return;
+        }
       }
       onPick(item.key);
     });
