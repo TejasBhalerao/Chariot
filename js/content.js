@@ -46,7 +46,7 @@ export const LESSONS = [
     key: 'buddhi',
     title: 'Buddhi (Intellect)',
     subtitle: 'The driver',
-    about: "Your clear thinking. It steers the chariot and decides the way to go.",
+    about: "Your clear judgment. It steers the chariot and chooses the direction.",
     sanskrit: 'बुद्धि',
     name: 'Buddhi',
     english: 'The intellect, the charioteer',
