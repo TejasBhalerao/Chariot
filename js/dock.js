@@ -162,7 +162,7 @@ const PHONE_STEP_DEG = 5.6;
 const PHONE = window.matchMedia('(max-width: 759px)');
 const CARD_W = 84; // card size in the bar's own units (see .item-card in dock.css)
 const CARD_H = 82;
-const PHONE_SIZE_FACTOR = 1.0; // phones: the bar fits the screen with its outer icons fully visible, centred
+const PHONE_SIZE_FACTOR = 1.2; // phones: the bar is 1.2 times the size that just fits the cards inside the screen
 const CENTRE_INDEX = 4; // the arc is centred on Sharira
 const DIVIDER_AFTER = new Set(['atman', 'sharira', 'moksha']);
 
@@ -283,12 +283,12 @@ function fitDock() {
     const edgeL = sideEdge(unitDeg(-4, step, DIVIDER_GAP_DEG));
     const edgeR = sideEdge(unitDeg(4, step, DIVIDER_GAP_DEG));
     fit = PHONE_SIZE_FACTOR * (window.innerWidth / 2 - 8) / Math.max(edgeL, edgeR);
-    // The bar starts centred. Any part that runs past a screen edge can be dragged into view:
-    // Atman's side needs dragging right, Brahman's side needs dragging left.
+    // Atman's icon starts fully inside the left edge, 8px in. The rest of the bar runs off to
+    // the right and can be dragged sideways until Brahman's right edge reaches the screen's edge.
+    shift = 8 - window.innerWidth / 2 + edgeL * fit;
     const spacing = ARCH_RADIUS * Math.sin(step * (Math.PI / 180)) * fit;
-    const room = window.innerWidth / 2 - 8;
-    phoneMinScroll = -Math.max(0, edgeL * fit - room) / spacing;
-    phoneMaxScroll = Math.max(0, edgeR * fit - room) / spacing;
+    phoneMinScroll = 0;
+    phoneMaxScroll = Math.max(0, ((edgeL + edgeR) * fit + 16 - window.innerWidth) / spacing);
   } else {
     fit = Math.min(0.66, window.innerWidth / 1280);
   }
