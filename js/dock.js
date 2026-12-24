@@ -322,9 +322,9 @@ let phoneMinScroll = 0; // in card steps; how far the phone bar can slide to bri
 let phoneMaxScroll = 0; // in card steps; how far the phone bar can slide to bring Brahman into view
 let scrollPos = 0; // in card steps; 0 on desktop
 let dockScale = 0.66;
-// Phones: a small extra gap next to each divider, so the four groups read apart.
+// Phones: extra gap next to each divider. 0 keeps all icons evenly spaced; the dividers sit between them.
 // Dividers sit after Atman, Sharira and Moksha, in card units from the centre card.
-const DIVIDER_GAP_DEG = 1.6;
+const DIVIDER_GAP_DEG = 0;
 const DIVIDER_UNITS = [-3.5, 0.5, 3.5];
 // The gap eases in over half a card as a card passes a divider, so nothing jumps while scrolling.
 function unitDeg(u, step, gap) {
