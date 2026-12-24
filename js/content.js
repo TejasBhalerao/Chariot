@@ -7,7 +7,7 @@ export const LESSONS = [
   {
     key: 'atman',
     title: 'Atman (True self)',
-    subtitle: 'The rider',
+    subtitle: 'The passenger',
     about: "The real you behind your body and thoughts. It sits in the chariot and experiences the journey of life.",
     sanskrit: 'आत्मन्',
     name: 'Atman',
@@ -45,7 +45,7 @@ export const LESSONS = [
   {
     key: 'buddhi',
     title: 'Buddhi (Intellect)',
-    subtitle: 'The driver',
+    subtitle: 'The charioteer',
     about: "Your clear judgment. It steers the chariot and chooses the direction.",
     sanskrit: 'बुद्धि',
     name: 'Buddhi',
