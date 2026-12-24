@@ -389,6 +389,7 @@ html:lang(mr) .lesson h2 {
   .lesson .role { display: inline-block; margin: 0 0 0 2px; padding-right: 36px; font-size: 15px; }
   .lesson .role::before { content: "| "; color: var(--muted); }
   .lesson #lesson-about { margin-top: 10px; }
+  .lesson .quote figcaption { display: none; }
   .lens { grid-template-columns: 1fr; }
 
   .controls {
