@@ -8,6 +8,7 @@ import { LESSON_MR } from './content-mr.js';
 import { initLike } from './like.js';
 import { initShare } from './share.js';
 import { initTrack, trackLesson, trackSound, trackJourneyStart, trackJourneyPart, trackJourneyStop, trackJourneyDone } from './track.js';
+import { initComments, applyCommentLanguage } from './comments.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -193,6 +194,7 @@ function applyLanguage() {
   $('btn-lang').setAttribute('aria-label', lang === 'en' ? t('toMarathi') : t('toEnglish'));
   $('btn-like').setAttribute('aria-label', t('likeLabel'));
   $('btn-share').setAttribute('aria-label', t('shareLabel'));
+  applyCommentLanguage();
 }
 
 function setLanguage(code) {
@@ -554,9 +556,12 @@ function bindControls() {
   $('btn-lang').addEventListener('click', () => setLanguage(getLang() === 'en' ? 'mr' : 'en'));
   initLike($('btn-like'), $('like-count'));
   initShare($('btn-share'), $('share-count'), $('share-note'), t);
+  initComments($('btn-comment'), $('comment-count'));
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // Typing in a text box (the comment form) must not trigger the page keys.
+    if (e.target instanceof HTMLElement && e.target.matches('input, textarea, [contenteditable]')) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     switch (k) {
       case 'r': resetPov(); break;

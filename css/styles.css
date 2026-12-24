@@ -248,6 +248,52 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .audio-btn[aria-pressed="false"] .icon-sound-on { display: none; }
 .audio-btn[aria-pressed="false"] .icon-sound-off { display: block; }
 
+/* ---- Comment button (between like and share) ------------------------- */
+
+.comment-btn { color: var(--accent); }
+.comment-btn[aria-expanded="true"] { box-shadow: 0 0 18px var(--accent-soft); }
+
+/* ---- Comments panel (right, under the top buttons) ------------------- */
+
+.comments {
+  position: fixed;
+  top: 96px;
+  right: 16px;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 200px);
+  overflow: auto;
+  padding: 16px 18px;
+  z-index: 11;
+}
+.comments.is-hidden { display: none; }
+.comments-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.comments-head h2 { margin: 0; font: 700 22px/1.1 var(--serif); }
+.comment-form { display: grid; gap: 8px; margin-top: 12px; }
+.comment-form textarea,
+.comment-form input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  font: 14px/1.4 var(--sans);
+  color: var(--text);
+  background: var(--btn-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.comment-form textarea { resize: vertical; min-height: 72px; }
+.comment-form input[type="text"]:disabled { opacity: 0.5; }
+.comment-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.comment-row input[type="text"] { flex: 1 1 150px; }
+.comment-anon { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
+.comment-actions { justify-content: space-between; }
+.comment-status { margin: 0; min-height: 1em; font-size: 12.5px; color: var(--muted); }
+.comment-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.comment-list[hidden] { display: none; }
+.comment-item { border-top: 1px solid var(--panel-border); padding-top: 10px; }
+.comment-head { margin: 0 0 4px; font-size: 13px; }
+.comment-head time { margin-left: 6px; font-size: 12px; color: var(--muted); }
+.comment-text { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* ---- Lesson card (right) --------------------------------------------- */
 
 .lesson {
@@ -405,6 +451,8 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   .audio-btn { bottom: 186px; }
   .top-actions { top: 12px; right: 10px; gap: 6px; }
   .like-btn { height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
+  .comment-btn { padding: 0 10px; }
+  .comments { top: 64px; left: 12px; right: 12px; width: auto; max-height: 60vh; padding: 12px 14px; }
 
   .lesson {
     top: 64px;
