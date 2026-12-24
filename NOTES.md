@@ -38,11 +38,13 @@ the table and controls.
 
 ## Decisions so far
 
-- Phone bar uses a tighter arc step (5.6 deg, desktop 6.4) and is scaled so the
-  outer cards end just inside the screen edges. Arrows still sit off-screen.
-  Icons do not pan. Set in `js/dock.js` (`fitDock`).
-- Recentre button on phones sits at `bottom: 92px`. The sound and like buttons
-  stack above it on the right.
+- Phone bar uses a tighter arc step (5.6 deg, desktop 6.4) and is scaled 1.2x
+  the fit size, so the outer cards may run past the edges. Arrows still sit
+  off-screen. Set in `js/dock.js` (`fitDock`).
+- Phone bar: Atman and Brahman stay at the two ends. The seven between them
+  turn when dragged (circular, fade at the edges). Desktop does not move.
+- Phone buttons (recentre, sound, language, like, share, controls row) sit 40px
+  higher than before, so recentre clears the bar. Recentre is `bottom: 132px`.
 - Lesson card on phones is compact, with the title and role on one line.
 - Brahman zoom-out uses 3D only. No photographs. The user's reference images
   are visual guides only.

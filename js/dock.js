@@ -224,7 +224,7 @@ export function buildDock({ onPick, onPrev, onNext }) {
     card.dataset.label = item.label;
     card.setAttribute('aria-label', `${item.label}, lesson ${idx + 1}`);
     card.innerHTML = `<div class="card-icon">${item.svg}</div><div class="card-label">${item.label}</div>`;
-    place(card, offset, 'card');
+    place(card, offset, 'card', 0, idx);
     card.addEventListener('pointerdown', startDrag);
     card.addEventListener('click', () => {
       if (!suppressClick) onPick(item.key);
@@ -294,14 +294,15 @@ function arcPoint(deg, radius) {
   const a = deg * (Math.PI / 180);
   return { x: Math.sin(a) * radius, y: (1 - Math.cos(a)) * radius };
 }
-// Circular scroll (phones). The nine cards form a ring: dragging the bar turns
-// it, and a card that leaves one end fades out and comes back at the other.
-// On desktop scrollPos stays 0, so every card keeps its place as before.
-const RING = 9;
+// Phones: Atman and Brahman stay at the two ends. The seven cards between them
+// form a ring: dragging the bar turns that ring, and a card that leaves one side
+// fades out and comes back at the other. On desktop nothing moves.
+const MIDDLE_RING = 7;
+const LAST = ITEMS.length - 1;
 let scrollPos = 0; // in card steps
 let dockScale = 0.66;
-function wrapOffset(o) {
-  return (((o + RING / 2) % RING) + RING) % RING - RING / 2;
+function wrapRing(o, n) {
+  return (((o + n / 2) % n) + n) % n - n / 2;
 }
 function setTransform({ node, offset, kind, dir }, step, pos) {
   if (kind === 'card') {
@@ -321,19 +322,28 @@ function setTransform({ node, offset, kind, dir }, step, pos) {
 }
 function render(step = dockStep) {
   dockStep = step;
+  const phone = PHONE.matches;
+  const atRest = Math.abs(((scrollPos % MIDDLE_RING) + MIDDLE_RING) % MIDDLE_RING) < 0.01;
   placed.forEach((part) => {
     if (part.kind === 'arrow') {
       setTransform(part, step, part.offset);
       return;
     }
-    const pos = wrapOffset(part.offset - scrollPos);
+    if (part.kind === 'divider') {
+      // Dividers are fixed on the arc, so they hide while the middle cards are turned.
+      setTransform(part, step, part.offset);
+      part.node.style.opacity = phone && !atRest ? '0' : '';
+      return;
+    }
+    const middle = phone && part.idx > 0 && part.idx < LAST;
+    const pos = middle ? wrapRing(part.offset - scrollPos, MIDDLE_RING) : part.offset;
     setTransform(part, step, pos);
     const edge = Math.abs(pos);
-    part.node.style.opacity = edge > 4 ? String(Math.max(0, (4.5 - edge) * 2)) : '';
+    part.node.style.opacity = middle && edge > 3 ? String(Math.max(0, (3.5 - edge) * 2)) : '';
   });
 }
-function place(node, offset, kind, dir = 0) {
-  placed.push({ node, offset, kind, dir });
+function place(node, offset, kind, dir = 0, idx = -1) {
+  placed.push({ node, offset, kind, dir, idx });
   render();
 }
 function relayout(step) {
@@ -370,7 +380,7 @@ function onDragEnd() {
 function snapTo(target) {
   const host = document.getElementById('dock');
   host.classList.add('is-snapping');
-  scrollPos = ((target % RING) + RING) % RING; // same picture, keeps the number small
+  scrollPos = ((target % MIDDLE_RING) + MIDDLE_RING) % MIDDLE_RING; // same picture, keeps the number small
   render();
   clearTimeout(snapTimer);
   snapTimer = setTimeout(() => host.classList.remove('is-snapping'), 260);
