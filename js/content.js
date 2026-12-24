@@ -94,7 +94,7 @@ export const LESSONS = [
     self: 'Appetite, sensation and impulse: the pull toward pleasure and away from discomfort.',
     world: 'Economies that monetise attention and appetite, and the sensory noise of modern life.',
     quote: {
-      text: 'The senses, they say, are the horses.',
+      text: 'The senses, they say, are the horses; the objects of sense are their pastures.',
       source: 'Katha Upanishad 1.3.4',
     },
     reflect: 'Which horse is pulling hardest right now, and where does it want to go?',
