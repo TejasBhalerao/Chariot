@@ -162,7 +162,7 @@ const PHONE_STEP_DEG = 5.6;
 const PHONE = window.matchMedia('(max-width: 759px)');
 const CARD_W = 84; // card size in the bar's own units (see .item-card in dock.css)
 const CARD_H = 82;
-const PHONE_SIZE_FACTOR = 1.2; // phones: the bar is 1.2 times the size that just fits the cards inside the screen
+const PHONE_SIZE_FACTOR = 1.0; // phones: the bar fits the screen with its outer icons fully visible, centred
 const CENTRE_INDEX = 4; // the arc is centred on Sharira
 const DIVIDER_AFTER = new Set(['atman', 'sharira', 'moksha']);
 
