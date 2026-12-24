@@ -288,9 +288,14 @@ function fitDock() {
     const spacing = ARCH_RADIUS * Math.sin(step * (Math.PI / 180)) * fit;
     const room = window.innerWidth / 2 - 8;
     phoneMinScroll = -Math.max(0, edgeL * fit - room) / spacing;
+    if (!phoneStarted) {
+      scrollPos = phoneMinScroll; // start with Atman fully visible
+      phoneStarted = true;
+    }
     phoneMaxScroll = Math.max(0, edgeR * fit - room) / spacing;
   } else {
     fit = Math.min(0.66, window.innerWidth / 1280);
+    phoneStarted = false;
   }
   dockScale = fit;
   const clamped = Math.min(phoneMaxScroll, Math.max(phoneMinScroll, scrollPos));
@@ -298,6 +303,7 @@ function fitDock() {
     scrollPos = clamped;
     render();
   }
+  render(); // positions follow the scroll position and the step
   document.documentElement.style.setProperty('--dock-scale', fit.toFixed(3));
   document.documentElement.style.setProperty('--dock-shift', `${shift.toFixed(1)}px`);
 }
@@ -311,6 +317,7 @@ function arcPoint(deg, radius) {
 }
 // Phones: the bar starts with Atman at the left end and can slide a little so
 // Brahman reaches the right end. Nothing wraps, so no icon repeats. Desktop never moves.
+let phoneStarted = false;
 let phoneMinScroll = 0; // in card steps; how far the phone bar can slide to bring Atman into view
 let phoneMaxScroll = 0; // in card steps; how far the phone bar can slide to bring Brahman into view
 let scrollPos = 0; // in card steps; 0 on desktop
@@ -319,13 +326,13 @@ let dockScale = 0.66;
 // Dividers sit after Atman, Sharira and Moksha, in card units from the centre card.
 const DIVIDER_GAP_DEG = 1.6;
 const DIVIDER_UNITS = [-3.5, 0.5, 3.5];
+// The gap eases in over half a card as a card passes a divider, so nothing jumps while scrolling.
 function unitDeg(u, step, gap) {
   let extra = 0;
   if (gap) {
-    if (u > 0) {
-      for (const x of DIVIDER_UNITS) if (x > 0 && x < u) extra += gap;
-    } else if (u < 0) {
-      for (const x of DIVIDER_UNITS) if (x < 0 && x > u) extra -= gap;
+    for (const x of DIVIDER_UNITS) {
+      if (x > 0) extra += gap * Math.max(0, Math.min(1, (u - x) / 0.5));
+      else extra -= gap * Math.max(0, Math.min(1, (x - u) / 0.5));
     }
   }
   return u * step + extra;
@@ -392,7 +399,11 @@ function onDragEnd() {
   if (!drag) return;
   const moved = drag.moved;
   drag = null;
-  if (moved) snapTo(Math.min(phoneMaxScroll, Math.max(phoneMinScroll, Math.round(scrollPos))));
+  if (moved) {
+    const candidates = [phoneMinScroll, phoneMaxScroll, Math.round(scrollPos)];
+    const inRange = candidates.filter((c) => c >= phoneMinScroll - 1e-6 && c <= phoneMaxScroll + 1e-6);
+    snapTo(inRange.reduce((a, b) => (Math.abs(b - scrollPos) < Math.abs(a - scrollPos) ? b : a)));
+  }
 }
 function snapTo(target) {
   const host = document.getElementById('dock');
