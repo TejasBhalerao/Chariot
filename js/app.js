@@ -363,6 +363,7 @@ function tourPlay(i, offsetMs = 0) {
 
 function startTour() {
   stopTour();
+  if (bgMuted) setBgMuted(false); // Begin turns the sound on, so the narration is heard
   if (getLang() === 'mr') {
     startMarathiTour();
     return;
