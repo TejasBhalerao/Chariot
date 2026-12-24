@@ -164,7 +164,7 @@ const CARD_W = 84; // card size in the bar's own units (see .item-card in dock.c
 const CARD_H = 82;
 const PHONE_SIZE_FACTOR = 1.2; // phones: the bar is 1.2 times the size that just fits the cards inside the screen
 const CENTRE_INDEX = 4; // the arc is centred on Sharira
-const DIVIDER_AFTER = new Set(['atman', 'sharira', 'moksha']);
+const DIVIDER_AFTER = new Set(['sharira']);
 
 const PROGRESS_D = 'M 20 35 A 840 840 0 0 1 640 35';
 
@@ -322,10 +322,10 @@ let phoneMinScroll = 0; // in card steps; how far the phone bar can slide to bri
 let phoneMaxScroll = 0; // in card steps; how far the phone bar can slide to bring Brahman into view
 let scrollPos = 0; // in card steps; 0 on desktop
 let dockScale = 0.66;
-// Phones: extra gap next to each divider. 0 keeps all icons evenly spaced; the dividers sit between them.
-// Dividers sit after Atman, Sharira and Moksha, in card units from the centre card.
-const DIVIDER_GAP_DEG = 0;
-const DIVIDER_UNITS = [-3.5, 0.5, 3.5];
+// Phones: extra gap after the divider, in degrees. 0 keeps all icons evenly spaced.
+// The one divider sits after Sharira, in card units from the centre card.
+const DIVIDER_GAP_DEG = 2.4;
+const DIVIDER_UNITS = [0.5];
 // The gap eases in over half a card as a card passes a divider, so nothing jumps while scrolling.
 function unitDeg(u, step, gap) {
   let extra = 0;
