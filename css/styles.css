@@ -130,7 +130,7 @@ kbd {
 .lang-btn {
   position: fixed;
   top: auto;
-  bottom: 70px;
+  bottom: 46px;
   right: 16px;
   z-index: 10;
   width: 46px;
@@ -215,7 +215,7 @@ html:lang(mr) .lesson h2 {
 .audio-btn {
   position: fixed;
   top: auto;
-  bottom: 124px;
+  bottom: 100px;
   right: 16px;
   z-index: 10;
   width: 46px;
@@ -380,8 +380,8 @@ html:lang(mr) .lesson h2 {
 @media (max-width: 760px) {
   .audio-btn { top: auto; bottom: auto; left: auto; width: 40px; height: 40px; right: 10px; }
   /* Phone buttons sit 40px higher than before, so the recentre button clears the bottom bar. */
-  .lang-btn { top: auto; right: 10px; bottom: 180px; width: 40px; height: 40px; font-size: 12px; }
-  .audio-btn { bottom: 228px; }
+  .lang-btn { top: auto; right: 10px; bottom: 156px; width: 40px; height: 40px; font-size: 12px; }
+  .audio-btn { bottom: 204px; }
   .top-actions { top: 12px; right: 10px; gap: 6px; }
   .like-btn { height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
 
