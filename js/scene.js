@@ -1076,8 +1076,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     state.wild += (state.wildTarget - state.wild) * ease(3);
     state.brahman += (state.brahmanTarget - state.brahman) * ease(3);
     // The Brahman zoom follows the open lesson (setCosmos), not the glow latch.
-    // Going to Brahm is slow (about 3 s to settle), so the road shrinks and fades gradually.
-    state.cosmos += (state.cosmosTarget - state.cosmos) * ease(state.cosmosTarget ? 0.35 : 1.0);
+    // Going to Brahm is slow (about 7 s to settle), so the road shrinks and fades gradually.
+    state.cosmos += (state.cosmosTarget - state.cosmos) * ease(state.cosmosTarget ? 0.15 : 1.0);
     cosmos.visible = state.cosmos > 0.02;
     world.scale.setScalar(1 - state.cosmos * 0.985);
     world.position.copy(earthSpot).multiplyScalar(state.cosmos * 0.985);
@@ -1228,7 +1228,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
         state.zoomedOut = true;
         state.zoomStart = Math.max(dist, 0.01);
         state.cosmosTarget = 1;
-        startTween(eye.toArray(), target.toArray(), 4);
+        startTween(eye.toArray(), target.toArray(), 7);
       } else if (v) {
         state.zoomedOut = false;
         state.cosmosTarget = 0;
