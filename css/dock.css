@@ -323,7 +323,7 @@ html:lang(mr) #tour-label {
 }
 
 /* Landing hint, "Tap for music": appears 2 seconds after load and fades in slowly.
-   It stays until the music starts. Desktop: below the sound button. Phones: beside it, to the left.
+   It stays until the music starts. Beside the sound button, to the left, on all screen sizes.
    Clicks pass through it. */
 .music-hint {
   position: absolute;
@@ -343,11 +343,3 @@ html:lang(mr) #tour-label {
 }
 body.music-tip-on .music-hint { opacity: 1; }
 body.music-started .music-hint { display: none; }
-@media (min-width: 769px) {
-  .music-hint {
-    right: auto;
-    left: 50%;
-    top: calc(100% + 10px);
-    transform: translateX(-50%);
-  }
-}
