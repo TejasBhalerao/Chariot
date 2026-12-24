@@ -159,7 +159,7 @@ export const LESSONS = [
   {
     key: 'brahman',
     title: 'Brahman (Ultimate Reality)',
-    subtitle: 'The one reality of pure consciousness (god)',
+    subtitle: 'What pervades all',
     about: "The one reality of pure consciousness (god) present in everything, including you.",
     sanskrit: 'ब्रह्मन्',
     name: 'Brahman',
