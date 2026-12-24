@@ -50,10 +50,12 @@ bgMusic.addEventListener('playing', () => {
   syncMusicIcon();
 });
 
+// The sound button mutes the background music and the journey narration together.
 function setBgMuted(muted) {
   bgMuted = muted;
   if (muted) bgMusic.pause();
   else bgMusic.play().catch(() => {});
+  if (tourAudio) tourAudio.muted = bgMuted;
   syncMusicIcon();
 }
 
@@ -343,6 +345,7 @@ function tourPlay(i, offsetMs = 0) {
   // Use the narrated file when it exists. Playing cancels the fallback timer.
   const folder = getLang() === 'mr' ? 'tour-mr' : 'tour';
   const audio = new Audio(`audio/${folder}/${step.key}.mp3`);
+  audio.muted = bgMuted;
   audio.addEventListener('playing', () => clearTimeout(tourTimer));
   audio.addEventListener('loadedmetadata', () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) tourStepMs = audio.duration * 1000;
@@ -370,6 +373,7 @@ function startTour() {
 // Marathi: one stitched narration file plays from Begin. Its timeline shows each part's card.
 function startMarathiTour(index = 0, offsetSec = 0) {
   const audio = new Audio('audio/tour-mr/tour-mr-full.mp3');
+  audio.muted = bgMuted;
   tourAudio = audio;
   tourIndex = index;
   tourPaused = false;
@@ -393,7 +397,7 @@ function startMarathiTour(index = 0, offsetSec = 0) {
 // then pauses again; nothing is heard in between.
 function seekWhenReady(audio, sec) {
   let done = false;
-  audio.muted = true;
+  audio.muted = bgMuted;
   audio.play().catch(() => {});
   const tryset = () => {
     if (done || !audio.seekable || audio.seekable.length === 0) return;
@@ -401,7 +405,7 @@ function seekWhenReady(audio, sec) {
     if (Math.abs(audio.currentTime - sec) < 0.5) {
       done = true;
       ['loadedmetadata', 'canplay', 'canplaythrough', 'progress', 'timeupdate'].forEach((ev) => audio.removeEventListener(ev, tryset));
-      audio.muted = false;
+      audio.muted = bgMuted;
       if (tourAudio !== audio) audio.pause();
       else if (tourPaused) audio.pause();
     }
