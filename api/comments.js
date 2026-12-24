@@ -1,7 +1,7 @@
 // Page comments: a shared list, stored in Upstash Redis (connected through Vercel), like the like counter.
 // The list lives in LIST, oldest first in Redis; GET returns the newest first.
-// GET  /api/comments           -> { "count": n, "comments": [ { id, name, text, anon, at }, ... ] }
-// POST /api/comments  (JSON)   -> body { "name": "...", "text": "...", "anon": bool }
+// GET  /api/comments           -> { "count": n, "comments": [ { id, name, text, at }, ... ] }
+// POST /api/comments  (JSON)   -> body { "name": "...", "text": "..." } (both required)
 //                                 returns 201 with { "comment": {...}, "count": n }
 
 const crypto = require('crypto');
@@ -91,8 +91,8 @@ module.exports = async (req, res) => {
 
     const text = clean(body.text, MAX_TEXT, true);
     if (!text) return res.status(400).json({ error: 'empty comment' });
-    const anon = body.anon === true;
-    const name = anon ? 'Anonymous' : clean(body.name, MAX_NAME, false) || 'Anonymous';
+    const name = clean(body.name, MAX_NAME, false);
+    if (!name) return res.status(400).json({ error: 'name required' });
 
     const minute = Math.floor(Date.now() / (RATE_WINDOW_S * 1000));
     const rateKey = `chariot-comment-rate:${crypto.createHash('sha256').update(clientIp(req)).digest('hex')}:${minute}`;
@@ -106,7 +106,6 @@ module.exports = async (req, res) => {
       id: crypto.randomUUID(),
       name,
       text,
-      anon: name === 'Anonymous',
       at: new Date().toISOString(),
     };
     await client.rPush(LIST, JSON.stringify(comment));

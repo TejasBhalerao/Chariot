@@ -1,5 +1,5 @@
-// Comments: a button between like and share opens a panel with a text box, a name box, an
-// "anonymous" tick box, and every earlier comment, newest first. Stored by /api/comments
+// Reflection: a button between like and share opens a panel with a text box, a name box, and
+// every earlier reflection, newest first. Stored by /api/comments
 // (a Vercel function backed by Upstash Redis). GitHub Pages cannot run /api, so the panel
 // calls the production Vercel function by its full address.
 
@@ -13,7 +13,6 @@ let listEl = null;
 let formEl = null;
 let textEl = null;
 let nameEl = null;
-let anonEl = null;
 let statusEl = null;
 let postBtn = null;
 let countEl = null;
@@ -35,7 +34,7 @@ function renderComment(c) {
   const head = document.createElement('p');
   head.className = 'comment-head';
   const who = document.createElement('strong');
-  who.textContent = c.anon ? t('commentAnonName') : c.name;
+  who.textContent = c.name;
   const when = document.createElement('time');
   when.textContent = formatDate(c.at);
   when.dateTime = c.at;
@@ -88,26 +87,22 @@ function close() {
   openBtn.focus();
 }
 
-function syncAnon() {
-  nameEl.disabled = anonEl.checked;
-}
-
 async function submit(e) {
   e.preventDefault();
   const text = textEl.value.trim();
-  if (!text) {
+  const name = nameEl.value.trim();
+  if (!text || !name) {
     setStatus(t('commentNeedText'));
-    textEl.focus();
+    (!name ? nameEl : textEl).focus();
     return;
   }
-  const name = anonEl.checked ? '' : nameEl.value.trim();
   postBtn.disabled = true;
   setStatus(t('commentSending'));
   try {
     const r = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, text, anon: anonEl.checked }),
+      body: JSON.stringify({ name, text }),
     });
     const d = await r.json().catch(() => ({}));
     if (r.status === 429) throw new Error('rate');
@@ -116,7 +111,7 @@ async function submit(e) {
     listEl.hidden = false;
     setCount(Number(d.count));
     textEl.value = '';
-    if (!anonEl.checked && name) localStorage.setItem(NAME_KEY, name);
+    localStorage.setItem(NAME_KEY, name);
     setStatus(t('commentSaved'));
   } catch (err) {
     setStatus(err.message === 'rate' ? t('commentRateLimit') : t('commentPostError'));
@@ -133,7 +128,6 @@ export function initComments(button, countElement) {
   formEl = document.getElementById('comment-form');
   textEl = document.getElementById('comment-text');
   nameEl = document.getElementById('comment-name');
-  anonEl = document.getElementById('comment-anon');
   statusEl = document.getElementById('comment-status');
   postBtn = document.getElementById('comment-post');
 
@@ -148,7 +142,6 @@ export function initComments(button, countElement) {
     else close();
   });
   document.getElementById('comments-close').addEventListener('click', close);
-  anonEl.addEventListener('change', syncAnon);
   formEl.addEventListener('submit', submit);
   panel.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -178,6 +171,5 @@ export function applyCommentLanguage() {
   textEl.setAttribute('aria-label', t('commentPlaceholder'));
   nameEl.placeholder = t('commentName');
   nameEl.setAttribute('aria-label', t('commentName'));
-  document.getElementById('comment-anon-label').textContent = t('commentAnon');
   postBtn.textContent = t('commentPost');
 }
