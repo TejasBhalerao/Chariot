@@ -414,6 +414,26 @@ html:lang(mr) .lesson h2 {
   .fab { right: 10px; bottom: 116px; width: 40px; height: 40px; }
 }
 
+/* Short landscape screens (a phone turned sideways). The floating buttons sit above the
+   bottom bar, and the "Tap for music" hint moves up above the sound button. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .audio-btn { bottom: 170px; }
+  .lang-btn { bottom: 116px; }
+  .fab { bottom: 62px; }
+  /* The lesson card moves to the left, so the stack and the hint on the right are clear of it. */
+  .lesson { top: 16px; right: auto; left: 16px; width: min(330px, calc(50vw - 24px)); max-height: calc(100vh - 130px); }
+  .audio-btn .music-hint { top: auto; right: 0; bottom: calc(100% + 8px); transform: none; }
+  .audio-btn .music-hint::after {
+    left: auto;
+    right: 15px;
+    top: 100%;
+    transform: none;
+    border: 6px solid transparent;
+    border-bottom: 0;
+    border-top-color: #0c0c0c;
+  }
+}
+
 /* Slow, smooth hover and press feedback on every button (not the 3D scene). */
 .btn,
 .icon-btn,

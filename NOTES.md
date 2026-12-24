@@ -46,6 +46,9 @@ the table and controls.
 - Phone buttons (recentre, sound, language, like, share, controls row) sit 40px
   higher than before, so recentre clears the bar. Recentre is `bottom: 132px`.
 - Lesson card on phones is compact, with the title and role on one line.
+- Short landscape screens (max-height 500px, e.g. 844x390): the bar is 0.85 of its size
+  (`LANDSCAPE_SCALE` in `js/dock.js`), the lesson card sits top-left, the sound, EN and recentre
+  buttons stack above the bar, and the "Tap for music" hint sits above the sound button.
 - Brahman zoom-out uses 3D only. No photographs. The user's reference images
   are visual guides only.
 - Brahman zoom-out: the road world shrinks toward a point and fades. Earth fades

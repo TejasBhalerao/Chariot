@@ -160,6 +160,10 @@ const STEP_DEG = 6.4;
 // Phones: a slightly tighter step, so the cards can be drawn larger and still fit the screen.
 const PHONE_STEP_DEG = 5.6;
 const PHONE = window.matchMedia('(max-width: 759px)');
+// Short landscape screens (phones turned sideways): the bar is a little smaller, so it clears the
+// floating buttons stacked above it. Portrait and tall screens are not affected.
+const SHORT_LANDSCAPE = window.matchMedia('(orientation: landscape) and (max-height: 500px)');
+const LANDSCAPE_SCALE = 0.85;
 const CARD_W = 84; // card size in the bar's own units (see .item-card in dock.css)
 const CARD_H = 82;
 const PHONE_SIZE_FACTOR = 1.2; // phones: the bar is 1.2 times the size that just fits the cards inside the screen
@@ -294,7 +298,7 @@ function fitDock() {
     }
     phoneMaxScroll = Math.max(0, edgeR * fit - room) / spacing;
   } else {
-    fit = Math.min(0.66, window.innerWidth / 1280);
+    fit = Math.min(0.66, window.innerWidth / 1280) * (SHORT_LANDSCAPE.matches ? LANDSCAPE_SCALE : 1);
     phoneStarted = false;
   }
   dockScale = fit;
