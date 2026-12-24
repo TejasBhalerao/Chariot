@@ -273,17 +273,20 @@ function fitDock() {
   let shift = 0;
   phoneMaxScroll = 0;
   if (phone) {
-    // Far edge of the outer card: its arc offset plus its tilted half-width.
-    // Then 1.2 times that, so the outer cards may run past the screen edges.
-    const t = 4 * step * (Math.PI / 180);
-    const edge = ARCH_RADIUS * Math.sin(t) + (CARD_W / 2) * Math.cos(t) + (CARD_H / 2) * Math.sin(t);
-    fit = PHONE_SIZE_FACTOR * (window.innerWidth / 2 - 8) / edge;
+    // Far edges of the outer cards, including the divider gaps. Then 1.2 times the size
+    // that fits, so the outer cards may run past the screen edges.
+    const sideEdge = (deg) => {
+      const r = deg * (Math.PI / 180);
+      return Math.abs(ARCH_RADIUS * Math.sin(r)) + (CARD_W / 2) * Math.abs(Math.cos(r)) + (CARD_H / 2) * Math.abs(Math.sin(r));
+    };
+    const edgeL = sideEdge(unitDeg(-4, step, DIVIDER_GAP_DEG));
+    const edgeR = sideEdge(unitDeg(4, step, DIVIDER_GAP_DEG));
+    fit = PHONE_SIZE_FACTOR * (window.innerWidth / 2 - 8) / Math.max(edgeL, edgeR);
     // Atman's icon starts 8px in from the left edge. The rest of the bar runs off to the right
     // and can be dragged sideways until Brahman's right edge reaches the screen's right edge.
-    const half = edge * fit; // half the bar's width on screen
-    shift = 8 - window.innerWidth / 2 + half;
+    shift = 8 - window.innerWidth / 2 + edgeL * fit;
     const spacing = ARCH_RADIUS * Math.sin(step * (Math.PI / 180)) * fit;
-    phoneMaxScroll = Math.max(0, (2 * half + 16 - window.innerWidth) / spacing);
+    phoneMaxScroll = Math.max(0, ((edgeL + edgeR) * fit + 16 - window.innerWidth) / spacing);
   } else {
     fit = Math.min(0.66, window.innerWidth / 1280);
   }
@@ -309,9 +312,24 @@ function arcPoint(deg, radius) {
 let phoneMaxScroll = 0; // in card steps; how far the phone bar can slide to bring Brahman into view
 let scrollPos = 0; // in card steps; 0 on desktop
 let dockScale = 0.66;
-function setTransform({ node, offset, kind, dir }, step, pos) {
+// Phones: a small extra gap next to each divider, so the four groups read apart.
+// Dividers sit after Atman, Sharira and Moksha, in card units from the centre card.
+const DIVIDER_GAP_DEG = 1.6;
+const DIVIDER_UNITS = [-3.5, 0.5, 3.5];
+function unitDeg(u, step, gap) {
+  let extra = 0;
+  if (gap) {
+    if (u > 0) {
+      for (const x of DIVIDER_UNITS) if (x > 0 && x < u) extra += gap;
+    } else if (u < 0) {
+      for (const x of DIVIDER_UNITS) if (x < 0 && x > u) extra -= gap;
+    }
+  }
+  return u * step + extra;
+}
+function setTransform({ node, offset, kind, dir }, step, u, gap) {
   if (kind === 'card') {
-    const deg = pos * step;
+    const deg = unitDeg(u, step, gap);
     const p = arcPoint(deg, ARCH_RADIUS);
     node.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${deg}deg)`;
   } else if (kind === 'arrow') {
@@ -319,21 +337,22 @@ function setTransform({ node, offset, kind, dir }, step, pos) {
     const p = arcPoint(deg, ARCH_RADIUS);
     node.style.transform = `translate(${p.x + dir * 72}px, ${p.y + 26}px) rotate(${deg}deg)`;
   } else {
-    // Divider: pos is the boundary between two cards, so offset already holds the half step.
-    const deg = pos * step;
+    // Divider: u is its boundary, halfway between the two cards either side.
+    const deg = (unitDeg(u - 0.5, step, gap) + unitDeg(u + 0.5, step, gap)) / 2;
     const p = arcPoint(deg, ARCH_RADIUS + 6);
     node.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${deg}deg)`;
   }
 }
 function render(step = dockStep) {
   dockStep = step;
+  const gap = PHONE.matches ? DIVIDER_GAP_DEG : 0;
   placed.forEach((part) => {
     if (part.kind === 'arrow') {
-      setTransform(part, step, part.offset);
+      setTransform(part, step, part.offset, 0);
       return;
     }
     // Cards and dividers move together along the arc.
-    setTransform(part, step, part.offset - scrollPos);
+    setTransform(part, step, part.offset - scrollPos, gap);
     part.node.style.opacity = '';
   });
 }
