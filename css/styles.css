@@ -421,6 +421,8 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
     max-height: 50vh;
     padding: 10px 14px;
   }
+  /* In journey mode the title and buttons are hidden, so the card moves up to the top of the screen. */
+  body.journey-on .lesson { top: 12px; }
   .site-title { top: 12px; left: 10px; font-size: 21px; line-height: 40px; /* matches the 40px phone buttons */ }
   .lesson h2 { font-size: 21px; display: inline-block; padding-right: 0; }
   .lesson .role { display: inline-block; margin: 0 0 0 2px; padding-right: 36px; font-size: 15px; }
@@ -450,6 +452,8 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   .fab { bottom: 62px; }
   /* The lesson card moves to the left, so the stack and the hint on the right are clear of it. */
   .lesson { top: 16px; right: auto; left: 16px; width: min(330px, calc(50vw - 24px)); max-height: calc(100vh - 130px); }
+  /* In journey mode the card stays above the bottom bar, scrolling if it needs more room. */
+  body.journey-on .lesson { top: 8px; max-height: calc(100vh - 280px); overflow: auto; }
   .audio-btn .music-hint { top: auto; right: 0; bottom: calc(100% + 8px); transform: none; }
   .audio-btn .music-hint::after {
     left: auto;
