@@ -271,6 +271,7 @@ function fitDock() {
   if (step !== dockStep) relayout(step);
   let fit;
   let shift = 0;
+  phoneMinScroll = 0;
   phoneMaxScroll = 0;
   if (phone) {
     // Far edges of the outer cards, including the divider gaps. Then 1.2 times the size
@@ -282,16 +283,17 @@ function fitDock() {
     const edgeL = sideEdge(unitDeg(-4, step, DIVIDER_GAP_DEG));
     const edgeR = sideEdge(unitDeg(4, step, DIVIDER_GAP_DEG));
     fit = PHONE_SIZE_FACTOR * (window.innerWidth / 2 - 8) / Math.max(edgeL, edgeR);
-    // Atman's icon starts 8px in from the left edge. The rest of the bar runs off to the right
-    // and can be dragged sideways until Brahman's right edge reaches the screen's right edge.
-    shift = 8 - window.innerWidth / 2 + edgeL * fit;
+    // The bar starts centred. Any part that runs past a screen edge can be dragged into view:
+    // Atman's side needs dragging right, Brahman's side needs dragging left.
     const spacing = ARCH_RADIUS * Math.sin(step * (Math.PI / 180)) * fit;
-    phoneMaxScroll = Math.max(0, ((edgeL + edgeR) * fit + 16 - window.innerWidth) / spacing);
+    const room = window.innerWidth / 2 - 8;
+    phoneMinScroll = -Math.max(0, edgeL * fit - room) / spacing;
+    phoneMaxScroll = Math.max(0, edgeR * fit - room) / spacing;
   } else {
     fit = Math.min(0.66, window.innerWidth / 1280);
   }
   dockScale = fit;
-  const clamped = Math.min(phoneMaxScroll, Math.max(0, scrollPos));
+  const clamped = Math.min(phoneMaxScroll, Math.max(phoneMinScroll, scrollPos));
   if (clamped !== scrollPos) {
     scrollPos = clamped;
     render();
@@ -309,6 +311,7 @@ function arcPoint(deg, radius) {
 }
 // Phones: the bar starts with Atman at the left end and can slide a little so
 // Brahman reaches the right end. Nothing wraps, so no icon repeats. Desktop never moves.
+let phoneMinScroll = 0; // in card steps; how far the phone bar can slide to bring Atman into view
 let phoneMaxScroll = 0; // in card steps; how far the phone bar can slide to bring Brahman into view
 let scrollPos = 0; // in card steps; 0 on desktop
 let dockScale = 0.66;
@@ -379,7 +382,7 @@ function onDragMove(e) {
     drag.moved = true;
     suppressClick = true;
   }
-  scrollPos = Math.max(0, Math.min(phoneMaxScroll, drag.startScroll - dx / spacingPx()));
+  scrollPos = Math.max(phoneMinScroll, Math.min(phoneMaxScroll, drag.startScroll - dx / spacingPx()));
   render();
 }
 function onDragEnd() {
@@ -389,7 +392,7 @@ function onDragEnd() {
   if (!drag) return;
   const moved = drag.moved;
   drag = null;
-  if (moved) snapTo(Math.min(phoneMaxScroll, Math.max(0, Math.round(scrollPos))));
+  if (moved) snapTo(Math.min(phoneMaxScroll, Math.max(phoneMinScroll, Math.round(scrollPos))));
 }
 function snapTo(target) {
   const host = document.getElementById('dock');
