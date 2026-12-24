@@ -350,13 +350,10 @@ function tourPlay(i, offsetMs = 0) {
   audio.addEventListener('ended', () => tourAdvance());
   tourAudio = audio;
   // Resuming mid-part seeks once the file can play; the timer covers the rest.
-  const go = () => {
-    if (tourAudio === audio && !tourPaused) audio.play().catch(() => {});
-  };
   if (offsetMs > 0) {
-    seekWhenReady(audio, offsetMs / 1000, go);
-  } else {
-    go(); // no file yet, or blocked: the timer carries the step
+    seekWhenReady(audio, offsetMs / 1000);
+  } else if (!tourPaused) {
+    audio.play().catch(() => {}); // no file yet, or blocked: the timer carries the step
   }
   startStepTimer(tourStepMs - offsetMs);
 }
@@ -381,26 +378,36 @@ function startMarathiTour(index = 0, offsetSec = 0) {
   setTourUi('playing');
   showMrPart(index);
   audio.addEventListener('timeupdate', () => onMrTime(audio));
-  audio.addEventListener('ended', () => finishTour());
-  const go = () => {
-    if (tourAudio === audio && !tourPaused) audio.play().catch(() => {});
-  };
+  audio.addEventListener('ended', () => {
+    if (tourAudio === audio) finishTour();
+  });
   if (index > 0 || offsetSec > 0) {
-    // Resuming: seek into the stitched file once it can play, then play.
-    seekWhenReady(audio, TOUR_MR_STARTS[index] + offsetSec, go);
-  } else {
-    go(); // blocked or missing: the tour simply does not start
+    seekWhenReady(audio, TOUR_MR_STARTS[index] + offsetSec); // resuming: seek into the stitched file, then play
+  } else if (!tourPaused) {
+    audio.play().catch(() => {}); // blocked or missing: the tour simply does not start
   }
 }
 
-// Sets the playback position once the file can play. A plain seek is kept, since media fragments were ignored here.
-function seekWhenReady(audio, sec, then) {
-  const set = () => {
+// Starts a file at a spot. The browser only accepts a seek once it has data, and that data
+// arrives while playing, so the file plays muted until the seek sticks. A paused journey
+// then pauses again; nothing is heard in between.
+function seekWhenReady(audio, sec) {
+  let done = false;
+  audio.muted = true;
+  audio.play().catch(() => {});
+  const tryset = () => {
+    if (done || !audio.seekable || audio.seekable.length === 0) return;
     audio.currentTime = sec;
-    then();
+    if (Math.abs(audio.currentTime - sec) < 0.5) {
+      done = true;
+      ['loadedmetadata', 'canplay', 'canplaythrough', 'progress', 'timeupdate'].forEach((ev) => audio.removeEventListener(ev, tryset));
+      audio.muted = false;
+      if (tourAudio !== audio) audio.pause();
+      else if (tourPaused) audio.pause();
+    }
   };
-  if (audio.readyState >= 3) set();
-  else audio.addEventListener('canplay', set, { once: true });
+  ['loadedmetadata', 'canplay', 'canplaythrough', 'progress', 'timeupdate'].forEach((ev) => audio.addEventListener(ev, tryset));
+  tryset();
 }
 
 // Where the journey is right now, so a language change can carry on from the same spot.
@@ -417,7 +424,18 @@ function tourPosition() {
 function tourStartAt(pos) {
   if (getLang() === 'mr') startMarathiTour(pos.index, pos.offsetSec);
   else tourPlay(pos.index, pos.offsetSec * 1000);
-  if (pos.paused) toggleTourPause();
+  if (!pos.paused) return;
+  // Hold the journey here. A seek still in progress pauses its file once it lands.
+  tourPaused = true;
+  if (tourTimer) {
+    tourRemainingMs = Math.max(0, tourStepEnd - Date.now());
+    clearTimeout(tourTimer);
+    tourTimer = null;
+  }
+  if (pos.offsetSec <= 0 && tourAudio) tourAudio.pause();
+  setTourUi('paused');
+  // A paused journey draws no frames, so set the bar here (the Marathi file does it when it seeks).
+  if (getLang() !== 'mr') setDockProgress((tourIndex + tourStepElapsed / tourStepMs) / tourScript().length);
 }
 
 function showMrPart(i) {
@@ -428,6 +446,7 @@ function showMrPart(i) {
 }
 
 function onMrTime(audio) {
+  if (audio !== tourAudio) return; // a stitched file that was stopped or replaced must not move the tour
   const t = audio.currentTime;
   let i = 0;
   while (i + 1 < TOUR_MR_STARTS.length && t >= TOUR_MR_STARTS[i + 1]) i++;
