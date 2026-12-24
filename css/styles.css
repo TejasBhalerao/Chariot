@@ -129,7 +129,8 @@ kbd {
 
 .lang-btn {
   position: fixed;
-  top: 16px;
+  top: auto;
+  bottom: 70px;
   right: 16px;
   z-index: 10;
   width: 46px;
@@ -161,8 +162,9 @@ html:lang(mr) .lesson h2 {
 
 .like-btn {
   position: fixed;
-  top: 16px;
-  right: 132px;
+  top: auto;
+  bottom: 178px;
+  right: 16px;
   z-index: 10;
   height: 46px;
   padding: 0 14px 0 12px;
@@ -197,15 +199,16 @@ html:lang(mr) .lesson h2 {
 
 /* ---- Share button (right of the like button) ------------------------- */
 
-.share-btn { right: 212px; }
+.share-btn { right: 16px; bottom: 232px; }
 .share-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .share-note { font-size: 12px; font-weight: 600; white-space: nowrap; }
 .share-note:empty { display: none; }
 
 .audio-btn {
   position: fixed;
-  top: 16px;
-  right: 74px;
+  top: auto;
+  bottom: 124px;
+  right: 16px;
   z-index: 10;
   width: 46px;
   height: 46px;
