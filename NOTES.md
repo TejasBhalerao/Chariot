@@ -10,7 +10,7 @@ of the Katha Upanishad (1.3.3–7). The rider is the Self (Atman). The chariot i
 the body, the charioteer the intellect (Buddhi), the reins the mind (Manas), the
 horses the senses (Indriyas), the road the objects of experience (Vishaya), the
 sun on the horizon liberation (Moksha), the wheels the loop of Samsara, and the
-whole scene Brahman, the reality that pervades every part. See README.md for
+whole scene Brahm, the reality that pervades every part. See README.md for
 the table and controls.
 
 ## Stack
@@ -26,7 +26,7 @@ the table and controls.
 - `index.html`: markup, lesson card, tour caption.
 - `js/scene.js`: the 3D scene. `VIEWS` holds camera positions per lesson.
   `createScene` builds everything. The `frame` loop runs the animation and the
-  Brahman zoom.
+  Brahm zoom.
 - `js/app.js`: UI and tour. `openLesson`, `setBrahman`, `setCosmos`,
   `tickProgress`.
 - `js/dock.js`: the bottom arc bar. `fitDock` sets `--dock-scale`. Progress is
@@ -41,7 +41,7 @@ the table and controls.
 - Phone bar uses a tighter arc step (5.6 deg, desktop 6.4) and is scaled 1.2x
   the fit size, so the outer cards may run past the edges. Arrows still sit
   off-screen. Set in `js/dock.js` (`fitDock`).
-- Phone bar: Atman and Brahman stay at the two ends. The seven between them
+- Phone bar: Atman and Brahm stay at the two ends. The seven between them
   turn when dragged (circular, fade at the edges). Desktop does not move.
 - Phone buttons (recentre, sound, language, like, share, controls row) sit 40px
   higher than before, so recentre clears the bar. Recentre is `bottom: 132px`.
@@ -49,9 +49,9 @@ the table and controls.
 - Short landscape screens (max-height 500px, e.g. 844x390): the bar is 0.85 of its size
   (`LANDSCAPE_SCALE` in `js/dock.js`), the lesson card sits top-left, the sound, EN and recentre
   buttons stack above the bar, and the "Tap for music" hint sits above the sound button.
-- Brahman zoom-out uses 3D only. No photographs. The user's reference images
+- Brahm zoom-out uses 3D only. No photographs. The user's reference images
   are visual guides only.
-- Brahman zoom-out: the road world shrinks toward a point and fades. Earth fades
+- Brahm zoom-out: the road world shrinks toward a point and fades. Earth fades
   and grows in. The background goes to near-black. The galaxy is hidden for now.
 - Lesson X is dimmed to 0.45 opacity. Lesson has no Previous/Next buttons. The
   bar's arrows and the arrow keys still step through lessons.
@@ -78,7 +78,7 @@ the table and controls.
 
 ## In progress (local, uncommitted at time of writing)
 
-- Brahman zoom-out in `js/scene.js` and `js/app.js`. Working in the browser.
+- Brahm zoom-out in `js/scene.js` and `js/app.js`. Working in the browser.
   Still open: Earth is a small dot at the end, the galaxy is hidden, and the
   return to other lessons takes about 1.6 s, against 6 s for the zoom-out.
 - Two files in `images/` (`brahman-earth.webp`, `brahman-galaxy.webp`) were

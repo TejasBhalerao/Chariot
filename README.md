@@ -13,7 +13,7 @@ chariot metaphor of the Katha Upanishad (1.3.3–7).
 | Road | Vishaya | Objects of experience, the terrain |
 | Sun on the horizon | Moksha | Liberation, the destination |
 | Turning wheels | Samsara | The loop of birth and rebirth |
-| Whole scene | Brahman | The reality that pervades every part |
+| Whole scene | Brahm | The reality that pervades every part |
 
 ## Run it
 
@@ -37,7 +37,7 @@ python3 -m http.server 8000
 - **Reset to my POV** (bottom right, or `R`) returns to the rider's seat.
 - **Mode**: *Controlled Mind* keeps the horses steady; *Uncontrolled Senses* (`M`) lets them bolt.
 - **Pause** (`P`) freezes the journey.
-- **Reveal Brahman** (`B`) lights every surface with the same glow.
+- **Reveal Brahm** (`B`) lights every surface with the same glow.
 
 ## Project layout
 

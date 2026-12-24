@@ -40,7 +40,7 @@ which has 17 verses, so the numbering is consistent with the page.
 | Vishaya | 1.3.4 | Objects are the horses' pastures (gocara), not roads | Wording differs. "Roads" is the app's image, not the verse. Reword or cite the pastures image. |
 | Moksha | 1.3.9 (paraphrase) | Discernment as charioteer, mind as reins, reaches the far end of the road, Viṣṇu's supreme state (KaU_3.9) | Matches. |
 | Samsara | 1.3.7 (paraphrase) | Indiscerning, impure person stays in saṃsāra (KaU_3.7) | Matches. |
-| Brahman | Chandogya 6.8.7 | "Tat tvam asi" | Standard reference, matches. |
+| Brahm | Chandogya 6.8.7 | "Tat tvam asi" | Standard reference, matches. |
 
 Checked against GRETIL KaU_3.3 to 3.9 on 2026-12-22. The earlier doubts about
 Manas and Moksha were wrong: the verse numbers are correct.
@@ -51,5 +51,5 @@ Manas and Moksha were wrong: the verse numbers are correct.
   quote to "pastures" or keep the paraphrase and say so.
 - The app's quotes are paraphrases. Mark them as such, or cite the
   translation used.
-- Atman, Sharira, Buddhi, Indriyas, Brahman (Chandogya 6.8.7, from memory,
-  not on GRETIL): look right, but Brahman is not in this source.
+- Atman, Sharira, Buddhi, Indriyas, Brahm (Chandogya 6.8.7, from memory,
+  not on GRETIL): look right, but Brahm is not in this source.
