@@ -70,6 +70,7 @@ function ensureMusicGain() {
 // Keeps the music level and the on-screen chrome in step with the journey.
 // During a journey the title and floating buttons hide, leaving the bottom bar and tooltips.
 function syncJourneyUi() {
+  document.body.classList.toggle('journey-active', tourIndex !== -1); // a journey is running, playing or paused
   if (musicGain) {
     musicGain.gain.setTargetAtTime(musicLevel(), musicCtx.currentTime, 0.2);
   } else {
