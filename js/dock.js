@@ -349,16 +349,14 @@ function setTransform({ node, offset, kind, dir }, step, u, gap) {
   } else {
     // Divider: u is its boundary, halfway between the two cards either side.
     const deg = (unitDeg(u - 0.5, step, gap) + unitDeg(u + 0.5, step, gap)) / 2;
-    const p = arcPoint(deg, ARCH_RADIUS + 6);
+    // On phones the divider sits on the same arc as the icons, so it stays in the gap between them.
+    const p = arcPoint(deg, PHONE.matches ? ARCH_RADIUS : ARCH_RADIUS + 6);
     node.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${deg}deg)`;
   }
 }
 function render(step = dockStep) {
   dockStep = step;
-  const phone = PHONE.matches;
-  const gap = phone ? DIVIDER_GAP_DEG : 0;
-  // On phones the dividers fade out while the bar is moving, so no icon crosses a divider line.
-  const atRest = Math.abs(scrollPos - phoneMinScroll) < 0.01;
+  const gap = PHONE.matches ? DIVIDER_GAP_DEG : 0;
   placed.forEach((part) => {
     if (part.kind === 'arrow') {
       setTransform(part, step, part.offset, 0);
@@ -366,8 +364,6 @@ function render(step = dockStep) {
     }
     // Cards and dividers move together along the arc.
     setTransform(part, step, part.offset - scrollPos, gap);
-    if (part.kind === 'divider') part.node.style.opacity = phone && !atRest ? '0' : '';
-    else part.node.style.opacity = '';
   });
 }
 function place(node, offset, kind, dir = 0, idx = -1) {

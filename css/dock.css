@@ -366,11 +366,6 @@ body.music-started .music-hint { display: none; }
   transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.25s, box-shadow 0.25s, filter 0.25s;
 }
 
-/* Phones: the dividers fade in and out as the bar stops and starts. */
-@media (max-width: 759px) {
-  .arc-divider { transition: opacity 0.2s ease; }
-}
-
 /* Phones: no arrow buttons on the bar; drag it sideways instead. */
 @media (max-width: 759px) {
   .nav-slot { display: none; }
