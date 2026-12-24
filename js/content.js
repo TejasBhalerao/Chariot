@@ -65,7 +65,7 @@ export const LESSONS = [
     key: 'manas',
     title: 'Manas (Mind)',
     subtitle: 'The reins',
-    about: "Your thoughts and feelings. It holds the reins, linking your senses to your intellect.",
+    about: "Your thoughts and feelings. It holds reins, linking your senses to your intellect.",
     sanskrit: 'मनस्',
     name: 'Manas',
     english: 'The mind, the reins',
