@@ -189,7 +189,7 @@ function applyLanguage() {
   setTourUi(tourState());
   if (openIndex >= 0) fillLesson(openIndex);
   // One button: it shows the language you are in, and a click switches to the other.
-  $('lang-label').textContent = lang === 'en' ? 'EN' : 'MR';
+  $('lang-label').textContent = lang === 'en' ? 'EN' : 'M';
   $('btn-lang').setAttribute('aria-label', lang === 'en' ? t('toMarathi') : t('toEnglish'));
   $('btn-like').setAttribute('aria-label', t('likeLabel'));
   $('btn-share').setAttribute('aria-label', t('shareLabel'));
