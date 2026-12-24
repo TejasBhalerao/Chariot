@@ -74,10 +74,10 @@ the table and controls.
   without it, or if it fails, copies the page link. Each completed share or copy adds one to the
   shared count in `api/share.js` (Upstash key `chariot-shares`). Closing the sheet is not counted.
   The count shows only once `api/share.js` is deployed to the production Vercel project.
-- Comments (between like and share). Panel in `js/comments.js`: name box, anonymous tick box,
-  every comment newest first. Stored by `api/comments.js` (Upstash list `chariot-comments`).
-  Limit: 5 posts per IP per 10 minutes. No moderation or delete yet. Needs `api/comments.js`
-  deployed to the production Vercel project.
+- Reflection (called Comments in the code; between like and share). Panel in `js/comments.js`:
+  name and reflection both required, newest first, no anonymous option. Stored by
+  `api/comments.js` (Upstash list `chariot-comments`). Limit: 5 posts per IP per 10 minutes.
+  No moderation or delete yet. Needs `api/comments.js` deployed to the production Vercel project.
 - Commit and push only when asked.
 
 ## In progress (local, uncommitted at time of writing)

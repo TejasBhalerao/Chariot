@@ -37,7 +37,7 @@
     <span id="like-count" class="like-count" aria-live="polite"></span>
   </button>
 
-  <button class="panel like-btn comment-btn" id="btn-comment" type="button" aria-expanded="false" aria-controls="comments" aria-label="Comment on this page">
+  <button class="panel like-btn comment-btn" id="btn-comment" type="button" aria-expanded="false" aria-controls="comments" aria-label="Reflect on this page">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17.5h-1A1.5 1.5 0 0 1 3 16V7a1.5 1.5 0 0 1 1.5-1.5z" /></svg>
     <span id="comment-count" class="like-count" aria-live="polite"></span>
   </button>
@@ -72,16 +72,15 @@
 
   <section id="comments" class="panel comments is-hidden" role="dialog" aria-labelledby="comments-title">
     <div class="comments-head">
-      <h2 id="comments-title">Comments</h2>
-      <button class="icon-btn small close" id="comments-close" type="button" aria-label="Close comments">
+      <h2 id="comments-title">Reflection</h2>
+      <button class="icon-btn small close" id="comments-close" type="button" aria-label="Close reflection">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
     </div>
     <form id="comment-form" class="comment-form">
-      <textarea id="comment-text" rows="3" maxlength="1000" placeholder="Write a comment"></textarea>
+      <textarea id="comment-text" rows="3" maxlength="1000" placeholder="Write a reflection"></textarea>
       <div class="comment-row">
-        <input id="comment-name" type="text" maxlength="40" placeholder="Name" autocomplete="nickname" />
-        <label class="comment-anon"><input id="comment-anon" type="checkbox" /> <span id="comment-anon-label">Anonymous</span></label>
+        <input id="comment-name" type="text" maxlength="40" placeholder="Your name" autocomplete="nickname" required />
       </div>
       <div class="comment-row comment-actions">
         <p id="comment-status" class="comment-status" aria-live="polite"></p>
