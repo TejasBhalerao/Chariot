@@ -270,21 +270,31 @@ function fitDock() {
   const step = phone ? PHONE_STEP_DEG : STEP_DEG;
   if (step !== dockStep) relayout(step);
   let fit;
+  let shift = 0;
+  phoneMaxScroll = 0;
   if (phone) {
-    // Far edge of the outer card: its arc offset plus its tilted half-width, with an 8px margin.
+    // Far edge of the outer card: its arc offset plus its tilted half-width.
     // Then 1.2 times that, so the outer cards may run past the screen edges.
     const t = 4 * step * (Math.PI / 180);
     const edge = ARCH_RADIUS * Math.sin(t) + (CARD_W / 2) * Math.cos(t) + (CARD_H / 2) * Math.sin(t);
     fit = PHONE_SIZE_FACTOR * (window.innerWidth / 2 - 8) / edge;
+    // Atman's icon starts 8px in from the left edge. The rest of the bar runs off to the right
+    // and can be dragged sideways until Brahman's right edge reaches the screen's right edge.
+    const half = edge * fit; // half the bar's width on screen
+    shift = 8 - window.innerWidth / 2 + half;
+    const spacing = ARCH_RADIUS * Math.sin(step * (Math.PI / 180)) * fit;
+    phoneMaxScroll = Math.max(0, (2 * half + 16 - window.innerWidth) / spacing);
   } else {
     fit = Math.min(0.66, window.innerWidth / 1280);
   }
   dockScale = fit;
-  if (!phone && scrollPos !== 0) {
-    scrollPos = 0;
+  const clamped = Math.min(phoneMaxScroll, Math.max(0, scrollPos));
+  if (clamped !== scrollPos) {
+    scrollPos = clamped;
     render();
   }
   document.documentElement.style.setProperty('--dock-scale', fit.toFixed(3));
+  document.documentElement.style.setProperty('--dock-shift', `${shift.toFixed(1)}px`);
 }
 
 // Places the cards, arrows and dividers on the arc. Called again when the step changes.
@@ -296,7 +306,7 @@ function arcPoint(deg, radius) {
 }
 // Phones: the bar starts with Atman at the left end and can slide a little so
 // Brahman reaches the right end. Nothing wraps, so no icon repeats. Desktop never moves.
-const PHONE_MAX_SCROLL = 0.5; // in card steps
+let phoneMaxScroll = 0; // in card steps; how far the phone bar can slide to bring Brahman into view
 let scrollPos = 0; // in card steps; 0 on desktop
 let dockScale = 0.66;
 function setTransform({ node, offset, kind, dir }, step, pos) {
@@ -350,7 +360,7 @@ function onDragMove(e) {
     drag.moved = true;
     suppressClick = true;
   }
-  scrollPos = Math.max(0, Math.min(PHONE_MAX_SCROLL, drag.startScroll - dx / spacingPx()));
+  scrollPos = Math.max(0, Math.min(phoneMaxScroll, drag.startScroll - dx / spacingPx()));
   render();
 }
 function onDragEnd() {
@@ -360,7 +370,7 @@ function onDragEnd() {
   if (!drag) return;
   const moved = drag.moved;
   drag = null;
-  if (moved) snapTo(scrollPos < PHONE_MAX_SCROLL / 2 ? 0 : PHONE_MAX_SCROLL);
+  if (moved) snapTo(Math.min(phoneMaxScroll, Math.max(0, Math.round(scrollPos))));
 }
 function snapTo(target) {
   const host = document.getElementById('dock');
