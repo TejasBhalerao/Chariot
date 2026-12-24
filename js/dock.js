@@ -162,7 +162,7 @@ const PHONE_STEP_DEG = 5.6;
 const PHONE = window.matchMedia('(max-width: 759px)');
 const CARD_W = 84; // card size in the bar's own units (see .item-card in dock.css)
 const CARD_H = 82;
-const PHONE_SIZE_FACTOR = 1.4; // phones: the bar is 1.4 times the size that just fits the cards inside the screen
+const PHONE_SIZE_FACTOR = 1.35; // phones: the bar is 1.35 times the size that just fits the cards inside the screen
 const CENTRE_INDEX = 4; // the arc is centred on Sharira
 const DIVIDER_AFTER = new Set(['atman', 'sharira', 'moksha']);
 
@@ -269,7 +269,7 @@ function fitDock() {
   let fit;
   if (phone) {
     // Far edge of the outer card: its arc offset plus its tilted half-width, with an 8px margin.
-    // Then 1.4 times that, so the outer cards may run past the screen edges.
+    // Then 1.35 times that, so the outer cards may run past the screen edges.
     const t = 4 * step * (Math.PI / 180);
     const edge = ARCH_RADIUS * Math.sin(t) + (CARD_W / 2) * Math.cos(t) + (CARD_H / 2) * Math.sin(t);
     fit = PHONE_SIZE_FACTOR * (window.innerWidth / 2 - 8) / edge;
