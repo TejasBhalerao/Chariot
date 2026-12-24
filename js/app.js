@@ -6,6 +6,7 @@ import { TOUR_MR, TOUR_MR_STARTS } from './tour-script-mr.js';
 import { getLang, setLang, t } from './i18n.js';
 import { LESSON_MR } from './content-mr.js';
 import { initLike } from './like.js';
+import { initShare } from './share.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -147,6 +148,7 @@ function applyLanguage() {
   $('lang-label').textContent = lang === 'en' ? 'EN' : 'MR';
   $('btn-lang').setAttribute('aria-label', lang === 'en' ? t('toMarathi') : t('toEnglish'));
   $('btn-like').setAttribute('aria-label', t('likeLabel'));
+  $('btn-share').setAttribute('aria-label', t('shareLabel'));
 }
 
 function setLanguage(code) {
@@ -386,6 +388,7 @@ function bindControls() {
   $('lesson-close').addEventListener('click', closeLesson);
   $('btn-lang').addEventListener('click', () => setLanguage(getLang() === 'en' ? 'mr' : 'en'));
   initLike($('btn-like'), $('like-count'));
+  initShare($('btn-share'), $('share-count'), $('share-note'), t);
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;

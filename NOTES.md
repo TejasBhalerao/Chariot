@@ -64,6 +64,10 @@ the table and controls.
   count is served by `api/like.js` (Vercel function), stored in Upstash Redis under the key
   `chariot-likes`. Env vars come from the Upstash integration. Each browser can like once
   (localStorage `chariot-liked`). `js/like.js` calls `/api/like`.
+- Share button (right of the like button). Opens the native share sheet (`navigator.share`);
+  without it, or if it fails, copies the page link. Each completed share or copy adds one to the
+  shared count in `api/share.js` (Upstash key `chariot-shares`). Closing the sheet is not counted.
+  The count shows only once `api/share.js` is deployed to the production Vercel project.
 - Commit and push only when asked.
 
 ## In progress (local, uncommitted at time of writing)
