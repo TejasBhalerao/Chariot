@@ -379,6 +379,8 @@ function relayout(step) {
 let drag = null;
 let suppressClick = false;
 let snapTimer = null;
+// Phones: how far the bar turns per pixel of drag. Higher turns it further for the same swipe.
+const DRAG_SENSITIVITY = 1.4;
 function spacingPx() {
   return ARCH_RADIUS * Math.sin(dockStep * (Math.PI / 180)) * dockScale;
 }
@@ -395,7 +397,7 @@ function onDragMove(e) {
   drag.velocity = (e.clientX - drag.lastX) / dt; // px per ms, recent movement
   drag.lastX = e.clientX;
   drag.lastT = now;
-  scrollPos = Math.max(phoneMinScroll, Math.min(phoneMaxScroll, drag.startScroll - dx / spacingPx()));
+  scrollPos = Math.max(phoneMinScroll, Math.min(phoneMaxScroll, drag.startScroll - dx * DRAG_SENSITIVITY / spacingPx()));
   render();
 }
 function onDragEnd() {
@@ -407,7 +409,7 @@ function onDragEnd() {
   drag = null;
   if (moved) {
     // A quick flick carries the bar a little further before it settles on a card.
-    const flick = drag.velocity * 180 / spacingPx();
+    const flick = drag.velocity * 180 * DRAG_SENSITIVITY / spacingPx();
     const from = scrollPos - flick;
     const candidates = [phoneMinScroll, phoneMaxScroll, Math.round(from)];
     const inRange = candidates.filter((c) => c >= phoneMinScroll - 1e-6 && c <= phoneMaxScroll + 1e-6);
