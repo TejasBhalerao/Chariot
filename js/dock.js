@@ -390,6 +390,11 @@ function onDragMove(e) {
     drag.moved = true;
     suppressClick = true;
   }
+  const now = performance.now();
+  const dt = Math.max(1, now - drag.lastT);
+  drag.velocity = (e.clientX - drag.lastX) / dt; // px per ms, recent movement
+  drag.lastX = e.clientX;
+  drag.lastT = now;
   scrollPos = Math.max(phoneMinScroll, Math.min(phoneMaxScroll, drag.startScroll - dx / spacingPx()));
   render();
 }
@@ -401,9 +406,12 @@ function onDragEnd() {
   const moved = drag.moved;
   drag = null;
   if (moved) {
-    const candidates = [phoneMinScroll, phoneMaxScroll, Math.round(scrollPos)];
+    // A quick flick carries the bar a little further before it settles on a card.
+    const flick = drag.velocity * 180 / spacingPx();
+    const from = scrollPos - flick;
+    const candidates = [phoneMinScroll, phoneMaxScroll, Math.round(from)];
     const inRange = candidates.filter((c) => c >= phoneMinScroll - 1e-6 && c <= phoneMaxScroll + 1e-6);
-    snapTo(inRange.reduce((a, b) => (Math.abs(b - scrollPos) < Math.abs(a - scrollPos) ? b : a)));
+    snapTo(inRange.reduce((a, b) => (Math.abs(b - from) < Math.abs(a - from) ? b : a)));
   }
 }
 function snapTo(target) {
@@ -412,12 +420,12 @@ function snapTo(target) {
   scrollPos = target;
   render();
   clearTimeout(snapTimer);
-  snapTimer = setTimeout(() => host.classList.remove('is-snapping'), 260);
+  snapTimer = setTimeout(() => host.classList.remove('is-snapping'), 460);
 }
 function startDrag(e) {
   if (!PHONE.matches || e.button > 0) return;
   suppressClick = false;
-  drag = { startX: e.clientX, startScroll: scrollPos, moved: false };
+  drag = { startX: e.clientX, startScroll: scrollPos, moved: false, lastX: e.clientX, lastT: performance.now(), velocity: 0 };
   window.addEventListener('pointermove', onDragMove);
   window.addEventListener('pointerup', onDragEnd);
   window.addEventListener('pointercancel', onDragEnd);

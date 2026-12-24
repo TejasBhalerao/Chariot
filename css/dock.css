@@ -363,7 +363,7 @@ body.music-started .music-hint { display: none; }
 }
 #dock.is-snapping .item-card,
 #dock.is-snapping .arc-divider {
-  transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.25s, box-shadow 0.25s, filter 0.25s;
+  transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.25s ease, border-color 0.25s, box-shadow 0.25s, filter 0.25s;
 }
 
 /* Phones: no arrow buttons on the bar; drag it sideways instead. */
