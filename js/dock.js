@@ -1,0 +1,454 @@
+// The bottom bar: the nine parts as cards on a curve, with arrows, a progress
+// line and the Begin Journey button. Markup and icons come from the supplied
+// design; the wiring to the lessons and the tour lives in app.js.
+
+export const DOCK_KEYS = ['atman', 'buddhi', 'manas', 'indriyas', 'sharira', 'vishaya', 'samsara', 'moksha', 'brahman'];
+
+const ITEMS = [
+  {
+    key: 'atman', label: 'ATMAN',
+    svg: `<svg viewBox="0 0 80 56">
+        <defs>
+          <radialGradient id="atmanBg3d" cx="50%" cy="35%" r="70%"><stop offset="0%" stop-color="#7c4e2e"/><stop offset="100%" stop-color="#241308"/></radialGradient>
+          <radialGradient id="atmanGold3d" cx="35%" cy="28%" r="65%"><stop offset="0%" stop-color="#fff4be"/><stop offset="45%" stop-color="#d49837"/><stop offset="100%" stop-color="#5a3408"/></radialGradient>
+          <linearGradient id="atmanRed3d" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0%" stop-color="#e34444"/><stop offset="55%" stop-color="#9e1f1f"/><stop offset="100%" stop-color="#4d0909"/></linearGradient>
+          <radialGradient id="atmanSkin3d" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#ffe0c2"/><stop offset="100%" stop-color="#b5835e"/></radialGradient>
+        </defs>
+        <rect width="80" height="56" fill="url(#atmanBg3d)"/>
+        <ellipse cx="40" cy="52" rx="22" ry="6" fill="rgba(0,0,0,0.45)"/>
+        <path d="M21 56 L26 30 Q40 24 54 30 L59 56 Z" fill="url(#atmanRed3d)"/>
+        <path d="M31 31 L49 31 L46 56 L34 56 Z" fill="url(#atmanGold3d)"/>
+        <path d="M25 35 L13 48" stroke="#9e1f1f" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M55 35 L67 48" stroke="#9e1f1f" stroke-width="6.5" stroke-linecap="round"/>
+        <circle cx="40" cy="21" r="9.5" fill="url(#atmanSkin3d)"/>
+        <path d="M29.5 19 Q40 6 50.5 19 Q47 23 40 23 Q33 23 29.5 19 Z" fill="url(#atmanGold3d)"/>
+        <ellipse cx="37" cy="13" rx="3.5" ry="1.8" fill="#fff8dc" opacity="0.65"/>
+      </svg>`,
+  },
+  {
+    key: 'buddhi', label: 'BUDDHI',
+    svg: `<svg viewBox="0 0 80 56">
+        <defs>
+          <radialGradient id="buddhiBg3d" cx="50%" cy="35%" r="70%"><stop offset="0%" stop-color="#624429"/><stop offset="100%" stop-color="#1d1108"/></radialGradient>
+          <linearGradient id="buddhiBlue3d" x1="20%" y1="0%" x2="80%" y2="100%"><stop offset="0%" stop-color="#58a8e3"/><stop offset="60%" stop-color="#27628f"/><stop offset="100%" stop-color="#12314a"/></linearGradient>
+          <radialGradient id="buddhiSkin3d" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#ffe0c2"/><stop offset="100%" stop-color="#b5835e"/></radialGradient>
+        </defs>
+        <rect width="80" height="56" fill="url(#buddhiBg3d)"/>
+        <ellipse cx="40" cy="52" rx="20" ry="6" fill="rgba(0,0,0,0.45)"/>
+        <path d="M24 56 L27 31 Q40 25 53 31 L56 56 Z" fill="url(#buddhiBlue3d)"/>
+        <path d="M27 33 L11 21" stroke="url(#buddhiBlue3d)" stroke-width="7.5" stroke-linecap="round"/>
+        <path d="M53 33 L69 21" stroke="url(#buddhiBlue3d)" stroke-width="7.5" stroke-linecap="round"/>
+        <circle cx="40" cy="20" r="9.8" fill="url(#buddhiSkin3d)"/>
+        <path d="M29.5 18 Q40 6 50.5 18 Q46 14 40 14 Q34 14 29.5 18 Z" fill="#231710"/>
+      </svg>`,
+  },
+  {
+    key: 'manas', label: 'MANAS',
+    svg: `<svg viewBox="0 0 80 56">
+        <defs>
+          <radialGradient id="manasBg3d" cx="50%" cy="35%" r="72%"><stop offset="0%" stop-color="#754c28"/><stop offset="100%" stop-color="#211207"/></radialGradient>
+          <linearGradient id="rein3d" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8c6432"/><stop offset="50%" stop-color="#f5dc9f"/><stop offset="100%" stop-color="#6e4b20"/></linearGradient>
+        </defs>
+        <rect width="80" height="56" fill="url(#manasBg3d)"/>
+        <path d="M19 48 Q28 22 40 8" stroke="url(#rein3d)" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <path d="M31 48 Q35 22 40 8" stroke="url(#rein3d)" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <path d="M49 48 Q45 22 40 8" stroke="url(#rein3d)" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <path d="M61 48 Q52 22 40 8" stroke="url(#rein3d)" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <circle cx="22" cy="46" r="5.5" fill="#e6b48e"/>
+        <circle cx="58" cy="46" r="5.5" fill="#e6b48e"/>
+      </svg>`,
+  },
+  {
+    key: 'indriyas', label: 'INDRIYAS',
+    svg: `<svg viewBox="0 0 80 56">
+        <defs>
+          <linearGradient id="horseBody3d" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#bdbdbd"/><stop offset="45%" stop-color="#ffffff"/><stop offset="100%" stop-color="#9e9e9e"/></linearGradient>
+        </defs>
+        <rect width="80" height="56" fill="#462d18"/>
+        <ellipse cx="40" cy="50" rx="34" ry="5" fill="rgba(0,0,0,0.4)"/>
+        ${[13, 26.5, 40, 53.5, 67].map((x) => `
+          <g transform="translate(${x}, 0)">
+            <ellipse cx="0" cy="37" rx="5.8" ry="7.2" fill="url(#horseBody3d)"/>
+            <path d="M-4 33 L-3 17 L3 17 L4 33 Z" fill="url(#horseBody3d)"/>
+            <rect x="-5.8" y="33" width="11.6" height="5.2" rx="1.2" fill="#a82424"/>
+            <path d="M-3 17 L0 11 L3 17 Z" fill="#e6e6e6"/>
+            <rect x="-3.2" y="42" width="2" height="7" fill="#c7c7c7"/>
+            <rect x="1.2" y="42" width="2" height="7" fill="#c7c7c7"/>
+          </g>`).join('')}
+      </svg>`,
+  },
+  {
+    key: 'sharira', label: 'SHARIRA',
+    svg: `<svg viewBox="0 0 80 56">
+        <defs>
+          <linearGradient id="chariotWood3d" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#9c6632"/><stop offset="100%" stop-color="#45270e"/></linearGradient>
+          <linearGradient id="chariotGold3d" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff0b8"/><stop offset="100%" stop-color="#b87e28"/></linearGradient>
+        </defs>
+        <rect width="80" height="56" fill="#3b2311"/>
+        <ellipse cx="40" cy="51" rx="28" ry="4.5" fill="rgba(0,0,0,0.45)"/>
+        <path d="M15 20 L65 20 L58 43 L22 43 Z" fill="url(#chariotWood3d)" stroke="url(#chariotGold3d)" stroke-width="2.6"/>
+        <line x1="15" y1="20" x2="65" y2="20" stroke="#ffe7a3" stroke-width="3.2"/>
+        <circle cx="15" cy="18" r="3.4" fill="url(#chariotGold3d)"/>
+        <circle cx="65" cy="18" r="3.4" fill="url(#chariotGold3d)"/>
+        <circle cx="24" cy="43" r="8.2" fill="#261508" stroke="url(#chariotGold3d)" stroke-width="3"/>
+        <circle cx="56" cy="43" r="8.2" fill="#261508" stroke="url(#chariotGold3d)" stroke-width="3"/>
+        <circle cx="24" cy="43" r="2.2" fill="#ffe7a3"/>
+        <circle cx="56" cy="43" r="2.2" fill="#ffe7a3"/>
+      </svg>`,
+  },
+  {
+    key: 'vishaya', label: 'VISHAYA',
+    svg: `<svg viewBox="0 0 80 56">
+        <defs>
+          <linearGradient id="skyV3d" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#6a92b8"/><stop offset="100%" stop-color="#d5e3f0"/></linearGradient>
+          <linearGradient id="groundV3d" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#b8915c"/><stop offset="100%" stop-color="#6e502a"/></linearGradient>
+        </defs>
+        <rect width="80" height="27" fill="url(#skyV3d)"/>
+        <rect y="27" width="80" height="29" fill="url(#groundV3d)"/>
+        <polygon points="40,27 16,56 64,56" fill="#5e4322"/>
+        <polygon points="16,13 5,36 27,36" fill="#1b632d"/>
+        <polygon points="64,11 52,36 76,36" fill="#154d23"/>
+        <rect x="14.5" y="36" width="3.5" height="6" fill="#42240d"/>
+        <rect x="62.5" y="36" width="3.5" height="6" fill="#42240d"/>
+      </svg>`,
+  },
+  {
+    key: 'samsara', label: 'SAMSARA',
+    svg: `<svg viewBox="0 0 80 56">
+        <defs>
+          <linearGradient id="skyS3d" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#84a0bd"/><stop offset="100%" stop-color="#dde5ed"/></linearGradient>
+        </defs>
+        <rect width="80" height="25" fill="url(#skyS3d)"/>
+        <rect y="25" width="80" height="31" fill="#b38c59"/>
+        <polygon points="16,25 42,7 68,25" fill="#7d5c33"/>
+        <polygon points="42,7 68,25 42,25" fill="#a67f4c"/>
+        <path d="M40 25 C 24 31, 58 38, 30 56" stroke="#4a3317" stroke-width="10.5" fill="none"/>
+        <path d="M40 25 C 24 31, 58 38, 30 56" stroke="#ebd09e" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+      </svg>`,
+  },
+  {
+    key: 'moksha', label: 'MOKSHA',
+    svg: `<svg viewBox="0 0 80 56">
+        <defs>
+          <radialGradient id="moksha3d" cx="50%" cy="62%" r="60%"><stop offset="0%" stop-color="#ffffff"/><stop offset="32%" stop-color="#fff0a6"/><stop offset="100%" stop-color="#a86d20"/></radialGradient>
+        </defs>
+        <rect width="80" height="56" fill="url(#moksha3d)"/>
+        <polygon points="0,56 26,22 52,56" fill="#3d2c19"/>
+        <polygon points="34,56 60,26 80,56" fill="#2c1f11"/>
+        <circle cx="40" cy="36" r="10.5" fill="#fff"/>
+      </svg>`,
+  },
+  {
+    key: 'brahman', label: 'BRAHMAN',
+    svg: `<svg viewBox="0 0 80 56">
+        <defs>
+          <radialGradient id="moon3d" cx="42%" cy="38%" r="55%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#fff3c4"/><stop offset="100%" stop-color="#c9b47b"/></radialGradient>
+          <radialGradient id="halo3d" cx="50%" cy="50%" r="52%"><stop offset="0%" stop-color="#fff4c4" stop-opacity="0.75"/><stop offset="100%" stop-color="#0b1021" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="80" height="56" fill="#0b1021"/>
+        <circle cx="40" cy="28" r="26" fill="url(#halo3d)"/>
+        <circle cx="40" cy="28" r="13.5" fill="url(#moon3d)"/>
+        <circle cx="14" cy="14" r="1.2" fill="#fff"/>
+        <circle cx="66" cy="16" r="1.2" fill="#fff"/>
+        <circle cx="20" cy="42" r="1" fill="#fff"/>
+      </svg>`,
+  },
+];
+
+const ARCH_RADIUS = 920;
+const STEP_DEG = 6.4;
+// Phones: a slightly tighter step, so the cards can be drawn larger and still fit the screen.
+const PHONE_STEP_DEG = 5.6;
+const PHONE = window.matchMedia('(max-width: 759px)');
+const CARD_W = 84; // card size in the bar's own units (see .item-card in dock.css)
+const CARD_H = 82;
+const PHONE_SIZE_FACTOR = 1.2; // phones: the bar is 1.2 times the size that just fits the cards inside the screen
+const CENTRE_INDEX = 4; // the arc is centred on Sharira
+const DIVIDER_AFTER = new Set(['atman', 'sharira', 'moksha']);
+
+const PROGRESS_D = 'M 20 35 A 840 840 0 0 1 640 35';
+
+// Builds the bar into #dock. Callbacks: onPick(key), onPrev(), onNext().
+// Returns nothing; use setDockActive(key) to move the highlight and progress.
+export function buildDock({ onPick, onPrev, onNext }) {
+  const host = document.getElementById('dock');
+  host.innerHTML = `
+    <div class="ui-arc-container">
+      <div class="ui-arc-bg"></div>
+      <div class="carousel-track" id="dock-track"></div>
+      <svg class="curved-progress-svg" viewBox="0 0 660 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#8c5f18" />
+            <stop offset="55%" stop-color="#ffe08a" />
+            <stop offset="100%" stop-color="#fff8d6" />
+          </linearGradient>
+        </defs>
+        <path class="progress-track-border" d="${PROGRESS_D}" />
+        <path class="progress-track" d="${PROGRESS_D}" />
+        <path class="progress-fill" id="dock-progress" d="${PROGRESS_D}" />
+        <circle cx="20" cy="35" r="2.8" fill="#c9973e" opacity="0.7" />
+        <circle cx="640" cy="35" r="2.8" fill="#c9973e" opacity="0.7" />
+        <circle class="progress-orb" id="dock-orb" cx="20" cy="35" r="4.2" />
+      </svg>
+      <div class="bottom-controls">
+        <button class="journey-arc-btn" id="btn-tour" type="button" aria-pressed="false" aria-label="Begin journey" data-i18n-attrs="title=beginTitle" title="Begin the guided journey through all nine parts">
+          <svg viewBox="0 0 320 60" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="journeyRailGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fffaf0" />
+                <stop offset="100%" stop-color="#f0dcaa" />
+              </linearGradient>
+              <linearGradient id="journeyRailDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#694325" />
+                <stop offset="55%" stop-color="#301a0a" />
+                <stop offset="100%" stop-color="#211306" />
+              </linearGradient>
+            </defs>
+            <path d="M 14 52 L 306 52 Q 316 52 311.3 43.2 C 300 22 230 6 160 6 C 90 6 20 22 8.7 43.2 Q 4 52 14 52 Z" transform="translate(0, 3)" fill="rgba(79, 47, 13, 0.16)" />
+            <path class="rail" d="M 14 52 L 306 52 Q 316 52 311.3 43.2 C 300 22 230 6 160 6 C 90 6 20 22 8.7 43.2 Q 4 52 14 52 Z" fill="url(#journeyRailGrad)" stroke="#b8862c" stroke-width="1.8" stroke-linejoin="round" />
+            <text id="tour-label" x="160" y="37" text-anchor="middle" font-size="18" font-weight="700" letter-spacing="0.6" fill="#5a3a12">&#9654;&nbsp;Begin journey</text>
+          </svg>
+        </button>
+      </div>
+    </div>`;
+
+  const track = host.querySelector('#dock-track');
+  ITEMS.forEach((item, idx) => {
+    const offset = idx - CENTRE_INDEX;
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'item-card';
+    card.dataset.key = item.key;
+    card.dataset.label = item.label;
+    card.setAttribute('aria-label', `${item.label}, lesson ${idx + 1}`);
+    card.innerHTML = `<div class="card-icon">${item.svg}</div><div class="card-label">${item.label}</div>`;
+    place(card, offset, 'card', 0, idx);
+    card.addEventListener('pointerdown', startDrag);
+    card.addEventListener('click', () => {
+      if (!suppressClick) onPick(item.key);
+    });
+    track.appendChild(card);
+
+    // Arrows sit just outside the first and last cards, tilted with the arc.
+    if (idx === 0 || idx === ITEMS.length - 1) {
+      const dir = idx === 0 ? -1 : 1;
+      const wrap = document.createElement('div');
+      wrap.className = 'nav-slot';
+      place(wrap, offset, 'arrow', dir);
+      const arrow = document.createElement('button');
+      arrow.type = 'button';
+      arrow.className = `nav-arrow ${dir < 0 ? 'left' : 'right'}`;
+      arrow.id = dir < 0 ? 'dock-prev' : 'dock-next';
+      arrow.setAttribute('aria-label', dir < 0 ? 'Previous lesson' : 'Next lesson');
+      arrow.dataset.i18nAttrs = dir < 0 ? 'aria-label=prev' : 'aria-label=next';
+      arrow.innerHTML = dir < 0 ? '&#10094;' : '&#10095;';
+      arrow.addEventListener('click', dir < 0 ? onPrev : onNext);
+      wrap.appendChild(arrow);
+      track.appendChild(wrap);
+    }
+
+    if (DIVIDER_AFTER.has(item.key)) {
+      const divider = document.createElement('div');
+      divider.className = 'arc-divider';
+      place(divider, offset + 0.5, 'divider');
+      track.appendChild(divider);
+    }
+  });
+
+  setDockActive(null);
+  fitDock();
+  window.addEventListener('resize', fitDock);
+}
+
+// Scale the bar so it spans the window width, capped at its desktop size.
+// On phones the arc is tighter and the bar is scaled so the outer cards end
+// just inside the screen edges, which makes it as large as that allows.
+function fitDock() {
+  const phone = PHONE.matches;
+  const step = phone ? PHONE_STEP_DEG : STEP_DEG;
+  if (step !== dockStep) relayout(step);
+  let fit;
+  let shift = 0;
+  phoneMinScroll = 0;
+  phoneMaxScroll = 0;
+  if (phone) {
+    // Far edges of the outer cards, including the divider gaps. Then 1.2 times the size
+    // that fits, so the outer cards may run past the screen edges.
+    const sideEdge = (deg) => {
+      const r = deg * (Math.PI / 180);
+      return Math.abs(ARCH_RADIUS * Math.sin(r)) + (CARD_W / 2) * Math.abs(Math.cos(r)) + (CARD_H / 2) * Math.abs(Math.sin(r));
+    };
+    const edgeL = sideEdge(unitDeg(-4, step, DIVIDER_GAP_DEG));
+    const edgeR = sideEdge(unitDeg(4, step, DIVIDER_GAP_DEG));
+    fit = PHONE_SIZE_FACTOR * (window.innerWidth / 2 - 8) / Math.max(edgeL, edgeR);
+    // The bar starts centred. Any part that runs past a screen edge can be dragged into view:
+    // Atman's side needs dragging right, Brahman's side needs dragging left.
+    const spacing = ARCH_RADIUS * Math.sin(step * (Math.PI / 180)) * fit;
+    const room = window.innerWidth / 2 - 8;
+    phoneMinScroll = -Math.max(0, edgeL * fit - room) / spacing;
+    if (!phoneStarted) {
+      scrollPos = phoneMinScroll; // start with Atman fully visible
+      phoneStarted = true;
+    }
+    phoneMaxScroll = Math.max(0, edgeR * fit - room) / spacing;
+  } else {
+    fit = Math.min(0.66, window.innerWidth / 1280);
+    phoneStarted = false;
+  }
+  dockScale = fit;
+  const clamped = Math.min(phoneMaxScroll, Math.max(phoneMinScroll, scrollPos));
+  if (clamped !== scrollPos) {
+    scrollPos = clamped;
+    render();
+  }
+  render(); // positions follow the scroll position and the step
+  document.documentElement.style.setProperty('--dock-scale', fit.toFixed(3));
+  document.documentElement.style.setProperty('--dock-shift', `${shift.toFixed(1)}px`);
+}
+
+// Places the cards, arrows and dividers on the arc. Called again when the step changes.
+let dockStep = STEP_DEG;
+const placed = [];
+function arcPoint(deg, radius) {
+  const a = deg * (Math.PI / 180);
+  return { x: Math.sin(a) * radius, y: (1 - Math.cos(a)) * radius };
+}
+// Phones: the bar starts with Atman at the left end and can slide a little so
+// Brahman reaches the right end. Nothing wraps, so no icon repeats. Desktop never moves.
+let phoneStarted = false;
+let phoneMinScroll = 0; // in card steps; how far the phone bar can slide to bring Atman into view
+let phoneMaxScroll = 0; // in card steps; how far the phone bar can slide to bring Brahman into view
+let scrollPos = 0; // in card steps; 0 on desktop
+let dockScale = 0.66;
+// Phones: a small extra gap next to each divider, so the four groups read apart.
+// Dividers sit after Atman, Sharira and Moksha, in card units from the centre card.
+const DIVIDER_GAP_DEG = 1.6;
+const DIVIDER_UNITS = [-3.5, 0.5, 3.5];
+// The gap eases in over half a card as a card passes a divider, so nothing jumps while scrolling.
+function unitDeg(u, step, gap) {
+  let extra = 0;
+  if (gap) {
+    for (const x of DIVIDER_UNITS) {
+      if (x > 0) extra += gap * Math.max(0, Math.min(1, (u - x) / 0.5));
+      else extra -= gap * Math.max(0, Math.min(1, (x - u) / 0.5));
+    }
+  }
+  return u * step + extra;
+}
+function setTransform({ node, offset, kind, dir }, step, u, gap) {
+  if (kind === 'card') {
+    const deg = unitDeg(u, step, gap);
+    const p = arcPoint(deg, ARCH_RADIUS);
+    node.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${deg}deg)`;
+  } else if (kind === 'arrow') {
+    const deg = offset * step;
+    const p = arcPoint(deg, ARCH_RADIUS);
+    node.style.transform = `translate(${p.x + dir * 72}px, ${p.y + 26}px) rotate(${deg}deg)`;
+  } else {
+    // Divider: u is its boundary, halfway between the two cards either side.
+    const deg = (unitDeg(u - 0.5, step, gap) + unitDeg(u + 0.5, step, gap)) / 2;
+    const p = arcPoint(deg, ARCH_RADIUS + 6);
+    node.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${deg}deg)`;
+  }
+}
+function render(step = dockStep) {
+  dockStep = step;
+  const gap = PHONE.matches ? DIVIDER_GAP_DEG : 0;
+  placed.forEach((part) => {
+    if (part.kind === 'arrow') {
+      setTransform(part, step, part.offset, 0);
+      return;
+    }
+    // Cards and dividers move together along the arc.
+    setTransform(part, step, part.offset - scrollPos, gap);
+    part.node.style.opacity = '';
+  });
+}
+function place(node, offset, kind, dir = 0, idx = -1) {
+  placed.push({ node, offset, kind, dir, idx });
+  render();
+}
+function relayout(step) {
+  render(step);
+}
+
+// Drag on phones. A tap still picks a card; a drag turns the ring and then snaps to a card.
+let drag = null;
+let suppressClick = false;
+let snapTimer = null;
+function spacingPx() {
+  return ARCH_RADIUS * Math.sin(dockStep * (Math.PI / 180)) * dockScale;
+}
+function onDragMove(e) {
+  if (!drag) return;
+  const dx = e.clientX - drag.startX;
+  if (!drag.moved && Math.abs(dx) < 6) return;
+  if (!drag.moved) {
+    drag.moved = true;
+    suppressClick = true;
+  }
+  scrollPos = Math.max(phoneMinScroll, Math.min(phoneMaxScroll, drag.startScroll - dx / spacingPx()));
+  render();
+}
+function onDragEnd() {
+  window.removeEventListener('pointermove', onDragMove);
+  window.removeEventListener('pointerup', onDragEnd);
+  window.removeEventListener('pointercancel', onDragEnd);
+  if (!drag) return;
+  const moved = drag.moved;
+  drag = null;
+  if (moved) {
+    const candidates = [phoneMinScroll, phoneMaxScroll, Math.round(scrollPos)];
+    const inRange = candidates.filter((c) => c >= phoneMinScroll - 1e-6 && c <= phoneMaxScroll + 1e-6);
+    snapTo(inRange.reduce((a, b) => (Math.abs(b - scrollPos) < Math.abs(a - scrollPos) ? b : a)));
+  }
+}
+function snapTo(target) {
+  const host = document.getElementById('dock');
+  host.classList.add('is-snapping');
+  scrollPos = target;
+  render();
+  clearTimeout(snapTimer);
+  snapTimer = setTimeout(() => host.classList.remove('is-snapping'), 260);
+}
+function startDrag(e) {
+  if (!PHONE.matches || e.button > 0) return;
+  suppressClick = false;
+  drag = { startX: e.clientX, startScroll: scrollPos, moved: false };
+  window.addEventListener('pointermove', onDragMove);
+  window.addEventListener('pointerup', onDragEnd);
+  window.addEventListener('pointercancel', onDragEnd);
+}
+
+// Moves the progress line and its orb to `frac` (0 to 1) along the arc.
+let progressPath = null;
+let progressOrb = null;
+let progressLen = 0;
+export function setDockProgress(frac) {
+  if (!progressPath) {
+    const host = document.getElementById('dock');
+    if (!host) return;
+    progressPath = host.querySelector('#dock-progress');
+    progressOrb = host.querySelector('#dock-orb');
+    progressLen = progressPath.getTotalLength();
+    progressPath.style.strokeDasharray = progressLen;
+  }
+  const drawn = progressLen * Math.max(0, Math.min(1, frac));
+  progressPath.style.strokeDashoffset = progressLen - drawn;
+  const pt = progressPath.getPointAtLength(drawn);
+  progressOrb.setAttribute('cx', pt.x);
+  progressOrb.setAttribute('cy', pt.y);
+}
+
+// Highlights the card for `key` (null for none) and moves the progress line to it.
+export function setDockActive(key) {
+  const host = document.getElementById('dock');
+  if (!host) return;
+  host.querySelectorAll('.item-card').forEach((card) => {
+    card.classList.toggle('active', card.dataset.key === key);
+  });
+  const idx = DOCK_KEYS.indexOf(key);
+  setDockProgress(idx < 0 ? 0 : (idx + 1) / DOCK_KEYS.length);
+}

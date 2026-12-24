@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+*.log
+
+# Raw Meshy export (240 MB, over GitHub limits). Keep locally only.
+images/3d-model.stl
