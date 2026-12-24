@@ -10,6 +10,8 @@ const { createClient } = require('redis');
 
 const KEY = 'chariot-likes';
 const LIKERS = 'chariot-likers';
+// Backstop against scripted spam: at most this many toggles per IP address per minute.
+const RATE_LIMIT = 30;
 const ALLOWED_ORIGINS = ['https://tejasbhalerao.github.io', 'http://localhost:8001'];
 
 let clientPromise = null;
@@ -24,6 +26,11 @@ function getClient() {
     }).then(() => client);
   }
   return clientPromise;
+}
+
+function clientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || req.socket?.remoteAddress || 'unknown';
 }
 
 function visitorHash(req) {
@@ -55,6 +62,13 @@ module.exports = async (req, res) => {
   try {
     const client = await getClient();
     if (req.method === 'POST') {
+      const minute = Math.floor(Date.now() / 60000);
+      const rateKey = `chariot-rate:${crypto.createHash('sha256').update(clientIp(req)).digest('hex')}:${minute}`;
+      const hits = await client.incr(rateKey);
+      if (hits === 1) await client.expire(rateKey, 120);
+      if (hits > RATE_LIMIT) {
+        return res.status(429).json({ error: 'too many likes, try again shortly' });
+      }
       // Toggle: add this browser to the likers set; if it was already there, remove it instead.
       const added = await client.sAdd(LIKERS, who);
       if (added) {
