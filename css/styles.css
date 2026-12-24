@@ -445,8 +445,8 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   /* The lesson card moves to the left, so the stack and the hint on the right are clear of it. */
   .lesson { top: 16px; right: auto; left: 16px; width: min(330px, calc(50vw - 24px)); max-height: calc(100vh - 130px); }
   /* In journey mode the card stays above the bottom bar, scrolling if it needs more room. */
-  /* Top right, like the desktop card, just below the like and share buttons. Kept through pause, so it does not move back over the title. */
-  body.journey-active .lesson { top: 68px; left: calc(100vw - 346px); right: auto; max-height: calc(100vh - 342px); overflow: auto; }
+  /* Top right, just below the like and share buttons and left of the floating button column. Kept through pause, so it does not move back over the title. */
+  body.journey-active .lesson { top: 68px; left: calc(100vw - 400px); right: auto; max-height: calc(100vh - 166px); overflow: auto; }
   /* No slide here: the card moves in one step, so it never crosses the title while that fades. */
   .lesson, body.journey-on.journey-active .lesson { transition: opacity 0.3s ease, transform 0.3s ease; }
   .audio-btn .music-hint { top: auto; right: 0; bottom: calc(100% + 8px); transform: none; }

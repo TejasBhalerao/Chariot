@@ -164,7 +164,7 @@ const PHONE = window.matchMedia('(max-width: 759px)');
 // Short landscape screens (phones turned sideways): the bar is a little smaller, so it clears the
 // floating buttons stacked above it. Portrait and tall screens are not affected.
 const SHORT_LANDSCAPE = window.matchMedia('(orientation: landscape) and (max-height: 500px)');
-const LANDSCAPE_SCALE = 0.85;
+const LANDSCAPE_SCALE = 0.51; // short landscape phones: 0.6 of the previous 0.85
 const CARD_W = 84; // card size in the bar's own units (see .item-card in dock.css)
 const CARD_H = 82;
 const PHONE_SIZE_FACTOR = 1.2; // phones: the bar is 1.2 times the size that just fits the cards inside the screen
