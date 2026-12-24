@@ -355,3 +355,13 @@ body.music-tip-on .music-hint { opacity: 1; }
   border-left-color: #0c0c0c;
 }
 body.music-started .music-hint { display: none; }
+
+/* Phones: the bar turns like a ring when dragged sideways (js/dock.js).
+   Vertical swipes still scroll the page. */
+@media (max-width: 759px) {
+  .item-card { touch-action: pan-y; }
+}
+#dock.is-snapping .item-card,
+#dock.is-snapping .arc-divider {
+  transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.25s, box-shadow 0.25s, filter 0.25s;
+}

@@ -225,7 +225,10 @@ export function buildDock({ onPick, onPrev, onNext }) {
     card.setAttribute('aria-label', `${item.label}, lesson ${idx + 1}`);
     card.innerHTML = `<div class="card-icon">${item.svg}</div><div class="card-label">${item.label}</div>`;
     place(card, offset, 'card');
-    card.addEventListener('click', () => onPick(item.key));
+    card.addEventListener('pointerdown', startDrag);
+    card.addEventListener('click', () => {
+      if (!suppressClick) onPick(item.key);
+    });
     track.appendChild(card);
 
     // Arrows sit just outside the first and last cards, tilted with the arc.
@@ -249,7 +252,7 @@ export function buildDock({ onPick, onPrev, onNext }) {
     if (DIVIDER_AFTER.has(item.key)) {
       const divider = document.createElement('div');
       divider.className = 'arc-divider';
-      place(divider, offset, 'divider');
+      place(divider, offset + 0.5, 'divider');
       track.appendChild(divider);
     }
   });
@@ -276,6 +279,11 @@ function fitDock() {
   } else {
     fit = Math.min(0.66, window.innerWidth / 1280);
   }
+  dockScale = fit;
+  if (!phone && scrollPos !== 0) {
+    scrollPos = 0;
+    render();
+  }
   document.documentElement.style.setProperty('--dock-scale', fit.toFixed(3));
 }
 
@@ -286,9 +294,18 @@ function arcPoint(deg, radius) {
   const a = deg * (Math.PI / 180);
   return { x: Math.sin(a) * radius, y: (1 - Math.cos(a)) * radius };
 }
-function setTransform({ node, offset, kind, dir }, step) {
+// Circular scroll (phones). The nine cards form a ring: dragging the bar turns
+// it, and a card that leaves one end fades out and comes back at the other.
+// On desktop scrollPos stays 0, so every card keeps its place as before.
+const RING = 9;
+let scrollPos = 0; // in card steps
+let dockScale = 0.66;
+function wrapOffset(o) {
+  return (((o + RING / 2) % RING) + RING) % RING - RING / 2;
+}
+function setTransform({ node, offset, kind, dir }, step, pos) {
   if (kind === 'card') {
-    const deg = offset * step;
+    const deg = pos * step;
     const p = arcPoint(deg, ARCH_RADIUS);
     node.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${deg}deg)`;
   } else if (kind === 'arrow') {
@@ -296,19 +313,75 @@ function setTransform({ node, offset, kind, dir }, step) {
     const p = arcPoint(deg, ARCH_RADIUS);
     node.style.transform = `translate(${p.x + dir * 72}px, ${p.y + 26}px) rotate(${deg}deg)`;
   } else {
-    const deg = (offset + 0.5) * step;
+    // Divider: pos is the boundary between two cards, so offset already holds the half step.
+    const deg = pos * step;
     const p = arcPoint(deg, ARCH_RADIUS + 6);
     node.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${deg}deg)`;
   }
 }
+function render(step = dockStep) {
+  dockStep = step;
+  placed.forEach((part) => {
+    if (part.kind === 'arrow') {
+      setTransform(part, step, part.offset);
+      return;
+    }
+    const pos = wrapOffset(part.offset - scrollPos);
+    setTransform(part, step, pos);
+    const edge = Math.abs(pos);
+    part.node.style.opacity = edge > 4 ? String(Math.max(0, (4.5 - edge) * 2)) : '';
+  });
+}
 function place(node, offset, kind, dir = 0) {
-  const part = { node, offset, kind, dir };
-  placed.push(part);
-  setTransform(part, dockStep);
+  placed.push({ node, offset, kind, dir });
+  render();
 }
 function relayout(step) {
-  dockStep = step;
-  placed.forEach((part) => setTransform(part, step));
+  render(step);
+}
+
+// Drag on phones. A tap still picks a card; a drag turns the ring and then snaps to a card.
+let drag = null;
+let suppressClick = false;
+let snapTimer = null;
+function spacingPx() {
+  return ARCH_RADIUS * Math.sin(dockStep * (Math.PI / 180)) * dockScale;
+}
+function onDragMove(e) {
+  if (!drag) return;
+  const dx = e.clientX - drag.startX;
+  if (!drag.moved && Math.abs(dx) < 6) return;
+  if (!drag.moved) {
+    drag.moved = true;
+    suppressClick = true;
+  }
+  scrollPos = drag.startScroll - dx / spacingPx();
+  render();
+}
+function onDragEnd() {
+  window.removeEventListener('pointermove', onDragMove);
+  window.removeEventListener('pointerup', onDragEnd);
+  window.removeEventListener('pointercancel', onDragEnd);
+  if (!drag) return;
+  const moved = drag.moved;
+  drag = null;
+  if (moved) snapTo(Math.round(scrollPos));
+}
+function snapTo(target) {
+  const host = document.getElementById('dock');
+  host.classList.add('is-snapping');
+  scrollPos = ((target % RING) + RING) % RING; // same picture, keeps the number small
+  render();
+  clearTimeout(snapTimer);
+  snapTimer = setTimeout(() => host.classList.remove('is-snapping'), 260);
+}
+function startDrag(e) {
+  if (!PHONE.matches || e.button > 0) return;
+  suppressClick = false;
+  drag = { startX: e.clientX, startScroll: scrollPos, moved: false };
+  window.addEventListener('pointermove', onDragMove);
+  window.addEventListener('pointerup', onDragEnd);
+  window.addEventListener('pointercancel', onDragEnd);
 }
 
 // Moves the progress line and its orb to `frac` (0 to 1) along the arc.
