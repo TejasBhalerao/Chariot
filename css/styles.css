@@ -197,7 +197,7 @@ html:lang(mr) .lesson h2 {
 
 /* ---- Share button (right of the like button) ------------------------- */
 
-.share-btn { right: 280px; }
+.share-btn { right: 212px; }
 .share-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .share-note { font-size: 12px; font-weight: 600; white-space: nowrap; }
 .share-note:empty { display: none; }
