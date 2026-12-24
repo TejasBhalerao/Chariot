@@ -1104,8 +1104,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     clouds.material.opacity = 0.1 * earthIn;
     earthHalo.scale.setScalar(16 * (0.25 + 0.75 * earthIn));
     earthHalo.material.opacity = earthIn;
-    // Brahm stars come in slowly across the whole zoom, not only at the end.
-    cosmosStarMat.opacity = 0.9 * smooth(0, 1, state.cosmos);
+    cosmosStarMat.opacity = 0.9 * earthIn;
     galaxy.material.opacity = 0.95 * earthIn;
     for (const g of extraGalaxies) g.material.opacity = 0.8 * earthIn;
     galaxy.rotation.y = state.anim * 0.03;
