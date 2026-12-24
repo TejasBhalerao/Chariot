@@ -151,6 +151,7 @@ const ITEMS = [
         <circle cx="14" cy="14" r="1.2" fill="#fff"/>
         <circle cx="66" cy="16" r="1.2" fill="#fff"/>
         <circle cx="20" cy="42" r="1" fill="#fff"/>
+        <circle cx="62" cy="44" r="1.1" fill="#fff"/>
       </svg>`,
   },
 ];
