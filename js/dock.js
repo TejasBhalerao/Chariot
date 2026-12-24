@@ -283,12 +283,12 @@ function fitDock() {
     const edgeL = sideEdge(unitDeg(-4, step, DIVIDER_GAP_DEG));
     const edgeR = sideEdge(unitDeg(4, step, DIVIDER_GAP_DEG));
     fit = PHONE_SIZE_FACTOR * (window.innerWidth / 2 - 8) / Math.max(edgeL, edgeR);
-    // Atman's icon starts fully inside the left edge, 8px in. The rest of the bar runs off to
-    // the right and can be dragged sideways until Brahman's right edge reaches the screen's edge.
-    shift = 8 - window.innerWidth / 2 + edgeL * fit;
+    // The bar starts centred. Any part that runs past a screen edge can be dragged into view:
+    // Atman's side needs dragging right, Brahman's side needs dragging left.
     const spacing = ARCH_RADIUS * Math.sin(step * (Math.PI / 180)) * fit;
-    phoneMinScroll = 0;
-    phoneMaxScroll = Math.max(0, ((edgeL + edgeR) * fit + 16 - window.innerWidth) / spacing);
+    const room = window.innerWidth / 2 - 8;
+    phoneMinScroll = -Math.max(0, edgeL * fit - room) / spacing;
+    phoneMaxScroll = Math.max(0, edgeR * fit - room) / spacing;
   } else {
     fit = Math.min(0.66, window.innerWidth / 1280);
   }
