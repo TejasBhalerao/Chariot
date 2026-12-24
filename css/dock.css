@@ -370,3 +370,8 @@ body.music-started .music-hint { display: none; }
 @media (max-width: 759px) {
   .nav-slot { display: none; }
 }
+
+/* Phones: the nine icons are 1.2 times their size. The bar itself is unchanged. */
+@media (max-width: 759px) {
+  .item-card { scale: 1.2; }
+}
