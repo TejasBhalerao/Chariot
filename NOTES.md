@@ -38,8 +38,9 @@ the table and controls.
 
 ## Decisions so far
 
-- Phone bar is sized to `fit * 1.4`, so it runs past the screen edges. This was
-  chosen on purpose. Icons do not pan.
+- Phone bar uses a tighter arc step (5.6 deg, desktop 6.4) and is scaled so the
+  outer cards end just inside the screen edges. Arrows still sit off-screen.
+  Icons do not pan. Set in `js/dock.js` (`fitDock`).
 - Recentre button on phones sits at `bottom: 92px`. The sound and like buttons
   stack above it on the right.
 - Lesson card on phones is compact, with the title and role on one line.

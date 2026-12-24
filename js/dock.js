@@ -157,6 +157,11 @@ const ITEMS = [
 
 const ARCH_RADIUS = 920;
 const STEP_DEG = 6.4;
+// Phones: a slightly tighter step, so the cards can be drawn larger and still fit the screen.
+const PHONE_STEP_DEG = 5.6;
+const PHONE = window.matchMedia('(max-width: 759px)');
+const CARD_W = 84; // card size in the bar's own units (see .item-card in dock.css)
+const CARD_H = 82;
 const CENTRE_INDEX = 4; // the arc is centred on Sharira
 const DIVIDER_AFTER = new Set(['atman', 'sharira', 'moksha']);
 
@@ -210,10 +215,6 @@ export function buildDock({ onPick, onPrev, onNext }) {
   const track = host.querySelector('#dock-track');
   ITEMS.forEach((item, idx) => {
     const offset = idx - CENTRE_INDEX;
-    const angleDeg = offset * STEP_DEG;
-    const angleRad = angleDeg * (Math.PI / 180);
-    const x = Math.sin(angleRad) * ARCH_RADIUS;
-    const y = (1 - Math.cos(angleRad)) * ARCH_RADIUS;
 
     const card = document.createElement('button');
     card.type = 'button';
@@ -222,7 +223,7 @@ export function buildDock({ onPick, onPrev, onNext }) {
     card.dataset.label = item.label;
     card.setAttribute('aria-label', `${item.label}, lesson ${idx + 1}`);
     card.innerHTML = `<div class="card-icon">${item.svg}</div><div class="card-label">${item.label}</div>`;
-    card.style.transform = `translate(${x}px, ${y}px) rotate(${angleDeg}deg)`;
+    place(card, offset, 'card');
     card.addEventListener('click', () => onPick(item.key));
     track.appendChild(card);
 
@@ -231,7 +232,7 @@ export function buildDock({ onPick, onPrev, onNext }) {
       const dir = idx === 0 ? -1 : 1;
       const wrap = document.createElement('div');
       wrap.className = 'nav-slot';
-      wrap.style.transform = `translate(${x + dir * 72}px, ${y + 26}px) rotate(${angleDeg}deg)`;
+      place(wrap, offset, 'arrow', dir);
       const arrow = document.createElement('button');
       arrow.type = 'button';
       arrow.className = `nav-arrow ${dir < 0 ? 'left' : 'right'}`;
@@ -245,14 +246,9 @@ export function buildDock({ onPick, onPrev, onNext }) {
     }
 
     if (DIVIDER_AFTER.has(item.key)) {
-      const divAngleDeg = (offset + 0.5) * STEP_DEG;
-      const divAngleRad = divAngleDeg * (Math.PI / 180);
-      const divRadius = ARCH_RADIUS + 6;
-      const dx = Math.sin(divAngleRad) * divRadius;
-      const dy = (1 - Math.cos(divAngleRad)) * divRadius;
       const divider = document.createElement('div');
       divider.className = 'arc-divider';
-      divider.style.transform = `translate(${dx}px, ${dy}px) rotate(${divAngleDeg}deg)`;
+      place(divider, offset, 'divider');
       track.appendChild(divider);
     }
   });
@@ -263,11 +259,54 @@ export function buildDock({ onPick, onPrev, onNext }) {
 }
 
 // Scale the bar so it spans the window width, capped at its desktop size.
+// On phones the arc is tighter and the bar is scaled so the outer cards end
+// just inside the screen edges, which makes it as large as that allows.
 function fitDock() {
-  // Phones: 1.4 times the fit-to-width size, so the arrows and outer cards run past the edges.
-  const fit = Math.min(0.66, window.innerWidth / 1280);
-  const scale = window.innerWidth < 760 ? fit * 1.4 : fit;
-  document.documentElement.style.setProperty('--dock-scale', scale.toFixed(3));
+  const phone = PHONE.matches;
+  const step = phone ? PHONE_STEP_DEG : STEP_DEG;
+  if (step !== dockStep) relayout(step);
+  let fit;
+  if (phone) {
+    // Far edge of the outer card: its arc offset plus its tilted half-width, with an 8px margin.
+    const t = 4 * step * (Math.PI / 180);
+    const edge = ARCH_RADIUS * Math.sin(t) + (CARD_W / 2) * Math.cos(t) + (CARD_H / 2) * Math.sin(t);
+    fit = Math.min(0.66, (window.innerWidth / 2 - 8) / edge);
+  } else {
+    fit = Math.min(0.66, window.innerWidth / 1280);
+  }
+  document.documentElement.style.setProperty('--dock-scale', fit.toFixed(3));
+}
+
+// Places the cards, arrows and dividers on the arc. Called again when the step changes.
+let dockStep = STEP_DEG;
+const placed = [];
+function arcPoint(deg, radius) {
+  const a = deg * (Math.PI / 180);
+  return { x: Math.sin(a) * radius, y: (1 - Math.cos(a)) * radius };
+}
+function setTransform({ node, offset, kind, dir }, step) {
+  if (kind === 'card') {
+    const deg = offset * step;
+    const p = arcPoint(deg, ARCH_RADIUS);
+    node.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${deg}deg)`;
+  } else if (kind === 'arrow') {
+    const deg = offset * step;
+    const p = arcPoint(deg, ARCH_RADIUS);
+    node.style.transform = `translate(${p.x + dir * 72}px, ${p.y + 26}px) rotate(${deg}deg)`;
+  } else {
+    const deg = (offset + 0.5) * step;
+    const p = arcPoint(deg, ARCH_RADIUS + 6);
+    node.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${deg}deg)`;
+  }
+}
+function place(node, offset, kind, dir = 0) {
+  const part = { node, offset, kind, dir };
+  placed.push(part);
+  setTransform(part, dockStep);
+}
+function relayout(step) {
+  dockStep = step;
+  placed.forEach((part) => setTransform(part, step));
 }
 
 // Moves the progress line and its orb to `frac` (0 to 1) along the arc.
