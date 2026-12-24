@@ -56,7 +56,7 @@ export const LESSONS = [
     self: 'Your capacity to judge, weigh evidence, and choose a course on purpose.',
     world: 'Reason, science and ethics; institutions judged by whether they are wise, not just powerful.',
     quote: {
-      text: 'Know the intellect as the charioteer, and the mind as the reins.',
+      text: 'Know the intellect as the charioteer, and the mind as reins.',
       source: 'Katha Upanishad 1.3.3',
     },
     reflect: 'When you decide something, what is steering: a craving, or clear judgment?',
