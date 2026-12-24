@@ -192,6 +192,8 @@ html:lang(mr) .lesson h2 {
 }
 @media (prefers-reduced-motion: reduce) { .like-btn .burst { display: none; } }
 .like-count { font-weight: 600; min-width: 1ch; font-variant-numeric: tabular-nums; }
+/* Marathi sets Devanagari on buttons; keep the counts in the same font as English. */
+html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 
 /* ---- Site title, top left: same type as the lesson title (tooltip) --- */
 
