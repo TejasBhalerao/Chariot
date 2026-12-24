@@ -45,8 +45,33 @@ bgMusic.loop = true;
 // Background music sits lower under the narration during a journey, and returns to full when it ends.
 const MUSIC_VOLUME = 0.18;
 const MUSIC_VOLUME_IN_JOURNEY = 0.06;
+// Level goes through a Web Audio gain node where possible: some browsers (iOS Safari) ignore element.volume.
+let musicCtx = null;
+let musicGain = null;
+function musicLevel() {
+  return tourIndex !== -1 ? MUSIC_VOLUME_IN_JOURNEY : MUSIC_VOLUME;
+}
+function ensureMusicGain() {
+  if (musicGain) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    musicCtx = new AC();
+    const src = musicCtx.createMediaElementSource(bgMusic);
+    musicGain = musicCtx.createGain();
+    musicGain.gain.value = musicLevel();
+    src.connect(musicGain).connect(musicCtx.destination);
+    bgMusic.volume = 1; // the gain node sets the level from here
+  } catch (e) {
+    musicGain = null; // fall back to element volume below
+  }
+}
 function syncMusicVolume() {
-  bgMusic.volume = tourIndex !== -1 ? MUSIC_VOLUME_IN_JOURNEY : MUSIC_VOLUME;
+  if (musicGain) {
+    musicGain.gain.setTargetAtTime(musicLevel(), musicCtx.currentTime, 0.2);
+  } else {
+    bgMusic.volume = musicLevel();
+  }
 }
 bgMusic.volume = MUSIC_VOLUME;
 let bgMuted = true;
@@ -60,7 +85,11 @@ bgMusic.addEventListener('playing', () => {
 function setBgMuted(muted) {
   bgMuted = muted;
   if (muted) bgMusic.pause();
-  else bgMusic.play().catch(() => {});
+  else {
+    ensureMusicGain();
+    if (musicCtx && musicCtx.state === 'suspended') musicCtx.resume().catch(() => {});
+    bgMusic.play().catch(() => {});
+  }
   if (tourAudio) tourAudio.muted = bgMuted;
   syncMusicIcon();
 }
