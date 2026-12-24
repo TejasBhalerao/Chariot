@@ -153,8 +153,12 @@ function applyLanguage() {
 }
 
 function setLanguage(code) {
+  // A journey in progress carries on in the new language from the same spot.
+  const resume = tourPosition();
+  if (resume) stopTour();
   setLang(code);
   applyLanguage();
+  if (resume) tourStartAt(resume);
 }
 
 function tourState() {
@@ -164,7 +168,15 @@ function tourState() {
 
 function openLesson(index) {
   if (index < 0 || index >= LESSONS.length) return;
-  if (!inTourStep) stopTour(); // a manual choice ends the tour
+  if (!inTourStep && tourIndex !== -1) {
+    // A journey is on: picking another part jumps the journey to it and plays that part's audio.
+    const j = tourScript().findIndex((step) => step.key === LESSONS[index].key);
+    if (j !== -1) {
+      tourPlay(j);
+      return;
+    }
+  }
+  if (!inTourStep) stopTour(); // a pick outside the journey ends it
   openIndex = index;
   const L = LESSONS[index];
 
@@ -296,7 +308,7 @@ function tourScript() {
   return getLang() === 'mr' ? TOUR_MR : TOUR;
 }
 
-function tourPlay(i) {
+function tourPlay(i, offsetMs = 0) {
   clearTimeout(tourTimer);
   if (tourAudio) {
     tourAudio.pause();
@@ -312,7 +324,8 @@ function tourPlay(i) {
   tourRemainingMs = null;
   const step = script[i];
   tourStepMs = tourDuration(step.line);
-  tourStepElapsed = 0;
+  offsetMs = Math.min(Math.max(0, offsetMs), tourStepMs - 500); // never start past the end of the part
+  tourStepElapsed = offsetMs;
   setTourUi('playing');
   // Each part opens its normal tooltip card, the same as a manual pick.
   inTourStep = true;
@@ -336,8 +349,16 @@ function tourPlay(i) {
   });
   audio.addEventListener('ended', () => tourAdvance());
   tourAudio = audio;
-  audio.play().catch(() => {}); // no file yet, or blocked: the timer carries the step
-  startStepTimer(tourDuration(step.line));
+  // Resuming mid-part seeks once the file can play; the timer covers the rest.
+  const go = () => {
+    if (tourAudio === audio && !tourPaused) audio.play().catch(() => {});
+  };
+  if (offsetMs > 0) {
+    seekWhenReady(audio, offsetMs / 1000, go);
+  } else {
+    go(); // no file yet, or blocked: the timer carries the step
+  }
+  startStepTimer(tourStepMs - offsetMs);
 }
 
 function startTour() {
@@ -350,18 +371,53 @@ function startTour() {
 }
 
 // Marathi: one stitched narration file plays from Begin. Its timeline shows each part's card.
-function startMarathiTour() {
+function startMarathiTour(index = 0, offsetSec = 0) {
   const audio = new Audio('audio/tour-mr/tour-mr-full.mp3');
   tourAudio = audio;
-  tourIndex = 0;
+  tourIndex = index;
   tourPaused = false;
   tourRemainingMs = null;
   tourStepMs = 0; // the stitched file drives the progress line, not the English timer
   setTourUi('playing');
-  showMrPart(0);
+  showMrPart(index);
   audio.addEventListener('timeupdate', () => onMrTime(audio));
   audio.addEventListener('ended', () => finishTour());
-  audio.play().catch(() => {}); // blocked or missing: the tour simply does not start
+  const go = () => {
+    if (tourAudio === audio && !tourPaused) audio.play().catch(() => {});
+  };
+  if (index > 0 || offsetSec > 0) {
+    // Resuming: seek into the stitched file once it can play, then play.
+    seekWhenReady(audio, TOUR_MR_STARTS[index] + offsetSec, go);
+  } else {
+    go(); // blocked or missing: the tour simply does not start
+  }
+}
+
+// Sets the playback position once the file can play. A plain seek is kept, since media fragments were ignored here.
+function seekWhenReady(audio, sec, then) {
+  const set = () => {
+    audio.currentTime = sec;
+    then();
+  };
+  if (audio.readyState >= 3) set();
+  else audio.addEventListener('canplay', set, { once: true });
+}
+
+// Where the journey is right now, so a language change can carry on from the same spot.
+// Read it before the language changes. Null when no journey is running.
+function tourPosition() {
+  if (tourIndex === -1) return null;
+  const offsetSec = getLang() === 'mr'
+    ? (tourAudio ? Math.max(0, tourAudio.currentTime - TOUR_MR_STARTS[tourIndex]) : 0)
+    : tourStepElapsed / 1000;
+  return { index: tourIndex, offsetSec, paused: tourPaused };
+}
+
+// Starts the journey at a saved spot, in the language now set. A paused journey stays paused.
+function tourStartAt(pos) {
+  if (getLang() === 'mr') startMarathiTour(pos.index, pos.offsetSec);
+  else tourPlay(pos.index, pos.offsetSec * 1000);
+  if (pos.paused) toggleTourPause();
 }
 
 function showMrPart(i) {
