@@ -199,11 +199,12 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 
 .site-title {
   position: fixed;
-  top: 14px;
+  top: 16px;
   left: 16px;
   z-index: 10;
   margin: 0;
   font: 700 26px/1.1 var(--serif);
+  line-height: 46px; /* same height as the like and share buttons, so the text centres on their line */
   color: var(--text);
   text-decoration: none;
   text-shadow: 0 0 6px rgba(243, 200, 107, 0.7), 0 0 16px rgba(243, 200, 107, 0.45);
@@ -413,7 +414,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
     max-height: 50vh;
     padding: 10px 14px;
   }
-  .site-title { top: 12px; left: 10px; font-size: 21px; }
+  .site-title { top: 12px; left: 10px; font-size: 21px; line-height: 40px; /* matches the 40px phone buttons */ }
   .lesson h2 { font-size: 21px; display: inline-block; padding-right: 0; }
   .lesson .role { display: inline-block; margin: 0 0 0 2px; padding-right: 36px; font-size: 15px; }
   .lesson .role::before { content: "| "; color: var(--muted); }
