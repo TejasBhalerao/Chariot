@@ -618,48 +618,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const rightWheel = createWheel(1.98);
   chariot.add(leftWheel, rightWheel);
 
-  // Atman: Arjuna's Gandiva bow and quiver.
-  const bowTop = new THREE.Vector3(0.8, 3.4, 0.7);
-  const bowBottom = new THREE.Vector3(0.8, 2.2, 0.7);
-  const bowCurve = new THREE.CatmullRomCurve3([
-    bowBottom,
-    new THREE.Vector3(1.1, 2.6, 0.5),
-    new THREE.Vector3(1.16, 2.8, 0.45),
-    new THREE.Vector3(1.1, 3.0, 0.5),
-    bowTop,
-  ]);
-  const bow = new THREE.Mesh(new THREE.TubeGeometry(bowCurve, 28, 0.052, 10, false), gold);
-  bow.castShadow = true;
-  bow.position.set(0.2, -0.4, 0.25); // inside the chariot, beside the quiver
-  chariot.add(bow);
-  tag(bow, 'sharira');
-
-  const stringGeo = new THREE.BufferGeometry().setFromPoints([
-    bowTop,
-    bowBottom,
-  ]);
-  const bowString = new THREE.Line(stringGeo, new THREE.LineBasicMaterial({ color: 0xf7e7be }));
-  bowString.position.set(0.2, -0.4, 0.25);
-  chariot.add(bowString);
-
-  const quiver = new THREE.Group();
-  quiver.add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.85, 12), wood));
-  const fletchMat = new THREE.MeshBasicMaterial({ color: 0xf5f0e6 });
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.6, 6), gold);
-    shaft.position.set(Math.cos(a) * 0.07, 0.55, Math.sin(a) * 0.07);
-    quiver.add(shaft);
-    const fletch = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.14, 4), fletchMat);
-    fletch.position.set(Math.cos(a) * 0.07, 0.82, Math.sin(a) * 0.07);
-    quiver.add(fletch);
-  }
-  quiver.position.set(1.42, 1.95, 0.95);
-  quiver.rotation.z = -0.22;
-  chariot.add(quiver);
-  tag(quiver, 'sharira');
-  quiver.traverse((c) => { if (c.isMesh) c.userData.alwaysGlow = true; }); // the quiver and arrows glow with Sharira even though they are wood/white
-
   // Golden canopy resting on top of the two flag poles, over the rider.
   const canopyTex = makeCanvasTexture((ctx, s) => {
     ctx.fillStyle = '#c99a2e';
