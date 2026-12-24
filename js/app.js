@@ -66,7 +66,10 @@ function ensureMusicGain() {
     musicGain = null; // fall back to element volume below
   }
 }
-function syncMusicVolume() {
+// Keeps the music level and the on-screen chrome in step with the journey.
+// During a journey the title and floating buttons hide, leaving the bottom bar and tooltips.
+function syncJourneyUi() {
+  document.body.classList.toggle('journey-on', tourIndex !== -1);
   if (musicGain) {
     musicGain.gain.setTargetAtTime(musicLevel(), musicCtx.currentTime, 0.2);
   } else {
@@ -298,7 +301,7 @@ function stopTour() {
     tourIndex = -1;
     setTourUi('off');
   }
-  syncMusicVolume();
+  syncJourneyUi();
 }
 
 // The journey reached its end on its own. The button then offers Restart.
@@ -366,7 +369,7 @@ function tourPlay(i, offsetMs = 0) {
   offsetMs = Math.min(Math.max(0, offsetMs), tourStepMs - 500); // never start past the end of the part
   tourStepElapsed = offsetMs;
   setTourUi('playing');
-  syncMusicVolume();
+  syncJourneyUi();
   // Each part opens its normal tooltip card, the same as a manual pick.
   inTourStep = true;
   openLesson(LESSON_INDEX[step.key]);
@@ -419,7 +422,7 @@ function startMarathiTour(index = 0, offsetSec = 0) {
   tourRemainingMs = null;
   tourStepMs = 0; // the stitched file drives the progress line, not the English timer
   setTourUi('playing');
-  syncMusicVolume();
+  syncJourneyUi();
   showMrPart(index);
   audio.addEventListener('timeupdate', () => onMrTime(audio));
   audio.addEventListener('ended', () => {

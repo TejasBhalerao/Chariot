@@ -475,3 +475,15 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Journey mode: hide the title and floating buttons for an immersive view. The bottom bar and tooltips stay. */
+body.journey-on .site-title,
+body.journey-on .lang-btn,
+body.journey-on .top-actions,
+body.journey-on .audio-btn,
+body.journey-on .fab {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
