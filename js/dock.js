@@ -147,7 +147,7 @@ const ITEMS = [
         </defs>
         <rect width="80" height="56" fill="#0b1021"/>
         <circle cx="40" cy="28" r="26" fill="url(#halo3d)"/>
-        <circle cx="40" cy="28" r="13.5" fill="url(#moon3d)"/>
+        <circle cx="40" cy="28" r="4" fill="url(#moon3d)"/>
         <circle cx="14" cy="14" r="1.2" fill="#fff"/>
         <circle cx="66" cy="16" r="1.2" fill="#fff"/>
         <circle cx="20" cy="42" r="1" fill="#fff"/>
