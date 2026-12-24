@@ -81,9 +81,9 @@ the table and controls.
   sound (on/off toggles), journey-start, journey-reached, journey-stopped-at, journey-done, rate.
   Read them with `GET /api/stats?days=30` and `Authorization: Bearer $STATS_TOKEN` (env var on Vercel).
 - Comments (between like and share). Panel in `js/comments.js`: name box, anonymous tick box,
-  every comment newest first. Stored by `api/comments.js` (Upstash list `chariot-comments`, one
-  post per 10 minutes per IP is not the limit: 5 posts per IP per 10 minutes). No moderation or
-  delete yet. Needs `api/comments.js` deployed to the production Vercel project.
+  every comment newest first. Stored by `api/comments.js` (Upstash list `chariot-comments`).
+  Limit: 5 posts per IP per 10 minutes. No moderation or delete yet. Needs `api/comments.js`
+  deployed to the production Vercel project.
 - Commit and push only when asked.
 
 ## In progress (local, uncommitted at time of writing)
