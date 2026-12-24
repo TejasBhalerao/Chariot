@@ -231,7 +231,13 @@ export function buildDock({ onPick, onPrev, onNext }) {
     place(card, offset, 'card', 0, idx);
     card.addEventListener('pointerdown', startDrag);
     card.addEventListener('click', () => {
-      if (!suppressClick) onPick(item.key);
+      if (suppressClick) return;
+      // On phones, tapping the right-most visible icon turns the bar so the icons further right come into view.
+      if (PHONE.matches && isRightmostVisible(idx)) {
+        snapTo(Math.max(phoneMinScroll, Math.min(phoneMaxScroll, offset)));
+        return;
+      }
+      onPick(item.key);
     });
     track.appendChild(card);
 
@@ -341,6 +347,12 @@ function unitDeg(u, step, gap, shift = 0) {
     }
   }
   return u * step + extra;
+}
+// True when no icon further right is on screen, so this icon is the right-most visible one.
+function isRightmostVisible(idx) {
+  if (idx + 1 >= ITEMS.length) return true;
+  const next = document.querySelector(`.item-card[data-key="${ITEMS[idx + 1].key}"]`);
+  return !next || next.getBoundingClientRect().left > window.innerWidth - 8;
 }
 function setTransform({ node, offset, kind, dir }, step, u, gap, shift) {
   if (kind === 'card') {
