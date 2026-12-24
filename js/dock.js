@@ -294,16 +294,11 @@ function arcPoint(deg, radius) {
   const a = deg * (Math.PI / 180);
   return { x: Math.sin(a) * radius, y: (1 - Math.cos(a)) * radius };
 }
-// Phones: Atman and Brahman stay at the two ends. The seven cards between them
-// form a ring: dragging the bar turns that ring, and a card that leaves one side
-// fades out and comes back at the other. On desktop nothing moves.
-const MIDDLE_RING = 7;
-const LAST = ITEMS.length - 1;
-let scrollPos = 0; // in card steps
+// Phones: the bar starts with Atman at the left end and can slide a little so
+// Brahman reaches the right end. Nothing wraps, so no icon repeats. Desktop never moves.
+const PHONE_MAX_SCROLL = 0.5; // in card steps
+let scrollPos = 0; // in card steps; 0 on desktop
 let dockScale = 0.66;
-function wrapRing(o, n) {
-  return (((o + n / 2) % n) + n) % n - n / 2;
-}
 function setTransform({ node, offset, kind, dir }, step, pos) {
   if (kind === 'card') {
     const deg = pos * step;
@@ -322,24 +317,14 @@ function setTransform({ node, offset, kind, dir }, step, pos) {
 }
 function render(step = dockStep) {
   dockStep = step;
-  const phone = PHONE.matches;
-  const atRest = Math.abs(((scrollPos % MIDDLE_RING) + MIDDLE_RING) % MIDDLE_RING) < 0.01;
   placed.forEach((part) => {
     if (part.kind === 'arrow') {
       setTransform(part, step, part.offset);
       return;
     }
-    if (part.kind === 'divider') {
-      // Dividers are fixed on the arc, so they hide while the middle cards are turned.
-      setTransform(part, step, part.offset);
-      part.node.style.opacity = phone && !atRest ? '0' : '';
-      return;
-    }
-    const middle = phone && part.idx > 0 && part.idx < LAST;
-    const pos = middle ? wrapRing(part.offset - scrollPos, MIDDLE_RING) : part.offset;
-    setTransform(part, step, pos);
-    const edge = Math.abs(pos);
-    part.node.style.opacity = middle && edge > 3 ? String(Math.max(0, (3.5 - edge) * 2)) : '';
+    // Cards and dividers move together along the arc.
+    setTransform(part, step, part.offset - scrollPos);
+    part.node.style.opacity = '';
   });
 }
 function place(node, offset, kind, dir = 0, idx = -1) {
@@ -365,7 +350,7 @@ function onDragMove(e) {
     drag.moved = true;
     suppressClick = true;
   }
-  scrollPos = drag.startScroll - dx / spacingPx();
+  scrollPos = Math.max(0, Math.min(PHONE_MAX_SCROLL, drag.startScroll - dx / spacingPx()));
   render();
 }
 function onDragEnd() {
@@ -375,12 +360,12 @@ function onDragEnd() {
   if (!drag) return;
   const moved = drag.moved;
   drag = null;
-  if (moved) snapTo(Math.round(scrollPos));
+  if (moved) snapTo(scrollPos < PHONE_MAX_SCROLL / 2 ? 0 : PHONE_MAX_SCROLL);
 }
 function snapTo(target) {
   const host = document.getElementById('dock');
   host.classList.add('is-snapping');
-  scrollPos = ((target % MIDDLE_RING) + MIDDLE_RING) % MIDDLE_RING; // same picture, keeps the number small
+  scrollPos = target;
   render();
   clearTimeout(snapTimer);
   snapTimer = setTimeout(() => host.classList.remove('is-snapping'), 260);
