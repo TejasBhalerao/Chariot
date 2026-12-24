@@ -195,6 +195,13 @@ html:lang(mr) .lesson h2 {
 .like-btn[aria-pressed="true"] svg { fill: currentColor; }
 .like-count { font-weight: 600; min-width: 1ch; font-variant-numeric: tabular-nums; }
 
+/* ---- Share button (right of the like button) ------------------------- */
+
+.share-btn { right: 280px; }
+.share-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.share-note { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.share-note:empty { display: none; }
+
 /* ---- Theme toggle (top-right) ---------------------------------------- */
 
 .theme-btn {
@@ -383,6 +390,7 @@ html:lang(mr) .lesson h2 {
   .theme-btn { bottom: 188px; }
   .lang-btn { top: auto; right: 10px; bottom: 236px; width: 40px; height: 40px; font-size: 12px; }
   .like-btn { top: auto; right: 10px; bottom: 284px; height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
+  .share-btn { right: 10px; bottom: 332px; }
 
   .lesson {
     top: 12px;

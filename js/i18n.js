@@ -31,6 +31,8 @@ const STRINGS = {
     toEnglish: 'Switch to English',
     langTitle: 'Language: English / Marathi',
     likeLabel: 'Like this page',
+    shareLabel: 'Share this page',
+    shareCopied: 'Link copied',
   },
   mr: {
     docTitle: 'आत्म्याचा रथ',
@@ -58,6 +60,8 @@ const STRINGS = {
     toEnglish: 'इंग्रजीवर जा',
     langTitle: 'भाषा: English / मराठी',
     likeLabel: 'हे पान आवडले',
+    shareLabel: 'हे पान शेअर करा',
+    shareCopied: 'दुवा कॉपी झाला',
   },
 };
 
