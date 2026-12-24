@@ -18,7 +18,7 @@ export const LESSONS = [
     self: 'The quiet observer behind your thoughts, feelings and sensations: the part of you that notices.',
     world: 'The conscious presence through which any world appears to anyone at all.',
     quote: {
-      text: 'Know the Self as the rider in the chariot.',
+      text: 'Know the Self as the passenger in the chariot.',
       source: 'Katha Upanishad 1.3.3',
     },
     reflect: 'Can you notice a single thought, without becoming it, for one full breath?',
