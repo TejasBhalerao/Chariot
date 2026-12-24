@@ -430,8 +430,8 @@ function init() {
   setPaused(paused);
   setBrahman(brahmanOn);
 
-  // Landing camera sits at the Atman view, but no lesson card is opened or selected.
-  scene?.focus('atman');
+  // Landing camera is the same view as recentre, with no lesson card opened or selected.
+  scene?.reset();
   syncMusicIcon();
   // The "Tap for music" hint appears after 2 seconds and fades in, until the music starts.
   setTimeout(() => document.body.classList.add('music-tip-on'), 2000);
