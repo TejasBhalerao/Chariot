@@ -20,6 +20,7 @@ let tourTimer = null;
 let tourAudio = null;
 let inTourStep = false; // true while the tour itself opens a lesson
 let tourPaused = false;
+let tourDone = false; // true once the journey has played through to its end
 let tourRemainingMs = null; // time left in the current part's fallback timer, set when paused
 
 // The progress line follows the tour: it moves through the current part and holds while paused.
@@ -157,7 +158,7 @@ function setLanguage(code) {
 }
 
 function tourState() {
-  if (tourIndex === -1) return 'off';
+  if (tourIndex === -1) return tourDone ? 'done' : 'off';
   return tourPaused ? 'paused' : 'playing';
 }
 
@@ -209,10 +210,15 @@ function tourDuration(line) {
   return Math.max(4000, (words / 2.4) * 1000 + 1500);
 }
 
-// state: 'off' | 'playing' | 'paused'
+// state: 'off' | 'playing' | 'paused' | 'done'
 function setTourUi(state) {
   const btn = $('btn-tour');
-  const parts = { off: ['▶', t('begin')], playing: ['❚❚', t('pause')], paused: ['▶', t('resume')] };
+  const parts = {
+    off: ['▶', t('begin')],
+    playing: ['❚❚', t('pause')],
+    paused: ['▶', t('resume')],
+    done: ['↻', t('restart')],
+  };
   const [icon, word] = parts[state];
   // The play/pause icon is drawn smaller than the words, inside the button's SVG label.
   const label = $('tour-label');
@@ -223,6 +229,7 @@ function setTourUi(state) {
   label.append(iconSpan, document.createTextNode(`\u00A0${word}`));
   btn.setAttribute('aria-label', word);
   btn.setAttribute('aria-pressed', String(state === 'playing'));
+  btn.title = state === 'done' ? t('restartTitle') : t('beginTitle');
   // The tooltip card carries the text, so the separate caption strip stays hidden.
   $('tour-caption').classList.remove('is-on');
 }
@@ -235,11 +242,19 @@ function stopTour() {
     tourAudio = null;
   }
   tourPaused = false;
+  tourDone = false;
   tourRemainingMs = null;
   if (tourIndex !== -1) {
     tourIndex = -1;
     setTourUi('off');
   }
+}
+
+// The journey reached its end on its own. The button then offers Restart.
+function finishTour() {
+  stopTour();
+  tourDone = true;
+  setTourUi('done');
 }
 
 // Pause keeps the current part where it is. Resume carries on from that point.
@@ -289,7 +304,7 @@ function tourPlay(i) {
   }
   const script = tourScript();
   if (i >= script.length) {
-    stopTour();
+    finishTour();
     return;
   }
   tourIndex = i;
@@ -345,7 +360,7 @@ function startMarathiTour() {
   setTourUi('playing');
   showMrPart(0);
   audio.addEventListener('timeupdate', () => onMrTime(audio));
-  audio.addEventListener('ended', () => stopTour());
+  audio.addEventListener('ended', () => finishTour());
   audio.play().catch(() => {}); // blocked or missing: the tour simply does not start
 }
 
