@@ -193,6 +193,23 @@ html:lang(mr) .lesson h2 {
 @media (prefers-reduced-motion: reduce) { .like-btn .burst { display: none; } }
 .like-count { font-weight: 600; min-width: 1ch; font-variant-numeric: tabular-nums; }
 
+/* ---- Site title, top left: same type as the lesson title (tooltip) --- */
+
+.site-title {
+  position: fixed;
+  top: 14px;
+  left: 16px;
+  z-index: 10;
+  margin: 0;
+  font: 700 26px/1.1 var(--serif);
+  color: var(--text);
+  text-decoration: none;
+  text-shadow: 0 0 6px rgba(243, 200, 107, 0.7), 0 0 16px rgba(243, 200, 107, 0.45);
+  cursor: pointer;
+}
+.site-title:hover,
+.site-title:focus-visible { color: var(--accent); }
+
 /* ---- Like and share, top right (share sits right of like) ----------- */
 
 .top-actions {
@@ -394,6 +411,7 @@ html:lang(mr) .lesson h2 {
     max-height: 50vh;
     padding: 10px 14px;
   }
+  .site-title { top: 12px; left: 10px; font-size: 21px; }
   .lesson h2 { font-size: 21px; display: inline-block; padding-right: 0; }
   .lesson .role { display: inline-block; margin: 0 0 0 2px; padding-right: 36px; font-size: 15px; }
   .lesson .role::before { content: "| "; color: var(--muted); }
