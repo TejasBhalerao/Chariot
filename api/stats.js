@@ -1,6 +1,6 @@
 // Read-only summary of the telemetry counts kept by /api/track. Needs the STATS_TOKEN env var as a bearer token.
 // GET /api/stats?days=30  (1 to 90, default 30). Days are UTC dates.
-// Returns one row per day, newest first, plus totals for the range.
+// Returns one row per day, newest first, plus totals for the range and all-time likes and shares.
 
 const crypto = require('crypto');
 const { createClient } = require('redis');
@@ -81,7 +81,9 @@ module.exports = async (req, res) => {
     }, { visits: 0, journey_starts: 0, journey_completions: 0 });
     totals.avg_active_sec_per_visit = totals.visits ? Math.round(totalSec / totals.visits) : null;
     totals.completion_rate = totals.journey_starts ? Math.round((totals.journey_completions / totals.journey_starts) * 1000) / 10 : null;
-    return res.status(200).json({ days: rows, totals });
+    // Likes and shares are all-time counters from /api/like and /api/share (no per-day history).
+    const [likes, shares] = await Promise.all([client.get('chariot-likes'), client.get('chariot-shares')]);
+    return res.status(200).json({ days: rows, totals, all_time: { likes: num(likes), shares: num(shares) } });
   } catch (err) {
     return res.status(502).json({ error: 'store unavailable' });
   } finally {
