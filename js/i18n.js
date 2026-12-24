@@ -6,7 +6,7 @@ const STORAGE_KEY = 'chariot-lang';
 
 const STRINGS = {
   en: {
-    docTitle: 'True Self',
+    docTitle: 'Awaken',
     loading: 'Loading the chariot…',
     loaderNote: 'If this stays here, check your connection, or serve the folder locally (see README).',
     sceneLabel: "3D view of the chariot, from the rider's seat",
