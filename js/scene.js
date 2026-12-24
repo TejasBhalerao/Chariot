@@ -1012,6 +1012,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     speed: 11,
     boost: 0,    // arrow-key speed change: up adds, down takes away
     lateral: 0,  // arrow-key sideways position of the chariot
+    recentring: false, // true while recentre eases the chariot back to the centre and normal speed
     brahmanTarget: 0,
     brahman: 0,
     zoomedOut: false, // set by the Brahman zoom; lets the camera pull back past the normal limit
@@ -1053,10 +1054,19 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     const ease = (rate) => Math.min(1, dt * rate);
 
     // Arrow keys: up speeds the chariot up, down slows it, left and right move it sideways.
-    const boostTarget = (keys.up ? 12 : 0) - (keys.down ? 8 : 0);
+    // While recentring, arrow input is ignored and the boost and sideways position ease back to zero.
+    const boostTarget = state.recentring ? 0 : (keys.up ? 12 : 0) - (keys.down ? 8 : 0);
     state.boost += (boostTarget - state.boost) * ease(4);
-    const sideways = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    const sideways = state.recentring ? 0 : (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
     state.lateral = Math.max(-2.2, Math.min(2.2, state.lateral + sideways * 2.5 * dt));
+    if (state.recentring) {
+      state.lateral += (0 - state.lateral) * ease(2);
+      if (Math.abs(state.lateral) < 0.005 && Math.abs(state.boost) < 0.05) {
+        state.lateral = 0;
+        state.boost = 0;
+        state.recentring = false;
+      }
+    }
     const speedTarget = state.paused ? 0 : Math.max(2, lerp(11, 23, state.wildTarget) + state.boost);
     state.speed += (speedTarget - state.speed) * ease(4);
     state.wild += (state.wildTarget - state.wild) * ease(3);
@@ -1222,9 +1232,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       const v = VIEWS.atman;
       const leavingCosmos = state.cosmosTarget === 1;
       state.zoomedOut = false;
-      state.lateral = 0;
-      state.boost = 0;
-      state.speed = lerp(11, 23, state.wildTarget);
+      state.recentring = true; // the frame loop eases lateral, boost and speed back, so nothing snaps
       startTween(v.eye, v.look, leavingCosmos ? 3.5 : 1.6);
     },
     setMode(mode) {
