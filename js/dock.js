@@ -143,11 +143,11 @@ const ITEMS = [
     svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="moon3d" cx="42%" cy="38%" r="55%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#fff3c4"/><stop offset="100%" stop-color="#c9b47b"/></radialGradient>
-          <radialGradient id="halo3d" cx="50%" cy="50%" r="52%"><stop offset="0%" stop-color="#fff4c4" stop-opacity="0.75"/><stop offset="100%" stop-color="#0b1021" stop-opacity="0"/></radialGradient>
+          <radialGradient id="halo3d" cx="50%" cy="50%" r="52%"><stop offset="0%" stop-color="#fff4c4" stop-opacity="0.4"/><stop offset="100%" stop-color="#0b1021" stop-opacity="0"/></radialGradient>
         </defs>
         <rect width="80" height="56" fill="#0b1021"/>
-        <circle cx="40" cy="28" r="26" fill="url(#halo3d)"/>
-        <circle cx="40" cy="28" r="4" fill="url(#moon3d)"/>
+        <circle cx="40" cy="28" r="16" fill="url(#halo3d)"/>
+        <circle cx="40" cy="28" r="2.5" fill="url(#moon3d)"/>
         <circle cx="14" cy="14" r="1.2" fill="#fff"/>
         <circle cx="66" cy="16" r="1.2" fill="#fff"/>
         <circle cx="20" cy="42" r="1" fill="#fff"/>
