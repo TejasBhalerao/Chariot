@@ -413,7 +413,9 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
   const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
-  scene.add(new THREE.Points(starGeo, starMat));
+  // Kept at scene level (not in the road world), so the background stars stay put in the Brahman zoom.
+  const bgStars = new THREE.Points(starGeo, starMat);
+  scene.add(bgStars);
 
   // Brahman view only: a stylised Earth, its cloud layer, and a spiral galaxy far behind the road.
   const cosmos = new THREE.Group();
@@ -1030,7 +1032,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   // dot at Earth's place inside the galaxy. Lights and the camera stay at scene level.
   const world = new THREE.Group();
   for (const child of [...scene.children]) {
-    if (child === camera || child === cosmos || child.isLight) continue;
+    if (child === camera || child === cosmos || child === bgStars || child.isLight) continue;
     world.add(child);
   }
   scene.add(world);
@@ -1216,16 +1218,19 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       const v = VIEWS[key];
       const leavingCosmos = state.cosmosTarget === 1 && key !== 'brahman';
       if (key === 'brahman' && v) {
-        // Brahman: a slow, slight pull back from the current view. Angle and target stay the same.
-        const target = controls.target.clone();
-        const offset = camera.position.clone().sub(target);
+        // Brahman, from any state: the camera pulls back from the current angle and glides to centre
+        // on Earth. The road world shrinks into Earth and fades; the background stars stay as they are.
+        const target = earthSpot.clone();
+        const offset = camera.position.clone().sub(controls.target);
         const dist = offset.length();
         const eye = target.clone().addScaledVector(offset.normalize(), Math.min(Math.max(dist * 10, dist + 150), 20000));
         state.zoomedOut = true;
         state.zoomStart = Math.max(dist, 0.01);
+        state.cosmosTarget = 1;
         startTween(eye.toArray(), target.toArray(), 4);
       } else if (v) {
         state.zoomedOut = false;
+        state.cosmosTarget = 0;
         startTween(v.eye, v.look, leavingCosmos ? 3.5 : 1.6);
       }
     },
@@ -1234,6 +1239,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       const v = VIEWS.atman;
       const leavingCosmos = state.cosmosTarget === 1;
       state.zoomedOut = false;
+      state.cosmosTarget = 0;
       // The frame loop glides lateral position and boost back to zero over the same time as the camera.
       state.recentring = { t0: performance.now(), dur: leavingCosmos ? 3.5 : 1.6, lateral: state.lateral, boost: state.boost };
       startTween(v.eye, v.look, leavingCosmos ? 3.5 : 1.6);
