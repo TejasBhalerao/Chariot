@@ -42,7 +42,13 @@ let tourAdvance = null; // moves the tour to the next part
 // Only that button starts the music; other clicks, key presses or mode changes do not.
 const bgMusic = new Audio('audio/tour/bg.mp3');
 bgMusic.loop = true;
-bgMusic.volume = 0.18;
+// Background music sits lower under the narration during a journey, and returns to full when it ends.
+const MUSIC_VOLUME = 0.18;
+const MUSIC_VOLUME_IN_JOURNEY = 0.06;
+function syncMusicVolume() {
+  bgMusic.volume = tourIndex !== -1 ? MUSIC_VOLUME_IN_JOURNEY : MUSIC_VOLUME;
+}
+bgMusic.volume = MUSIC_VOLUME;
 let bgMuted = true;
 bgMusic.addEventListener('playing', () => {
   bgMuted = false;
@@ -249,6 +255,7 @@ function setTourUi(state) {
 }
 
 function stopTour() {
+  // (volume is restored below, once the journey index is cleared)
   clearTimeout(tourTimer);
   tourTimer = null;
   if (tourAudio) {
@@ -262,6 +269,7 @@ function stopTour() {
     tourIndex = -1;
     setTourUi('off');
   }
+  syncMusicVolume();
 }
 
 // The journey reached its end on its own. The button then offers Restart.
@@ -329,6 +337,7 @@ function tourPlay(i, offsetMs = 0) {
   offsetMs = Math.min(Math.max(0, offsetMs), tourStepMs - 500); // never start past the end of the part
   tourStepElapsed = offsetMs;
   setTourUi('playing');
+  syncMusicVolume();
   // Each part opens its normal tooltip card, the same as a manual pick.
   inTourStep = true;
   openLesson(LESSON_INDEX[step.key]);
@@ -381,6 +390,7 @@ function startMarathiTour(index = 0, offsetSec = 0) {
   tourRemainingMs = null;
   tourStepMs = 0; // the stitched file drives the progress line, not the English timer
   setTourUi('playing');
+  syncMusicVolume();
   showMrPart(index);
   audio.addEventListener('timeupdate', () => onMrTime(audio));
   audio.addEventListener('ended', () => {
