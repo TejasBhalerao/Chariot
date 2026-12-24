@@ -16,7 +16,7 @@ export const VIEWS = {
 };
 
 /** Landing view: close in from the rider's seat, looking down at the grab bar and the rider's hands toward the driver. */
-export const POV = { eye: [0.0, 2.75, 0.6], look: [0.0, 2.03, -0.42] };
+export const POV = { eye: [0.0, 2.9, 2.0], look: [0.0, 1.21, -1.63] };
 
 /** Roadside milestones repeat every LOOP_LENGTH units: one samsara cycle. */
 const LOOP_LENGTH = 168;
@@ -1259,13 +1259,16 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
         startTween(v.eye, v.look, leavingCosmos ? 3.5 : 1.6);
       }
     },
-    // Back to the state the page loads in: landing camera, chariot in the centre of the road, normal speed.
+    // Back to the state the page loads in: the landing camera at once, chariot in the centre of the road, normal speed.
     reset() {
       state.zoomedOut = false;
       state.lateral = 0;
       state.boost = 0;
       state.speed = lerp(11, 23, state.wildTarget);
-      startTween(POV.eye, POV.look, 1.2);
+      tween = null;
+      camera.position.set(...POV.eye);
+      controls.target.set(...POV.look);
+      controls.update();
     },
     setMode(mode) {
       state.wildTarget = mode === 'uncontrolled' ? 1 : 0;
