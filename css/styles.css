@@ -434,11 +434,13 @@ html:lang(mr) .lesson h2 {
   }
 }
 
-/* Liquid glass: the floating sound, language and recentre buttons. Translucent,
+/* Liquid glass: the floating sound, language, recentre, like and share buttons. Translucent,
    blurred, with a light edge and a soft gloss. Sizes and positions are unchanged. */
 .lang-btn,
 .audio-btn,
-.fab {
+.fab,
+.like-btn,
+.share-btn {
   background:
     linear-gradient(160deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 48%, rgba(255, 255, 255, 0.14) 100%);
   backdrop-filter: blur(16px) saturate(170%);
@@ -451,7 +453,9 @@ html:lang(mr) .lesson h2 {
 }
 .lang-btn:hover,
 .audio-btn:hover,
-.fab:hover {
+.fab:hover,
+.like-btn:hover,
+.share-btn:hover {
   background:
     linear-gradient(160deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.10) 48%, rgba(255, 255, 255, 0.20) 100%);
 }
