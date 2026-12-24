@@ -373,10 +373,10 @@ function onScenePick(key) {
   if (index !== undefined) openLesson(index);
 }
 
-// Recentre goes back to the start view (the Atman camera angle), with no card open.
+// Recentre goes back to the start view (the Atman camera angle), with the chariot centred and no card open.
 function resetPov() {
   closeLesson();
-  scene?.focus('atman');
+  scene?.reset();
 }
 
 function bindControls() {

@@ -1217,9 +1217,15 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
         startTween(v.eye, v.look, leavingCosmos ? 3.5 : 1.6);
       }
     },
+    // Back to the start view: the Atman camera, the chariot in the centre of the road, normal speed.
     reset() {
+      const v = VIEWS.atman;
+      const leavingCosmos = state.cosmosTarget === 1;
       state.zoomedOut = false;
-      startTween(POV.eye, POV.look, 1.2);
+      state.lateral = 0;
+      state.boost = 0;
+      state.speed = lerp(11, 23, state.wildTarget);
+      startTween(v.eye, v.look, leavingCosmos ? 3.5 : 1.6);
     },
     setMode(mode) {
       state.wildTarget = mode === 'uncontrolled' ? 1 : 0;
