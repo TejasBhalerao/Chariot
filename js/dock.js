@@ -232,8 +232,8 @@ export function buildDock({ onPick, onPrev, onNext }) {
     card.addEventListener('pointerdown', startDrag);
     card.addEventListener('click', () => {
       if (suppressClick) return;
-      // On phones, an icon cut off at the right edge brings itself fully into view instead of opening.
-      if (PHONE.matches && card.getBoundingClientRect().right > window.innerWidth - 2) {
+      // On phones, an icon in the right-hand edge zone brings itself into view instead of opening.
+      if (PHONE.matches && card.getBoundingClientRect().right > window.innerWidth - 48) {
         snapTo(Math.max(phoneMinScroll, Math.min(phoneMaxScroll, offset)));
         return;
       }
