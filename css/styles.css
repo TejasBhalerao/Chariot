@@ -211,10 +211,10 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   animation: site-title-glow 1.5s ease-in-out infinite alternate;
   cursor: pointer;
 }
-/* Very subtle fade in and out with the glow. */
+/* Very subtle dim and brighten with the glow. Brightness, not opacity, so the journey can fade the title. */
 @keyframes site-title-glow {
-  from { opacity: 0.84; text-shadow: 0 0 6px rgba(255, 214, 102, 0.6), 0 0 14px rgba(255, 214, 102, 0.35); }
-  to   { opacity: 1;    text-shadow: 0 0 10px rgba(255, 226, 130, 0.95), 0 0 24px rgba(255, 214, 102, 0.6); }
+  from { filter: brightness(0.84); text-shadow: 0 0 6px rgba(255, 214, 102, 0.6), 0 0 14px rgba(255, 214, 102, 0.35); }
+  to   { filter: brightness(1);    text-shadow: 0 0 10px rgba(255, 226, 130, 0.95), 0 0 24px rgba(255, 214, 102, 0.6); }
 }
 @media (prefers-reduced-motion: reduce) { .site-title { animation: none; } }
 .site-title:hover,
@@ -267,7 +267,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   overflow: auto;
   padding: 18px 20px 16px;
   z-index: 9;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease, translate 1s ease-in-out;
 }
 /* Previous and next: only the text fades out, swaps, then fades back in. The card stays in place. */
 .lesson > * { transition: opacity 0.3s ease !important; }
@@ -489,5 +489,21 @@ body.journey-on .fab {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.4s ease, visibility 0.4s;
+}
+/* One slow fade for the title and buttons, out on Begin and back in on pause. */
+body .site-title,
+body .top-actions { transition: opacity 1s ease-in-out, visibility 1s ease-in-out; }
+body .lang-btn,
+body .audio-btn,
+body .fab {
+  transition: background 0.6s ease, color 0.6s ease, border-color 0.6s ease,
+    box-shadow 0.6s ease, transform 0.6s ease, opacity 1s ease-in-out, visibility 1s ease-in-out;
+}
+/* The tooltip slides up slowly on Begin and back down on pause. */
+body.journey-on .lesson { translate: 0 -10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  body .site-title, body .top-actions, body .lang-btn, body .audio-btn, body .fab, body .lesson {
+    transition: none !important;
+  }
 }
