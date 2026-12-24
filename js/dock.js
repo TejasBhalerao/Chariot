@@ -159,7 +159,7 @@ const ITEMS = [
 const ARCH_RADIUS = 920;
 const STEP_DEG = 6.4;
 // Phones: a slightly tighter step, so the cards can be drawn larger and still fit the screen.
-const PHONE_STEP_DEG = 6.1;
+const PHONE_STEP_DEG = 6.6;
 const PHONE = window.matchMedia('(max-width: 759px)');
 // Short landscape screens (phones turned sideways): the bar is a little smaller, so it clears the
 // floating buttons stacked above it. Portrait and tall screens are not affected.
