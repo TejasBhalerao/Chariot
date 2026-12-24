@@ -69,7 +69,6 @@ function ensureMusicGain() {
 // Keeps the music level and the on-screen chrome in step with the journey.
 // During a journey the title and floating buttons hide, leaving the bottom bar and tooltips.
 function syncJourneyUi() {
-  document.body.classList.toggle('journey-on', tourIndex !== -1);
   if (musicGain) {
     musicGain.gain.setTargetAtTime(musicLevel(), musicCtx.currentTime, 0.2);
   } else {
@@ -281,6 +280,8 @@ function setTourUi(state) {
   label.append(iconSpan, document.createTextNode(`\u00A0${word}`));
   btn.setAttribute('aria-label', word);
   btn.setAttribute('aria-pressed', String(state === 'playing'));
+  // The title and floating buttons hide only while the journey plays; pausing brings them back.
+  document.body.classList.toggle('journey-on', state === 'playing');
   btn.title = state === 'done' ? t('restartTitle') : t('beginTitle');
   // The tooltip card carries the text, so the separate caption strip stays hidden.
   $('tour-caption').classList.remove('is-on');
