@@ -34,6 +34,7 @@ the table and controls.
 - `js/content.js`: lesson text. `js/tour-script.js`: tour narration.
 - `css/styles.css`: base and phone layout (`@media (max-width: 760px)`).
   `css/dock.css`: the bar and round buttons.
+- `js/track.js`: visit and journey telemetry client. `api/track.js`, `api/stats.js`: telemetry write and read.
 - `audio/`: background music.
 
 ## Decisions so far
@@ -74,6 +75,11 @@ the table and controls.
   without it, or if it fails, copies the page link. Each completed share or copy adds one to the
   shared count in `api/share.js` (Upstash key `chariot-shares`). Closing the sheet is not counted.
   The count shows only once `api/share.js` is deployed to the production Vercel project.
+- Telemetry (no cookies, no IP stored, off on localhost and with Do Not Track). Client `js/track.js`
+  sends to `api/track.js` (POST, text/plain). Counts live in Upstash under `chariot-t:*` keys (UTC days):
+  visits, visit-lang, country, uv (HyperLogLog of hashed random ids), active-sec, lesson-taps,
+  sound (on/off toggles), journey-start, journey-reached, journey-stopped-at, journey-done, rate.
+  Read them with `GET /api/stats?days=30` and `Authorization: Bearer $STATS_TOKEN` (env var on Vercel).
 - Commit and push only when asked.
 
 ## In progress (local, uncommitted at time of writing)

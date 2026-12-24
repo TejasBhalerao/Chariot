@@ -7,6 +7,7 @@ import { getLang, setLang, t } from './i18n.js';
 import { LESSON_MR } from './content-mr.js';
 import { initLike } from './like.js';
 import { initShare } from './share.js';
+import { initTrack, trackLesson, trackSound, trackJourneyStart, trackJourneyPart, trackJourneyStop, trackJourneyDone } from './track.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -149,6 +150,7 @@ function dockStep(delta) {
   const cur = openIndex >= 0 ? DOCK_KEYS.indexOf(LESSONS[openIndex].key) : -1;
   const n = DOCK_KEYS.length;
   const next = cur < 0 ? (delta > 0 ? 0 : n - 1) : (cur + delta + n) % n;
+  trackLesson(DOCK_KEYS[next]);
   openLesson(LESSON_INDEX[DOCK_KEYS[next]]);
 }
 
@@ -196,7 +198,7 @@ function applyLanguage() {
 function setLanguage(code) {
   // A journey in progress carries on in the new language from the same spot.
   const resume = tourPosition();
-  if (resume) stopTour();
+  if (resume) stopTour(true); // a language switch is not a drop-off
   setLang(code);
   applyLanguage();
   if (resume) tourStartAt(resume);
@@ -290,8 +292,15 @@ function setTourUi(state) {
   $('tour-caption').classList.remove('is-on');
 }
 
-function stopTour() {
+// Records where a journey was left (the part it was on). Quiet stops, such as a finish or a language switch, are not drop-offs.
+function trackCurrentStop() {
+  const step = tourScript()[tourIndex];
+  if (step) trackJourneyStop(step.key);
+}
+
+function stopTour(quiet = false) {
   // (volume is restored below, once the journey index is cleared)
+  if (!quiet && tourIndex !== -1) trackCurrentStop();
   clearTimeout(tourTimer);
   tourTimer = null;
   if (tourAudio) {
@@ -310,7 +319,8 @@ function stopTour() {
 
 // The journey reached its end on its own. The button then offers Restart.
 function finishTour() {
-  stopTour();
+  stopTour(true);
+  trackJourneyDone();
   tourDone = true;
   setTourUi('done');
 }
@@ -354,7 +364,7 @@ function tourScript() {
   return getLang() === 'mr' ? TOUR_MR : TOUR;
 }
 
-function tourPlay(i, offsetMs = 0) {
+function tourPlay(i, offsetMs = 0, record = true) {
   clearTimeout(tourTimer);
   if (tourAudio) {
     tourAudio.pause();
@@ -369,6 +379,7 @@ function tourPlay(i, offsetMs = 0) {
   tourPaused = false;
   tourRemainingMs = null;
   const step = script[i];
+  if (record) trackJourneyPart(step.key);
   tourStepMs = tourDuration(step.line);
   offsetMs = Math.min(Math.max(0, offsetMs), tourStepMs - 500); // never start past the end of the part
   tourStepElapsed = offsetMs;
@@ -408,16 +419,18 @@ function tourPlay(i, offsetMs = 0) {
 
 function startTour() {
   stopTour();
+  trackJourneyStart();
   if (bgMuted) setBgMuted(false); // Begin turns the sound on, so the narration is heard
   if (getLang() === 'mr') {
-    startMarathiTour();
+    startMarathiTour(0, 0, true);
     return;
   }
   tourPlay(0);
 }
 
 // Marathi: one stitched narration file plays from Begin. Its timeline shows each part's card.
-function startMarathiTour(index = 0, offsetSec = 0) {
+// `record` is false when a journey resumes (language switch), so the part is not counted twice.
+function startMarathiTour(index = 0, offsetSec = 0, record = false) {
   const audio = new Audio('audio/tour-mr/tour-mr-full.mp3');
   audio.muted = bgMuted;
   tourAudio = audio;
@@ -427,7 +440,7 @@ function startMarathiTour(index = 0, offsetSec = 0) {
   tourStepMs = 0; // the stitched file drives the progress line, not the English timer
   setTourUi('playing');
   syncJourneyUi();
-  showMrPart(index);
+  showMrPart(index, record);
   audio.addEventListener('timeupdate', () => onMrTime(audio));
   audio.addEventListener('ended', () => {
     if (tourAudio === audio) finishTour();
@@ -474,7 +487,7 @@ function tourPosition() {
 // Starts the journey at a saved spot, in the language now set. A paused journey stays paused.
 function tourStartAt(pos) {
   if (getLang() === 'mr') startMarathiTour(pos.index, pos.offsetSec);
-  else tourPlay(pos.index, pos.offsetSec * 1000);
+  else tourPlay(pos.index, pos.offsetSec * 1000, false);
   if (!pos.paused) return;
   // Hold the journey here. A seek still in progress pauses its file once it lands.
   tourPaused = true;
@@ -489,8 +502,9 @@ function tourStartAt(pos) {
   if (getLang() !== 'mr') setDockProgress((tourIndex + tourStepElapsed / tourStepMs) / tourScript().length);
 }
 
-function showMrPart(i) {
+function showMrPart(i, record = true) {
   tourIndex = i;
+  if (record) trackJourneyPart(TOUR_MR[i].key);
   inTourStep = true;
   openLesson(LESSON_INDEX[TOUR_MR[i].key]);
   inTourStep = false;
@@ -513,7 +527,10 @@ function onScenePick(key) {
     return;
   }
   const index = LESSON_INDEX[key];
-  if (index !== undefined) openLesson(index);
+  if (index !== undefined) {
+    trackLesson(key);
+    openLesson(index);
+  }
 }
 
 // Recentre goes back to the start view (the Atman camera angle), with the chariot centred and no card open.
@@ -524,7 +541,14 @@ function resetPov() {
 
 function bindControls() {
   $('btn-reset').addEventListener('click', resetPov);
-  $('btn-audio').addEventListener('click', () => setBgMuted(!bgMuted));
+  $('btn-audio').addEventListener('click', () => {
+    setBgMuted(!bgMuted);
+    trackSound(!bgMuted);
+  });
+  // A journey left open when the page closes counts as a drop-off on the part it was on.
+  window.addEventListener('pagehide', () => {
+    if (tourIndex !== -1) trackCurrentStop();
+  });
   $('btn-tour').addEventListener('click', toggleTourPause);
   $('lesson-close').addEventListener('click', closeLesson);
   $('btn-lang').addEventListener('click', () => setLanguage(getLang() === 'en' ? 'mr' : 'en'));
@@ -561,9 +585,17 @@ function init() {
   scene.setBrahman(brahmanOn);
 
   requestAnimationFrame(tickProgress);
-  buildDock({ onPick: (key) => openLesson(LESSON_INDEX[key]), onPrev: () => dockStep(-1), onNext: () => dockStep(1) });
+  buildDock({
+    onPick: (key) => {
+      trackLesson(key);
+      openLesson(LESSON_INDEX[key]);
+    },
+    onPrev: () => dockStep(-1),
+    onNext: () => dockStep(1),
+  });
   bindControls();
   applyLanguage();
+  initTrack(getLang());
   setMode(mode);
   setPaused(paused);
   setBrahman(brahmanOn);
