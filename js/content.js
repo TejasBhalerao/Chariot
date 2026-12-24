@@ -86,7 +86,7 @@ export const LESSONS = [
     name: 'Indriyas',
     title: 'Indriyas (Senses)',
     subtitle: 'The horses',
-    about: "Your five senses: seeing, hearing, smelling, tasting and touching. They bring in the world, but like wild horses they need control.",
+    about: "Your five senses: seeing, hearing, smelling, tasting and touching. Like wild horses, they need control.",
     english: 'The senses, the horses',
     role: 'Powerful energy that carries you forward, and needs direction.',
     teaching:
