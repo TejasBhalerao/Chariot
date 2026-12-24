@@ -251,7 +251,6 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 
 /* ---- Comment button (between like and share) ------------------------- */
 
-.comment-btn { color: var(--accent); }
 .comment-btn[aria-expanded="true"] { box-shadow: 0 0 18px var(--accent-soft); }
 
 /* ---- Comments panel (right, under the top buttons) ------------------- */
