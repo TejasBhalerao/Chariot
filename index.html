@@ -72,22 +72,22 @@
 
   <section id="comments" class="panel comments is-hidden" role="dialog" aria-labelledby="comments-title">
     <div class="comments-head">
-      <h2 id="comments-title">Reflection</h2>
+      <h2 id="comments-title">Reflections</h2>
       <button class="icon-btn small close" id="comments-close" type="button" aria-label="Close reflection">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
     </div>
+    <ul id="comment-list" class="comment-list" hidden></ul>
     <form id="comment-form" class="comment-form">
       <textarea id="comment-text" rows="3" maxlength="1000" placeholder="Write a reflection"></textarea>
-      <div class="comment-row">
+      <div class="comment-name">
         <input id="comment-name" type="text" maxlength="40" placeholder="Your name" autocomplete="nickname" required />
+        <button id="comment-post" class="comment-send" type="submit" aria-label="Post">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14" /><path d="M21 3l-7 18-4-7-7-4z" /></svg>
+        </button>
       </div>
-      <div class="comment-row comment-actions">
-        <p id="comment-status" class="comment-status" aria-live="polite"></p>
-        <button id="comment-post" class="btn" type="submit">Post</button>
-      </div>
+      <p id="comment-status" class="comment-status" aria-live="polite"></p>
     </form>
-    <ul id="comment-list" class="comment-list" hidden></ul>
   </section>
 
   <p class="tour-caption panel" id="tour-caption" aria-live="polite"></p>

@@ -52,8 +52,19 @@ function showComments(comments) {
   if (comments.length === 0) setStatus(t('commentEmpty'));
 }
 
+let shownCount = NaN;
+
+// The title shows the count in brackets once there are reflections, as in the mock.
+function renderTitle() {
+  const n = shownCount;
+  const suffix = Number.isFinite(n) && n > 0 ? ` (${n.toLocaleString()})` : '';
+  document.getElementById('comments-title').textContent = t('commentTitle') + suffix;
+}
+
 function setCount(n) {
+  shownCount = n;
   countEl.textContent = Number.isFinite(n) ? n.toLocaleString() : '';
+  renderTitle();
 }
 
 function load() {
@@ -165,11 +176,11 @@ export function initComments(button, countElement) {
 export function applyCommentLanguage() {
   if (!openBtn) return;
   openBtn.setAttribute('aria-label', t('commentLabel'));
-  document.getElementById('comments-title').textContent = t('commentTitle');
+  renderTitle();
   document.getElementById('comments-close').setAttribute('aria-label', t('commentClose'));
   textEl.placeholder = t('commentPlaceholder');
   textEl.setAttribute('aria-label', t('commentPlaceholder'));
   nameEl.placeholder = t('commentName');
   nameEl.setAttribute('aria-label', t('commentName'));
-  postBtn.textContent = t('commentPost');
+  postBtn.setAttribute('aria-label', t('commentPost'));
 }
