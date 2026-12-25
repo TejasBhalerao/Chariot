@@ -399,7 +399,6 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .comment-send:disabled { opacity: 0.4; cursor: default; }
 .comment-send svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .comment-status { margin: 0; min-height: 1em; font-size: 12.5px; color: var(--muted); }
-.comment-left { margin: -4px 0 0; text-align: right; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* ---- Lesson card (right) --------------------------------------------- */
 
