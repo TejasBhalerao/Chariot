@@ -26,12 +26,9 @@ function setStatus(msg) {
   statusEl.textContent = msg || '';
 }
 
-// Shows the thanks message for a moment, then clears it.
-let flashTimer = null;
-function flashStatus(msg) {
-  setStatus(msg);
-  clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => setStatus(''), 2500);
+// The thanks message stays until the reflection box is clicked into again.
+function clearThanks() {
+  if (statusEl.textContent === t('commentSaved')) setStatus('');
 }
 
 function formatDate(iso) {
@@ -168,7 +165,7 @@ async function submit(e) {
     textEl.style.height = '';
     syncNameBar();
     localStorage.setItem(NAME_KEY, name);
-    flashStatus(t('commentSaved'));
+    setStatus(t('commentSaved'));
   } catch (err) {
     setStatus(err.message === 'rate' ? t('commentRateLimit') : t('commentPostError'));
   } finally {
@@ -208,6 +205,7 @@ export function initComments(button, countElement) {
     close(false);
   });
   formEl.addEventListener('submit', submit);
+  textEl.addEventListener('focus', clearThanks);
   textEl.addEventListener('input', () => {
     fitText();
     syncNameBar();

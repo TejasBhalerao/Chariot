@@ -41,7 +41,7 @@ const STRINGS = {
     commentPost: 'Post',
     commentsLoading: 'Loading reflections…',
     commentEmpty: 'No reflections yet. Be the first.',
-    commentNeedText: 'Write your reflection and your name before posting.',
+    commentNeedText: 'Write your reflection and name before posting.',
     commentSending: 'Posting…',
     commentSaved: 'Thanks for reflecting!',
     commentPostError: 'Could not post. Try again shortly.',
