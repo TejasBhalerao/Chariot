@@ -322,13 +322,14 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   gap: 8px;
   margin-top: 14px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 0.5px solid rgba(255, 255, 255, 0.45);
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.12) 100%);
   box-shadow: none;
   backdrop-filter: blur(14px) saturate(170%);
   -webkit-backdrop-filter: blur(14px) saturate(170%);
 }
+.comment-form textarea::placeholder { color: rgba(255, 255, 255, 0.78); }
 .comment-form:focus-within { border-color: rgba(255, 240, 190, 0.8); }
 .comment-form textarea {
   width: 100%;
@@ -347,7 +348,8 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 14px;
+  margin-top: 10px;
+  border-radius: 9px;
   border: 0.5px solid rgba(255, 255, 255, 0.5);
   background: rgba(255, 255, 255, 0.08);
   box-shadow: none;
