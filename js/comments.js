@@ -124,7 +124,6 @@ function load() {
 
 function open() {
   dock.classList.remove('is-hidden');
-  panel.classList.remove('is-hidden');
   openBtn.setAttribute('aria-expanded', 'true');
   load();
   textEl.focus();
@@ -132,7 +131,6 @@ function open() {
 
 // Closes the panel. A click outside it closes without moving focus to the button.
 function close(moveFocus = true) {
-  panel.classList.add('is-hidden');
   dock.classList.add('is-hidden');
   openBtn.setAttribute('aria-expanded', 'false');
   if (moveFocus) openBtn.focus();
