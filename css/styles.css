@@ -336,7 +336,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   width: 100%;
   box-sizing: border-box;
   resize: vertical;
-  min-height: 72px;
+  min-height: 46px;
   font: 16px/1.45 var(--sans);
   color: var(--text);
   background: transparent;
