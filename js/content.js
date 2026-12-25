@@ -45,7 +45,7 @@ export const LESSONS = [
   {
     key: 'buddhi',
     title: 'Buddhi (Intellect)',
-    subtitle: 'The charioteer',
+    subtitle: 'The rider',
     about: "Your clear judgment. It steers the chariot and chooses the direction.",
     sanskrit: 'बुद्धि',
     name: 'Buddhi',
@@ -56,7 +56,7 @@ export const LESSONS = [
     self: 'Your capacity to judge, weigh evidence, and choose a course on purpose.',
     world: 'Reason, science and ethics; institutions judged by whether they are wise, not just powerful.',
     quote: {
-      text: 'Know the intellect as the charioteer, and the mind as reins.',
+      text: 'Know the intellect as the rider, and the mind as reins.',
       source: 'Katha Upanishad 1.3.3',
     },
     reflect: 'When you decide something, what is steering: a craving, or clear judgment?',
