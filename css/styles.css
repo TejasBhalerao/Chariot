@@ -205,7 +205,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   margin: 0;
   font: 700 26px/1.1 var(--serif);
   line-height: 46px; /* same height as the like and share buttons, so the text centres on their line */
-  color: var(--text);
+  color: var(--accent);
   text-decoration: none;
   cursor: pointer;
 }
