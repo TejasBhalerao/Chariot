@@ -259,7 +259,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 /* The dock holds the panel and, below it, the name box. It sits under the top buttons. */
 .comments-dock {
   position: fixed;
-  top: 96px;
+  top: 74px;
   right: 16px;
   width: min(360px, calc(100vw - 32px));
   z-index: 11;
@@ -287,6 +287,13 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   -webkit-backdrop-filter: blur(18px) saturate(180%);
 }
 .comments.is-hidden { display: none; }
+/* Close X matches the lesson tooltip's X: no circle, dimmer. */
+.comments .close { background: none; border: none; box-shadow: none; transform: none; transition: none; color: var(--muted); }
+.comments .close svg { opacity: 0.45; transition: none; }
+.comments .close svg path { stroke-width: 2.4; }
+.comments .close:hover,
+.comments .close:active { color: var(--muted); background: none; box-shadow: none; transform: none; transition: none; }
+.comments .close:hover svg { opacity: 0.45; }
 .comments-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .comments-head h2 { margin: 0; font: 600 22px/1.1 var(--serif); color: var(--accent); }
 .comment-list { list-style: none; margin: 12px 0 0; padding: 0; max-height: 300px; overflow-y: auto; }
