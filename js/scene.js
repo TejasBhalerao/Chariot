@@ -908,6 +908,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(clickables, false);
     lastHitIsRoad = hits.length ? hits[0].object.userData.isRoad === true : false;
+    // Vishaya is only the road: scenery such as the ground, hills and trees is not a part, so it does not hover or open.
+    if (hits.length && hits[0].object.userData.partKey === 'vishaya' && !lastHitIsRoad) return null;
     return hits.length ? hits[0].object.userData.partKey : null;
   }
 
