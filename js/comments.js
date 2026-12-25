@@ -180,7 +180,7 @@ export function initComments(button, countElement) {
   }
 
   button.addEventListener('click', () => {
-    if (panel.classList.contains('is-hidden')) open();
+    if (dock.classList.contains('is-hidden')) open();
     else close();
   });
   document.getElementById('comments-close').addEventListener('click', () => close());

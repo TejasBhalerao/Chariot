@@ -271,8 +271,8 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .comments {
   width: 100%;
   box-sizing: border-box;
-  max-height: calc(100vh - 290px);
-  overflow: auto;
+  max-height: none;
+  overflow: visible;
   padding: 20px;
   border-radius: 18px;
   background:
@@ -296,18 +296,9 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .comments .close:hover svg { opacity: 0.45; }
 .comments-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .comments-head h2 { margin: 0; font: 600 22px/1.1 var(--serif); color: var(--accent); }
-.comment-list { list-style: none; margin: 12px 0 0; padding: 0; }
-/* The reflection and name boxes stay in view at the bottom of the panel while the list scrolls. */
-.comment-compose {
-  position: sticky;
-  bottom: 0;
-  margin-top: 14px;
-  padding: 6px 0 0;
-  background: rgba(12, 18, 12, 0.55);
-  backdrop-filter: blur(14px) saturate(170%);
-  -webkit-backdrop-filter: blur(14px) saturate(170%);
-  border-radius: 8px;
-}
+/* The list scrolls inside its own cap, so it always ends above the boxes below it. */
+.comment-list { list-style: none; margin: 12px 0 0; padding: 0; max-height: 40vh; overflow-y: auto; }
+.comment-compose { margin-top: 14px; }
 .comment-list[hidden] { display: none; }
 .comment-item { display: flex; gap: 12px; padding: 12px 0; border-top: 0.5px solid rgba(255, 255, 255, 0.25); }
 .comment-item:first-child { border-top: 0; padding-top: 0; }
@@ -346,7 +337,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   box-sizing: border-box;
   resize: vertical;
   min-height: 72px;
-  font: 13px/1.5 var(--sans);
+  font: 16px/1.45 var(--sans);
   color: var(--text);
   background: transparent;
   border: 0;
@@ -370,7 +361,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .comment-bar input[type="text"] {
   flex: 1 1 auto;
   min-width: 0;
-  font: 13px var(--sans);
+  font: 16px var(--sans);
   color: var(--text);
   background: transparent;
   border: 0;
@@ -551,7 +542,8 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   .like-btn { height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
   .comment-btn { padding: 0 10px; }
   .comments-dock { top: 64px; left: 12px; right: 12px; width: auto; }
-  .comments { max-height: 56vh; padding: 12px 14px; }
+  .comments { max-height: calc(100dvh - 64px - 260px); overflow: auto; padding: 12px 14px; }
+  .comment-list { max-height: 36vh; }
 
   .lesson {
     top: 64px;
