@@ -130,9 +130,13 @@ function load() {
 }
 
 // The visible height, which shrinks when the keyboard opens on a phone.
+// On phones, the drawer lifts above the keyboard by the space the keyboard takes.
 function syncViewport() {
-  const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const vv = window.visualViewport;
+  const h = vv ? vv.height : window.innerHeight;
+  const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
   document.documentElement.style.setProperty('--comments-vh', `${h}px`);
+  document.documentElement.style.setProperty('--comments-kb', `${kb}px`);
 }
 
 function open() {
@@ -221,7 +225,10 @@ export function initComments(button, countElement) {
   // Clicking in the box clears the thanks message. Focus alone is not enough, because
   // the box can still have focus from before the post.
   syncViewport();
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewport);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncViewport);
+    window.visualViewport.addEventListener('scroll', syncViewport);
+  }
   textEl.addEventListener('pointerdown', clearThanks);
   textEl.addEventListener('focus', clearThanks);
   textEl.addEventListener('input', () => {

@@ -555,9 +555,24 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   .top-actions { top: 12px; right: 10px; gap: 6px; }
   .like-btn { height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
   .comment-btn { padding: 0 10px; }
-  .comments-dock { top: 64px; left: 12px; right: 12px; width: auto; }
-  /* Phones: the panel fits above the keyboard (--comments-vh is the visible height). */
-  .comments { max-height: min(calc(100dvh - 324px), calc(var(--comments-vh, 100dvh) - 88px)); overflow: auto; padding: 12px 14px; }
+  /* Phones: a drawer that slides up from the bottom, above the keyboard. */
+  .comments-dock {
+    top: auto;
+    bottom: var(--comments-kb, 0px);
+    left: 0;
+    right: 0;
+    width: auto;
+    gap: 0;
+  }
+  .comments-dock.is-hidden { transform: translateY(105%); opacity: 1; }
+  .comments {
+    width: auto;
+    max-height: min(70dvh, calc(var(--comments-vh, 100dvh) - 72px));
+    overflow: auto;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+  }
+  .comment-compose { margin-top: 10px; }
   /* Phones: only the two latest reflections, so the text box stays in view. */
   .comment-list { max-height: none; }
   .comment-item:nth-child(n+3) { display: none; }
