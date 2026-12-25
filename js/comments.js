@@ -9,6 +9,7 @@ const API_URL = 'https://chariot-ten.vercel.app/api/comments';
 const NAME_KEY = 'chariot-comment-name';
 
 let panel = null;
+let dock = null;
 let listEl = null;
 let formEl = null;
 let textEl = null;
@@ -109,6 +110,7 @@ function load() {
 }
 
 function open() {
+  dock.classList.remove('is-hidden');
   panel.classList.remove('is-hidden');
   openBtn.setAttribute('aria-expanded', 'true');
   load();
@@ -117,6 +119,7 @@ function open() {
 
 function close() {
   panel.classList.add('is-hidden');
+  dock.classList.add('is-hidden');
   openBtn.setAttribute('aria-expanded', 'false');
   openBtn.focus();
 }
@@ -159,6 +162,7 @@ export function initComments(button, countElement) {
   openBtn = button;
   countEl = countElement;
   panel = document.getElementById('comments');
+  dock = document.getElementById('comments-dock');
   listEl = document.getElementById('comment-list');
   formEl = document.getElementById('comment-form');
   textEl = document.getElementById('comment-text');

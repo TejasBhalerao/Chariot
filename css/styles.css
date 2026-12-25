@@ -256,16 +256,25 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 /* ---- Reflection panel (right, under the top buttons) ----------------- */
 /* Liquid glass, the same recipe as the like button in css/dock.css. No brown tint. */
 
-.comments {
+/* The dock holds the panel and, below it, the name box. It sits under the top buttons. */
+.comments-dock {
   position: fixed;
   top: 96px;
   right: 16px;
   width: min(360px, calc(100vw - 32px));
-  max-height: calc(100vh - 200px);
+  z-index: 11;
+  display: grid;
+  gap: 10px;
+}
+.comments-dock.is-hidden { display: none; }
+
+.comments {
+  width: 100%;
+  box-sizing: border-box;
+  max-height: calc(100vh - 290px);
   overflow: auto;
   padding: 20px;
-  border-radius: 22px;
-  z-index: 11;
+  border-radius: 18px;
   background:
     linear-gradient(rgba(8, 12, 8, 0.35), rgba(8, 12, 8, 0.35)),
     linear-gradient(160deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.16) 100%);
@@ -306,10 +315,10 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   gap: 8px;
   margin-top: 14px;
   padding: 12px;
-  border-radius: 16px;
+  border-radius: 12px;
   border: 0.5px solid rgba(255, 255, 255, 0.45);
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.12) 100%);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  box-shadow: none;
   backdrop-filter: blur(14px) saturate(170%);
   -webkit-backdrop-filter: blur(14px) saturate(170%);
 }
@@ -331,9 +340,12 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 999px;
+  border-radius: 14px;
   border: 0.5px solid rgba(255, 255, 255, 0.5);
   background: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
 }
 .comment-bar[hidden] { display: none; }
 .comment-bar input[type="text"] {
@@ -519,7 +531,8 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   .top-actions { top: 12px; right: 10px; gap: 6px; }
   .like-btn { height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
   .comment-btn { padding: 0 10px; }
-  .comments { top: 64px; left: 12px; right: 12px; width: auto; max-height: 60vh; padding: 12px 14px; }
+  .comments-dock { top: 64px; left: 12px; right: 12px; width: auto; }
+  .comments { max-height: 56vh; padding: 12px 14px; }
 
   .lesson {
     top: 64px;
