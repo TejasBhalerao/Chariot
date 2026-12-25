@@ -3,6 +3,9 @@
 // design; the wiring to the lessons and the tour lives in app.js.
 
 export const DOCK_KEYS = ['atman', 'buddhi', 'manas', 'indriyas', 'sharira', 'vishaya', 'samsara', 'moksha', 'brahman'];
+// Phones: the two sides of the bar. Tapping one side turns the bar to show its end.
+const ATMAN_SIDE = new Set(['atman', 'buddhi', 'manas', 'indriyas']);
+const BRAHMAN_SIDE = new Set(['vishaya', 'samsara', 'moksha', 'brahman']);
 
 const ITEMS = [
   {
@@ -233,6 +236,18 @@ export function buildDock({ onPick, onPrev, onNext }) {
     card.addEventListener('pointerdown', startDrag);
     card.addEventListener('click', () => {
       if (suppressClick) return;
+      // Phones: a Brahman-side icon (Vishaya, Samsara, Moksha, Brahman) turns the bar so Brahman shows.
+      if (PHONE.matches && BRAHMAN_SIDE.has(item.key)) {
+        if (Math.abs(scrollPos - phoneMaxScroll) > 0.01) snapTo(phoneMaxScroll);
+        onPick(item.key);
+        return;
+      }
+      // Phones: an Atman-side icon (Atman, Buddhi, Manas, Indriyas) turns the bar back to Atman while Brahman shows.
+      if (PHONE.matches && ATMAN_SIDE.has(item.key)) {
+        if (brahmanVisible()) backToAtman();
+        onPick(item.key);
+        return;
+      }
       // On phones, an icon in the right-hand edge zone brings itself into view instead of opening.
       // If the bar can't turn any further, the icon opens as usual.
       if (PHONE.matches && card.getBoundingClientRect().right > window.innerWidth - 48) {
@@ -446,6 +461,14 @@ function snapTo(target) {
 // Phones: when the bar has been turned toward Brahman, bring Atman back into view.
 function backToAtman() {
   if (PHONE.matches && scrollPos > phoneMinScroll + 0.01) snapTo(phoneMinScroll);
+}
+// True when more than half of the Brahman card is on screen.
+function brahmanVisible() {
+  const el = document.querySelector('#dock-track [data-key="brahman"]');
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  const overlap = Math.min(r.right, window.innerWidth) - Math.max(r.left, 0);
+  return overlap > r.width / 2;
 }
 function startDrag(e) {
   if (!PHONE.matches || e.button > 0) return;
