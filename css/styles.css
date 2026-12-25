@@ -587,12 +587,19 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   @media (prefers-reduced-motion: reduce) {
     .comments-dock, .comments-dock.is-hidden { transition: none; }
   }
+  /* Opens at about 40% of the screen, like the native medium sheet, and never above the keyboard. */
   .comments {
     width: auto;
-    max-height: min(70dvh, calc(var(--comments-vh, 100dvh) - 72px));
+    height: min(40dvh, calc(var(--comments-vh, 100dvh) - 72px));
+    max-height: min(40dvh, calc(var(--comments-vh, 100dvh) - 72px));
     overflow: auto;
     padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
     border-radius: 22px 22px 0 0;
+    background:
+      linear-gradient(rgba(6, 8, 6, 0.62), rgba(6, 8, 6, 0.62)),
+      linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.12) 100%);
+    backdrop-filter: blur(32px) saturate(180%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
   }
   .comment-compose { margin-top: 10px; }
   /* Phones: only the two latest reflections, so the text box stays in view. */
