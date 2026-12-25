@@ -7,7 +7,7 @@ export const LESSONS = [
   {
     key: 'atman',
     title: 'Atman (True self)',
-    subtitle: 'The passenger',
+    subtitle: 'The rider',
     about: "The real you behind your body and thoughts. It sits in the chariot and experiences the journey of life.",
     sanskrit: 'आत्मन्',
     name: 'Atman',
@@ -18,7 +18,7 @@ export const LESSONS = [
     self: 'The quiet observer behind your thoughts, feelings and sensations: the part of you that notices.',
     world: 'The conscious presence through which any world appears to anyone at all.',
     quote: {
-      text: 'Know the self as the passenger in the chariot.',
+      text: 'Know the self as the rider in the chariot.',
       source: 'Katha Upanishad 1.3.3',
     },
     reflect: 'Can you notice a single thought, without becoming it, for one full breath?',
@@ -45,7 +45,7 @@ export const LESSONS = [
   {
     key: 'buddhi',
     title: 'Buddhi (Intellect)',
-    subtitle: 'The rider',
+    subtitle: 'The driver',
     about: "Your clear judgment. It steers the chariot and chooses the direction.",
     sanskrit: 'बुद्धि',
     name: 'Buddhi',
@@ -56,7 +56,7 @@ export const LESSONS = [
     self: 'Your capacity to judge, weigh evidence, and choose a course on purpose.',
     world: 'Reason, science and ethics; institutions judged by whether they are wise, not just powerful.',
     quote: {
-      text: 'Know the intellect as the rider, and the mind as reins.',
+      text: 'Know the intellect as the driver, and the mind as reins.',
       source: 'Katha Upanishad 1.3.3',
     },
     reflect: 'When you decide something, what is steering: a craving, or clear judgment?',
