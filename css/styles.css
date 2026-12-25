@@ -312,6 +312,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .comment-list { list-style: none; margin: 12px 0 0; padding: 0; max-height: 40vh; overflow-y: auto; }
 .comment-compose { margin-top: 14px; }
 .comment-list[hidden] { display: none; }
+.comment-empty { font-size: 13px; color: var(--muted); }
 .comment-item { display: flex; gap: 12px; padding: 12px 0; border-top: 0.5px solid rgba(255, 255, 255, 0.25); }
 .comment-item:first-child { border-top: 0; padding-top: 0; }
 .comment-avatar {

@@ -74,10 +74,17 @@ function renderComment(c) {
   return li;
 }
 
+// With no reflections, the list area says so.
 function showComments(comments) {
-  listEl.replaceChildren(...comments.map(renderComment));
-  listEl.hidden = comments.length === 0;
-  if (comments.length === 0) setStatus(t('commentEmpty'));
+  if (comments.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'comment-empty';
+    empty.textContent = t('commentEmpty');
+    listEl.replaceChildren(empty);
+  } else {
+    listEl.replaceChildren(...comments.map(renderComment));
+  }
+  listEl.hidden = false;
 }
 
 // The reflection box grows with the text, from two lines up to three, then scrolls.
@@ -156,6 +163,7 @@ async function submit(e) {
     const d = await r.json().catch(() => ({}));
     if (r.status === 429) throw new Error('rate');
     if (!r.ok || !d.comment) throw new Error(`post ${r.status}`);
+    listEl.querySelector('.comment-empty')?.remove();
     listEl.prepend(renderComment(d.comment));
     listEl.hidden = false;
     setCount(Number(d.count));
@@ -203,6 +211,9 @@ export function initComments(button, countElement) {
     close(false);
   });
   formEl.addEventListener('submit', submit);
+  // Clicking in the box clears the thanks message. Focus alone is not enough, because
+  // the box can still have focus from before the post.
+  textEl.addEventListener('pointerdown', clearThanks);
   textEl.addEventListener('focus', clearThanks);
   textEl.addEventListener('input', () => {
     fitText();
