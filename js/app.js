@@ -217,7 +217,10 @@ function openLesson(index) {
     // A journey is on: picking another part jumps the journey to it and plays that part's audio.
     const j = tourScript().findIndex((step) => step.key === LESSONS[index].key);
     if (j !== -1) {
+      const wasPaused = tourPaused;
       tourPlay(j);
+      // A paused journey moves to the picked part and stays paused until Resume.
+      if (wasPaused) toggleTourPause();
       return;
     }
   }
