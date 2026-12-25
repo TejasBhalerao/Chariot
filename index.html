@@ -7,7 +7,7 @@
   <meta name="description" content="An interactive 3D learning tool that reads the human and the world through the Katha Upanishad's chariot metaphor." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;0,900;1,500&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/dock.css" />
   <script type="importmap">
@@ -79,11 +79,11 @@
     </div>
     <ul id="comment-list" class="comment-list" hidden></ul>
     <form id="comment-form" class="comment-form">
-      <textarea id="comment-text" rows="3" maxlength="1000" placeholder="Write a reflection"></textarea>
-      <div class="comment-name">
-        <input id="comment-name" type="text" maxlength="40" placeholder="Your name" autocomplete="nickname" required />
-        <button id="comment-post" class="comment-send" type="submit" aria-label="Post">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14" /><path d="M21 3l-7 18-4-7-7-4z" /></svg>
+      <textarea id="comment-text" rows="3" maxlength="1000" placeholder="Share a reflection…"></textarea>
+      <div id="comment-bar" class="comment-bar" hidden>
+        <input id="comment-name" type="text" maxlength="40" placeholder="Your name…" autocomplete="nickname" />
+        <button id="comment-post" class="comment-send" type="submit" aria-label="Post" title="Post">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" /></svg>
         </button>
       </div>
       <p id="comment-status" class="comment-status" aria-live="polite"></p>

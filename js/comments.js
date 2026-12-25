@@ -1,5 +1,5 @@
-// Reflection: a button between like and share opens a panel with a text box, a name box, and
-// every earlier reflection, newest first. Stored by /api/comments
+// Reflection: a button between like and share opens a panel with every earlier reflection,
+// newest first, and a form with a text box and a required name box. Stored by /api/comments
 // (a Vercel function backed by Upstash Redis). GitHub Pages cannot run /api, so the panel
 // calls the production Vercel function by its full address.
 
@@ -15,8 +15,11 @@ let textEl = null;
 let nameEl = null;
 let statusEl = null;
 let postBtn = null;
+let titleEl = null;
+let barEl = null;
 let countEl = null;
 let openBtn = null;
+let total = NaN;
 
 function setStatus(msg) {
   statusEl.textContent = msg || '';
@@ -27,22 +30,41 @@ function formatDate(iso) {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString();
 }
 
-// Builds one comment row. Text goes in with textContent, so nothing typed is run as HTML.
+// Short relative time for the row, such as "2h ago". Falls back to empty text for a bad date.
+function timeAgo(iso) {
+  const ms = Date.now() - new Date(iso).getTime();
+  if (!Number.isFinite(ms)) return '';
+  const s = Math.max(0, ms / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return `${Math.floor(s / 86400)}d ago`;
+}
+
+// Builds one reflection row. Text goes in with textContent, so nothing typed is run as HTML.
 function renderComment(c) {
   const li = document.createElement('li');
   li.className = 'comment-item';
+  const avatar = document.createElement('span');
+  avatar.className = 'comment-avatar';
+  avatar.setAttribute('aria-hidden', 'true');
+  avatar.textContent = String(c.name || '?').trim().charAt(0).toUpperCase();
+  const main = document.createElement('div');
+  main.className = 'comment-main';
   const head = document.createElement('p');
   head.className = 'comment-head';
   const who = document.createElement('strong');
   who.textContent = c.name;
   const when = document.createElement('time');
-  when.textContent = formatDate(c.at);
+  when.textContent = timeAgo(c.at);
   when.dateTime = c.at;
-  head.append(who, ' ', when);
+  when.title = formatDate(c.at);
+  head.append(who, ' · ', when);
   const body = document.createElement('p');
   body.className = 'comment-text';
   body.textContent = c.text;
-  li.append(head, body);
+  main.append(head, body);
+  li.append(avatar, main);
   return li;
 }
 
@@ -52,17 +74,18 @@ function showComments(comments) {
   if (comments.length === 0) setStatus(t('commentEmpty'));
 }
 
-let shownCount = NaN;
+// The name box stays hidden until the reflection has some text.
+function syncNameBar() {
+  barEl.hidden = textEl.value.length === 0;
+}
 
-// The title shows the count in brackets once there are reflections, as in the mock.
 function renderTitle() {
-  const n = shownCount;
-  const suffix = Number.isFinite(n) && n > 0 ? ` (${n.toLocaleString()})` : '';
-  document.getElementById('comments-title').textContent = t('commentTitle') + suffix;
+  const base = t('commentTitle');
+  titleEl.textContent = Number.isFinite(total) ? `${base} (${total.toLocaleString()})` : base;
 }
 
 function setCount(n) {
-  shownCount = n;
+  total = n;
   countEl.textContent = Number.isFinite(n) ? n.toLocaleString() : '';
   renderTitle();
 }
@@ -122,6 +145,7 @@ async function submit(e) {
     listEl.hidden = false;
     setCount(Number(d.count));
     textEl.value = '';
+    syncNameBar();
     localStorage.setItem(NAME_KEY, name);
     setStatus(t('commentSaved'));
   } catch (err) {
@@ -141,6 +165,8 @@ export function initComments(button, countElement) {
   nameEl = document.getElementById('comment-name');
   statusEl = document.getElementById('comment-status');
   postBtn = document.getElementById('comment-post');
+  titleEl = document.getElementById('comments-title');
+  barEl = document.getElementById('comment-bar');
 
   try {
     nameEl.value = localStorage.getItem(NAME_KEY) || '';
@@ -154,6 +180,7 @@ export function initComments(button, countElement) {
   });
   document.getElementById('comments-close').addEventListener('click', close);
   formEl.addEventListener('submit', submit);
+  textEl.addEventListener('input', syncNameBar);
   panel.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.stopPropagation();
@@ -183,4 +210,5 @@ export function applyCommentLanguage() {
   nameEl.placeholder = t('commentName');
   nameEl.setAttribute('aria-label', t('commentName'));
   postBtn.setAttribute('aria-label', t('commentPost'));
+  postBtn.title = t('commentPost');
 }

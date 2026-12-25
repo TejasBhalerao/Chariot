@@ -203,14 +203,15 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   left: 16px;
   z-index: 10;
   margin: 0;
-  font: 900 26px/1.1 Didot, 'Bodoni 72', Georgia, serif;
+  font: 700 26px/1.1 var(--serif);
   line-height: 46px; /* same height as the like and share buttons, so the text centres on their line */
-  color: #ffe68a;
+  color: var(--text);
   text-decoration: none;
+  text-shadow: 0 0 6px rgba(243, 200, 107, 0.7), 0 0 16px rgba(243, 200, 107, 0.45);
   cursor: pointer;
 }
 .site-title:hover,
-.site-title:focus-visible { color: #fff3c4; }
+.site-title:focus-visible { color: var(--accent); }
 
 /* ---- Like and share, top right (share sits right of like) ----------- */
 
@@ -252,62 +253,115 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 
 .comment-btn[aria-expanded="true"] { box-shadow: 0 0 18px var(--accent-soft); }
 
-/* ---- Comments panel (right, under the top buttons) ------------------- */
+/* ---- Reflection panel (right, under the top buttons) ----------------- */
+/* Liquid glass, the same recipe as the like button in css/dock.css. No brown tint. */
 
 .comments {
   position: fixed;
   top: 96px;
   right: 16px;
-  width: min(380px, calc(100vw - 32px));
+  width: min(360px, calc(100vw - 32px));
   max-height: calc(100vh - 200px);
   overflow: auto;
-  padding: 16px 18px;
+  padding: 20px;
+  border-radius: 22px;
   z-index: 11;
+  background:
+    linear-gradient(rgba(8, 12, 8, 0.35), rgba(8, 12, 8, 0.35)),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.16) 100%);
+  border: 0.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
 }
 .comments.is-hidden { display: none; }
 .comments-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.comments-head h2 { margin: 0; font: 700 22px/1.1 var(--serif); }
-.comment-form { display: grid; gap: 10px; margin-top: 12px; }
-.comment-form textarea,
-.comment-form input[type="text"] {
-  width: 100%;
-  box-sizing: border-box;
-  font: 14px/1.4 var(--sans);
-  color: var(--text);
-  background: var(--btn-bg);
-  border: 1px solid var(--panel-border);
-  border-radius: 10px;
-  padding: 8px 10px;
-}
-.comment-form textarea { resize: vertical; min-height: 72px; }
-.comment-form input[type="text"]:disabled { opacity: 0.5; }
-.comment-name { position: relative; }
-.comment-name input[type="text"] { border-radius: 999px; padding: 10px 48px 10px 16px; }
-.comment-send {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
-  padding: 0;
+.comments-head h2 { margin: 0; font: 600 22px/1.1 var(--serif); color: var(--accent); }
+.comment-list { list-style: none; margin: 12px 0 0; padding: 0; max-height: 300px; overflow-y: auto; }
+.comment-list[hidden] { display: none; }
+.comment-item { display: flex; gap: 12px; padding: 12px 0; border-top: 0.5px solid rgba(255, 255, 255, 0.25); }
+.comment-item:first-child { border-top: 0; padding-top: 0; }
+.comment-avatar {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  border: 0;
-  border-radius: 50%;
+  font: 600 13px/1 var(--sans);
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.14);
+  border: 0.5px solid rgba(255, 255, 255, 0.55);
+}
+.comment-main { min-width: 0; flex: 1 1 auto; }
+.comment-head { margin: 0 0 4px; font-size: 13px; color: var(--accent); }
+.comment-head strong { font-weight: 600; }
+.comment-head time { font-size: 12px; color: var(--muted); }
+.comment-text { margin: 0; font-size: 13px; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 0.5px solid rgba(255, 255, 255, 0.45);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.12) 100%);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+}
+.comment-form:focus-within { border-color: rgba(255, 240, 190, 0.8); }
+.comment-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 72px;
+  font: 13px/1.5 var(--sans);
+  color: var(--text);
   background: transparent;
-  color: var(--gold-light, var(--accent));
+  border: 0;
+  outline: none;
+  padding: 0;
+}
+.comment-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 0.5px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+}
+.comment-bar[hidden] { display: none; }
+.comment-bar input[type="text"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 13px var(--sans);
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: none;
+  padding: 0;
+}
+.comment-bar input[type="text"]:disabled { opacity: 0.5; }
+.comment-send {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
   cursor: pointer;
+  display: grid;
+  place-items: center;
 }
 .comment-send:disabled { opacity: 0.4; cursor: default; }
 .comment-send svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .comment-status { margin: 0; min-height: 1em; font-size: 12.5px; color: var(--muted); }
-.comment-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
-.comment-list[hidden] { display: none; }
-.comment-item { border-top: 1px solid var(--panel-border); padding-top: 10px; }
-.comment-head { margin: 0 0 4px; font-size: 13px; }
-.comment-head time { margin-left: 6px; font-size: 12px; color: var(--muted); }
-.comment-text { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---- Lesson card (right) --------------------------------------------- */
 
@@ -320,7 +374,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   overflow: auto;
   padding: 18px 20px 16px;
   z-index: 9;
-  transition: opacity 0.3s ease, transform 0.3s ease, top 1s ease-in-out, left 1s ease-in-out;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 /* Previous and next: only the text fades out, swaps, then fades back in. The card stays in place. */
 .lesson > * { transition: opacity 0.3s ease !important; }
@@ -460,10 +514,8 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 @media (max-width: 760px) {
   .audio-btn { top: auto; bottom: auto; left: auto; width: 40px; height: 40px; right: 10px; }
   /* Phone buttons sit 40px higher than before, so the recentre button clears the bottom bar. */
-  .lang-btn { top: auto; right: 10px; bottom: 138px; width: 40px; height: 40px; font-size: 12px; }
-  /* Devanagari म is small in the round button on phones: show it at twice the button text size, inside the same circle. */
-  html:lang(mr) #lang-label { font-size: 2em; }
-  .audio-btn { bottom: 186px; }
+  .lang-btn { top: auto; right: 10px; bottom: 164px; width: 40px; height: 40px; font-size: 12px; }
+  .audio-btn { bottom: 212px; }
   .top-actions { top: 12px; right: 10px; gap: 6px; }
   .like-btn { height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
   .comment-btn { padding: 0 10px; }
@@ -478,8 +530,6 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
     max-height: 50vh;
     padding: 10px 14px;
   }
-  /* In journey mode the title and buttons are hidden, so the card moves up to the top of the screen. */
-  body.journey-on .lesson { top: 12px; }
   .site-title { top: 12px; left: 10px; font-size: 21px; line-height: 40px; /* matches the 40px phone buttons */ }
   .lesson h2 { font-size: 21px; display: inline-block; padding-right: 0; }
   .lesson .role { display: inline-block; margin: 0 0 0 2px; padding-right: 36px; font-size: 15px; }
@@ -498,7 +548,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   }
   .controls .btn { padding: 7px 9px; font-size: 11.5px; }
   .cycle { width: 100%; text-align: center; padding: 2px 0 0; }
-  .fab { right: 10px; bottom: 90px; width: 40px; height: 40px; }
+  .fab { right: 10px; bottom: 116px; width: 40px; height: 40px; }
 }
 
 /* Short landscape screens (a phone turned sideways). The floating buttons sit above the
@@ -508,13 +558,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   .lang-btn { bottom: 116px; }
   .fab { bottom: 62px; }
   /* The lesson card moves to the left, so the stack and the hint on the right are clear of it. */
-  /* Top right in every mode (like the desktop card): below the like and share buttons, left of the floating button column, above the bottom bar. */
-  .lesson { top: 68px; right: auto; left: calc(100vw - 450px); width: 330px; max-height: calc(100vh - 166px); overflow: auto; }
-  /* In journey mode the card stays above the bottom bar, scrolling if it needs more room. */
-  /* Top right, just below the like and share buttons and left of the floating button column. Kept through pause, so it does not move back over the title. */
-  body.journey-active .lesson { top: 68px; left: calc(100vw - 450px); right: auto; max-height: calc(100vh - 166px); overflow: auto; }
-  /* No slide here: the card moves in one step, so it never crosses the title while that fades. */
-  .lesson, body.journey-on.journey-active .lesson { transition: opacity 0.3s ease, transform 0.3s ease; }
+  .lesson { top: 16px; right: auto; left: 16px; width: min(330px, calc(50vw - 24px)); max-height: calc(100vh - 130px); }
   .audio-btn .music-hint { top: auto; right: 0; bottom: calc(100% + 8px); transform: none; }
   .audio-btn .music-hint::after {
     left: auto;
@@ -539,37 +583,4 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
-}
-
-/* Journey mode: hide the title and floating buttons for an immersive view. The bottom bar and tooltips stay. */
-body.journey-on .site-title,
-body.journey-on .lang-btn,
-body.journey-on .top-actions,
-body.journey-on .audio-btn,
-body.journey-on .fab {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-/* Title and buttons: fade out at once on Begin; on pause they wait for the card to slide down, then fade in. */
-body .site-title,
-body .top-actions { transition: opacity 1s ease-in-out 1s, visibility 1s ease-in-out 1s; }
-body .lang-btn,
-body .audio-btn,
-body .fab {
-  transition: background 0.6s ease, color 0.6s ease, border-color 0.6s ease,
-    box-shadow 0.6s ease, transform 0.6s ease, opacity 1s ease-in-out 1s, visibility 1s ease-in-out 1s;
-}
-body.journey-on .site-title,
-body.journey-on .top-actions,
-body.journey-on .lang-btn,
-body.journey-on .audio-btn,
-body.journey-on .fab { transition: opacity 1s ease-in-out, visibility 1s ease-in-out; }
-/* The card slides to its journey spot after the title and buttons have faded out. */
-body.journey-on .lesson { transition: opacity 0.3s ease, transform 0.3s ease, top 1s ease-in-out 1s, left 1s ease-in-out 1s; }
-
-@media (prefers-reduced-motion: reduce) {
-  body .site-title, body .top-actions, body .lang-btn, body .audio-btn, body .fab, body .lesson {
-    transition: none !important;
-  }
 }
