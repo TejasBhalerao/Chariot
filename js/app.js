@@ -292,8 +292,6 @@ function setTourUi(state) {
   btn.title = state === 'done' ? t('restartTitle') : t('beginTitle');
   // The tooltip card carries the text, so the separate caption strip stays hidden.
   $('tour-caption').classList.remove('is-on');
-  // Phones hide the title and floating buttons while the journey plays or is paused (css/styles.css).
-  document.body.classList.toggle('journey-on', state === 'playing' || state === 'paused');
 }
 
 // Records where a journey was left (the part it was on). Quiet stops, such as a finish or a language switch, are not drop-offs.

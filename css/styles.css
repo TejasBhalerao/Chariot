@@ -411,7 +411,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   overflow: auto;
   padding: 18px 20px 16px;
   z-index: 9;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease, top 1.2s ease;
 }
 /* Previous and next: only the text fades out, swaps, then fades back in. The card stays in place. */
 .lesson > * { transition: opacity 0.3s ease !important; }
@@ -590,16 +590,6 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   .fab { right: 10px; bottom: 116px; width: 40px; height: 40px; }
 }
 
-/* Phone journey mode: while the guided journey plays or is paused, hide the title and the
-   floating buttons. The journey bar at the bottom stays, so it can still be paused or resumed. */
-@media (max-width: 760px) {
-  body.journey-on .site-title,
-  body.journey-on .top-actions,
-  body.journey-on .lang-btn,
-  body.journey-on .audio-btn,
-  body.journey-on .fab { display: none; }
-}
-
 /* Short landscape screens (a phone turned sideways). The floating buttons sit above the
    bottom bar, and the "Tap for music" hint moves up above the sound button. */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -633,3 +623,23 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Journey mode, every screen: while the journey plays, the title and floating buttons fade out
+   slowly and the lesson tooltip slides to the top of the page. Pausing or stopping brings them back.
+   The journey bar at the bottom stays, so the journey can still be paused or resumed. */
+.site-title,
+.top-actions,
+.lang-btn,
+.audio-btn,
+.fab {
+  transition: opacity 1.2s ease;
+}
+body.journey-on .site-title,
+body.journey-on .top-actions,
+body.journey-on .lang-btn,
+body.journey-on .audio-btn,
+body.journey-on .fab {
+  opacity: 0;
+  pointer-events: none;
+}
+body.journey-on .lesson { top: 16px; }
