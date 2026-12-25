@@ -27,6 +27,14 @@ function setStatus(msg) {
   statusEl.textContent = msg || '';
 }
 
+// Shows the thanks message for a moment, then clears it.
+let flashTimer = null;
+function flashStatus(msg) {
+  setStatus(msg);
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => setStatus(''), 2500);
+}
+
 function formatDate(iso) {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString();
@@ -164,7 +172,7 @@ async function submit(e) {
     leftEl.textContent = `${TEXT_LIMIT} ${t('commentLeft')}`;
     syncNameBar();
     localStorage.setItem(NAME_KEY, name);
-    setStatus(t('commentSaved'));
+    flashStatus(t('commentSaved'));
   } catch (err) {
     setStatus(err.message === 'rate' ? t('commentRateLimit') : t('commentPostError'));
   } finally {
