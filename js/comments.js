@@ -10,6 +10,7 @@ const NAME_KEY = 'chariot-comment-name';
 
 let panel = null;
 let dock = null;
+let leftEl = null;
 let listEl = null;
 let formEl = null;
 let textEl = null;
@@ -78,9 +79,11 @@ function showComments(comments) {
 // The reflection box grows with the text, from two lines up to three, then scrolls.
 const TEXT_MIN_PX = 41;
 const TEXT_MAX_PX = 61;
+const TEXT_LIMIT = 255;
 function fitText() {
   textEl.style.height = 'auto';
   textEl.style.height = `${Math.min(Math.max(textEl.scrollHeight, TEXT_MIN_PX), TEXT_MAX_PX)}px`;
+  leftEl.textContent = `${TEXT_LIMIT - textEl.value.length} ${t('commentLeft')}`;
 }
 
 // The name box stays hidden until the reflection has some text.
@@ -158,6 +161,7 @@ async function submit(e) {
     setCount(Number(d.count));
     textEl.value = '';
     textEl.style.height = '';
+    leftEl.textContent = `${TEXT_LIMIT} ${t('commentLeft')}`;
     syncNameBar();
     localStorage.setItem(NAME_KEY, name);
     setStatus(t('commentSaved'));
@@ -176,6 +180,8 @@ export function initComments(button, countElement) {
   listEl = document.getElementById('comment-list');
   formEl = document.getElementById('comment-form');
   textEl = document.getElementById('comment-text');
+  leftEl = document.getElementById('comment-left');
+  leftEl.textContent = `${TEXT_LIMIT} ${t('commentLeft')}`;
   nameEl = document.getElementById('comment-name');
   statusEl = document.getElementById('comment-status');
   postBtn = document.getElementById('comment-post');
@@ -227,6 +233,7 @@ export function applyCommentLanguage() {
   if (!openBtn) return;
   openBtn.setAttribute('aria-label', t('commentLabel'));
   renderTitle();
+  leftEl.textContent = `${TEXT_LIMIT - textEl.value.length} ${t('commentLeft')}`;
   document.getElementById('comments-close').setAttribute('aria-label', t('commentClose'));
   textEl.placeholder = t('commentPlaceholder');
   textEl.setAttribute('aria-label', t('commentPlaceholder'));

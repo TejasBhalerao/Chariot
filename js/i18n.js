@@ -46,6 +46,7 @@ const STRINGS = {
     commentSaved: 'Thanks for reflecting!',
     commentPostError: 'Could not post. Try again shortly.',
     commentRateLimit: 'Too many reflections from here. Try again in a few minutes.',
+    commentLeft: 'characters left',
     commentLoadError: 'Could not load reflections.',
   },
   mr: {
@@ -89,6 +90,7 @@ const STRINGS = {
     commentSaved: 'चिंतनासाठी धन्यवाद!',
     commentPostError: 'पाठवता आले नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.',
     commentRateLimit: 'इथून खूप चिंतन आले आहे. काही मिनिटांनी पुन्हा प्रयत्न करा.',
+    commentLeft: 'अक्षरे शिल्लक',
     commentLoadError: 'चिंतन लोड करता आले नाही.',
   },
 };

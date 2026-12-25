@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const { createClient } = require('redis');
 
 const LIST = 'chariot-comments';
-const MAX_TEXT = 1000;
+const MAX_TEXT = 255;
 const MAX_NAME = 40;
 const MAX_LIST = 500;
 // Backstop against spam: at most this many comments per IP address in each 10 minutes.
@@ -89,8 +89,9 @@ module.exports = async (req, res) => {
     const body = readBody(req);
     if (!body) return res.status(400).json({ error: 'bad json' });
 
-    const text = clean(body.text, MAX_TEXT, true);
+    const text = clean(body.text, 10000, true);
     if (!text) return res.status(400).json({ error: 'empty comment' });
+    if (text.length > MAX_TEXT) return res.status(400).json({ error: 'too long' });
     const name = clean(body.name, MAX_NAME, false);
     if (!name) return res.status(400).json({ error: 'name required' });
 
