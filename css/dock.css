@@ -330,6 +330,11 @@ html:lang(mr) #tour-label {
   fill: #fff3cc;
 }
 
+/* Phones: the Begin journey button is 1.1 times its size. Desktop is unchanged. */
+@media (max-width: 759px) {
+  .journey-arc-btn { scale: 1.1; }
+}
+
 /* Landing hint, "Tap for music": appears 2 seconds after load and fades in slowly.
    It stays until the music starts. Beside the sound button, to the left, on all screen sizes.
    Clicks pass through it. */
