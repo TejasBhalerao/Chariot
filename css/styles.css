@@ -602,10 +602,10 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
     -webkit-backdrop-filter: blur(32px) saturate(180%);
   }
   .comment-compose { margin-top: 10px; }
-  /* Phones: only the two latest reflections, so the text box stays in view. */
-  .comment-list { max-height: none; }
-  .comment-item:nth-child(n+3) { display: none; }
-  .comment-list { max-height: 36vh; }
+  /* Phones: the sheet is a column. The list scrolls in the space above the text box, which stays put. */
+  .comments { display: flex; flex-direction: column; }
+  .comments > .comments-grip, .comments > .comments-head, .comments > .comment-compose { flex-shrink: 0; }
+  .comment-list { flex: 1 1 0; min-height: 0; max-height: none; margin-top: 10px; }
 
   .lesson {
     top: 64px;
