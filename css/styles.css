@@ -265,8 +265,21 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   z-index: 11;
   display: grid;
   gap: 10px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s linear 0s;
 }
-.comments-dock.is-hidden { display: none; }
+/* Closed: fades out and slides down a little, then stops taking clicks. */
+.comments-dock.is-hidden {
+  opacity: 0;
+  transform: translateY(10px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s linear 0.35s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .comments-dock, .comments-dock.is-hidden { transition: none; }
+}
 
 .comments {
   width: 100%;
