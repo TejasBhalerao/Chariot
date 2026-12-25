@@ -590,6 +590,16 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   .fab { right: 10px; bottom: 116px; width: 40px; height: 40px; }
 }
 
+/* Phone journey mode: while the guided journey plays or is paused, hide the title and the
+   floating buttons. The journey bar at the bottom stays, so it can still be paused or resumed. */
+@media (max-width: 760px) {
+  body.journey-on .site-title,
+  body.journey-on .top-actions,
+  body.journey-on .lang-btn,
+  body.journey-on .audio-btn,
+  body.journey-on .fab { display: none; }
+}
+
 /* Short landscape screens (a phone turned sideways). The floating buttons sit above the
    bottom bar, and the "Tap for music" hint moves up above the sound button. */
 @media (orientation: landscape) and (max-height: 500px) {
