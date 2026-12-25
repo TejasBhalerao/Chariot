@@ -330,9 +330,9 @@ html:lang(mr) #tour-label {
   fill: #fff3cc;
 }
 
-/* Phones: the Begin journey button is 1.1 times its size. Desktop is unchanged. */
+/* Phones: the Begin journey button is 1.2 times its size. Desktop is unchanged. */
 @media (max-width: 759px) {
-  .journey-arc-btn { scale: 1.1; }
+  .journey-arc-btn { scale: 1.2; }
 }
 
 /* Landing hint, "Tap for music": appears 2 seconds after load and fades in slowly.
