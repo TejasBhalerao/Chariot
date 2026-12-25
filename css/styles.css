@@ -641,8 +641,5 @@ body.journey-on .fab {
   opacity: 0;
   pointer-events: none;
 }
-/* The logo and buttons fade out first (1.2s). The tooltip then slides up, once that fade is done. */
-body.journey-on .lesson {
-  top: 16px;
-  transition: opacity 0.3s ease, transform 0.3s ease, top 1.2s ease 1.2s;
-}
+/* The logo and buttons and the tooltip start to move together when the journey begins. */
+body.journey-on .lesson { top: 16px; }
