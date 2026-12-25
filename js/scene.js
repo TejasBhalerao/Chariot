@@ -915,7 +915,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     downAt.x = e.clientX;
     downAt.y = e.clientY;
   });
-  // Pointer cursor only: pointer over a part, grab elsewhere. No hover animation.
+  // Pointer cursor only: pointer over the Vishaya road, grab elsewhere. No hover animation.
   // Hover cue: the part under the pointer gets a soft white glow that fades in and out (~1.5s).
   // Each hovered mesh gets its own material copy, so shared materials don't light up other parts.
   const HOVER_GLOW = new THREE.Color(0xfff4dc);
@@ -974,7 +974,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     const key = hitKey === 'vishaya' && !lastHitIsRoad ? null : hitKey;
     setHover(key);
     hoverPointer = { x: e.clientX, y: e.clientY };
-    dom.style.cursor = hitKey ? 'pointer' : 'grab';
+    // Pointer only over the Vishaya road; every other object keeps the grab cursor.
+    dom.style.cursor = hitKey === 'vishaya' && lastHitIsRoad ? 'pointer' : 'grab';
   });
   dom.addEventListener('pointerleave', () => setHover(null));
   dom.addEventListener('pointerup', (e) => {
