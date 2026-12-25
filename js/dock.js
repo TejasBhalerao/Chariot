@@ -167,7 +167,7 @@ const SHORT_LANDSCAPE = window.matchMedia('(orientation: landscape) and (max-hei
 const LANDSCAPE_SCALE = 0.51; // short landscape phones: 0.6 of the previous 0.85
 const CARD_W = 84; // card size in the bar's own units (see .item-card in dock.css)
 const CARD_H = 82;
-const PHONE_SIZE_FACTOR = 1.44; // phones: 1.2 times the previous 1.2 (the bar is 1.44 times the size that just fits the cards)
+const PHONE_SIZE_FACTOR = 1.56; // phones: 1.3 times the previous 1.2 (the bar is 1.56 times the size that just fits the cards)
 const CENTRE_INDEX = 4; // the arc is centred on Sharira
 const DIVIDER_AFTER = new Set(['sharira']);
 
