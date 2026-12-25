@@ -242,6 +242,8 @@ export function buildDock({ onPick, onPrev, onNext }) {
           return;
         }
       }
+      // Sharira is a tap on the bar: on phones, a bar turned toward Brahman slides back to Atman.
+      if (item.key === 'sharira') backToAtman();
       onPick(item.key);
     });
     track.appendChild(card);
@@ -259,7 +261,9 @@ export function buildDock({ onPick, onPrev, onNext }) {
       arrow.setAttribute('aria-label', dir < 0 ? 'Previous lesson' : 'Next lesson');
       arrow.dataset.i18nAttrs = dir < 0 ? 'aria-label=prev' : 'aria-label=next';
       arrow.innerHTML = dir < 0 ? '&#10094;' : '&#10095;';
-      arrow.addEventListener('click', dir < 0 ? onPrev : onNext);
+      arrow.addEventListener('click', dir < 0
+        ? () => { backToAtman(); onPrev(); }
+        : onNext);
       wrap.appendChild(arrow);
       track.appendChild(wrap);
     }
@@ -438,6 +442,10 @@ function snapTo(target) {
   render();
   clearTimeout(snapTimer);
   snapTimer = setTimeout(() => host.classList.remove('is-snapping'), 460);
+}
+// Phones: when the bar has been turned toward Brahman, bring Atman back into view.
+function backToAtman() {
+  if (PHONE.matches && scrollPos > phoneMinScroll + 0.01) snapTo(phoneMinScroll);
 }
 function startDrag(e) {
   if (!PHONE.matches || e.button > 0) return;
