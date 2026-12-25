@@ -405,7 +405,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   position: fixed;
   top: 96px;
   right: 16px;
-  width: min(380px, calc(100vw - 32px));
+  width: min(475px, calc(100vw - 32px)); /* desktop: 25% wider than before (380px) */
   max-height: calc(100vh - 200px);
   overflow: auto;
   padding: 18px 20px 16px;
