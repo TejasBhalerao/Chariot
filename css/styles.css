@@ -305,6 +305,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .comments .close:hover,
 .comments .close:active { color: var(--muted); background: none; box-shadow: none; transform: none; transition: none; }
 .comments .close:hover svg { opacity: 0.45; }
+.comments-grip { display: none; }
 .comments-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .comments-head h2 { margin: 0; font: 600 22px/1.1 var(--serif); color: var(--accent); }
 /* The list scrolls inside its own cap, so it always ends above the boxes below it. */
@@ -564,13 +565,34 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
     width: auto;
     gap: 0;
   }
-  .comments-dock.is-hidden { transform: translateY(105%); opacity: 1; }
+  /* Sheet motion: opening overshoots a little like a native spring, closing eases out. */
+  .comments-dock {
+    transition: transform 0.55s cubic-bezier(0.34, 1.12, 0.64, 1), visibility 0s linear 0s;
+  }
+  .comments-dock.is-hidden {
+    opacity: 1;
+    transform: translateY(105%);
+    transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.42s;
+  }
+  .comments-grip {
+    display: block;
+    width: 40px;
+    height: 5px;
+    margin: 0 auto 8px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.42);
+  }
+  /* Dragging the grip or header down dismisses the sheet; the list still scrolls. */
+  .comments-grip, .comments-head { touch-action: none; cursor: grab; }
+  @media (prefers-reduced-motion: reduce) {
+    .comments-dock, .comments-dock.is-hidden { transition: none; }
+  }
   .comments {
     width: auto;
     max-height: min(70dvh, calc(var(--comments-vh, 100dvh) - 72px));
     overflow: auto;
-    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
-    border-radius: 18px 18px 0 0;
+    padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
   }
   .comment-compose { margin-top: 10px; }
   /* Phones: only the two latest reflections, so the text box stays in view. */

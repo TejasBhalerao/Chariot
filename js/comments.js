@@ -141,10 +141,52 @@ function syncViewport() {
 
 function open() {
   syncViewport();
+  dock.style.transform = '';
   dock.classList.remove('is-hidden');
   openBtn.setAttribute('aria-expanded', 'true');
   load();
   textEl.focus();
+}
+
+// Phones: drag the grip or header down to dismiss the sheet. Releasing short of the
+// threshold springs it back open. Desktop has no drag.
+const PHONE = window.matchMedia('(max-width: 760px)');
+const DISMISS_PX = 90;
+let drag = null;
+
+function initSheetDrag() {
+  const grip = dock.querySelector('.comments-grip');
+  const head = dock.querySelector('.comments-head');
+  [grip, head].forEach((el) => el.addEventListener('pointerdown', dragStart));
+  document.addEventListener('pointermove', dragMove);
+  document.addEventListener('pointerup', dragEnd);
+  document.addEventListener('pointercancel', dragEnd);
+}
+
+function dragStart(e) {
+  if (!PHONE.matches || dock.classList.contains('is-hidden')) return;
+  if (e.target.closest('button')) return; // the close button keeps its click
+  drag = { y: e.clientY, dy: 0 };
+  dock.style.transition = 'none';
+}
+
+function dragMove(e) {
+  if (!drag) return;
+  drag.dy = Math.max(0, e.clientY - drag.y);
+  dock.style.transform = `translateY(${drag.dy}px)`;
+}
+
+function dragEnd() {
+  if (!drag) return;
+  const dismiss = drag.dy > DISMISS_PX;
+  drag = null;
+  dock.style.transition = '';
+  if (dismiss) {
+    dock.style.transform = 'translateY(105%)';
+    close(false);
+  } else {
+    dock.style.transform = '';
+  }
 }
 
 // Closes the panel. A click outside it closes without moving focus to the button.
@@ -215,6 +257,7 @@ export function initComments(button, countElement) {
     else close();
   });
   document.getElementById('comments-close').addEventListener('click', () => close());
+  initSheetDrag();
   // A press outside the panel, its name box and the button closes the panel.
   document.addEventListener('pointerdown', (e) => {
     if (dock.classList.contains('is-hidden')) return;
