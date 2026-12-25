@@ -556,7 +556,11 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   .like-btn { height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
   .comment-btn { padding: 0 10px; }
   .comments-dock { top: 64px; left: 12px; right: 12px; width: auto; }
-  .comments { max-height: calc(100dvh - 64px - 260px); overflow: auto; padding: 12px 14px; }
+  /* Phones: the panel fits above the keyboard (--comments-vh is the visible height). */
+  .comments { max-height: min(calc(100dvh - 324px), calc(var(--comments-vh, 100dvh) - 88px)); overflow: auto; padding: 12px 14px; }
+  /* Phones: only the two latest reflections, so the text box stays in view. */
+  .comment-list { max-height: none; }
+  .comment-item:nth-child(n+3) { display: none; }
   .comment-list { max-height: 36vh; }
 
   .lesson {

@@ -129,7 +129,14 @@ function load() {
     });
 }
 
+// The visible height, which shrinks when the keyboard opens on a phone.
+function syncViewport() {
+  const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  document.documentElement.style.setProperty('--comments-vh', `${h}px`);
+}
+
 function open() {
+  syncViewport();
   dock.classList.remove('is-hidden');
   openBtn.setAttribute('aria-expanded', 'true');
   load();
@@ -213,6 +220,8 @@ export function initComments(button, countElement) {
   formEl.addEventListener('submit', submit);
   // Clicking in the box clears the thanks message. Focus alone is not enough, because
   // the box can still have focus from before the post.
+  syncViewport();
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewport);
   textEl.addEventListener('pointerdown', clearThanks);
   textEl.addEventListener('focus', clearThanks);
   textEl.addEventListener('input', () => {
