@@ -117,11 +117,12 @@ function open() {
   textEl.focus();
 }
 
-function close() {
+// Closes the panel. A click outside it closes without moving focus to the button.
+function close(moveFocus = true) {
   panel.classList.add('is-hidden');
   dock.classList.add('is-hidden');
   openBtn.setAttribute('aria-expanded', 'false');
-  openBtn.focus();
+  if (moveFocus) openBtn.focus();
 }
 
 async function submit(e) {
@@ -182,7 +183,13 @@ export function initComments(button, countElement) {
     if (panel.classList.contains('is-hidden')) open();
     else close();
   });
-  document.getElementById('comments-close').addEventListener('click', close);
+  document.getElementById('comments-close').addEventListener('click', () => close());
+  // A press outside the panel, its name box and the button closes the panel.
+  document.addEventListener('pointerdown', (e) => {
+    if (dock.classList.contains('is-hidden')) return;
+    if (dock.contains(e.target) || openBtn.contains(e.target)) return;
+    close(false);
+  });
   formEl.addEventListener('submit', submit);
   textEl.addEventListener('input', syncNameBar);
   panel.addEventListener('keydown', (e) => {
