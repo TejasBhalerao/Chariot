@@ -348,9 +348,11 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .comment-form textarea {
   width: 100%;
   box-sizing: border-box;
-  resize: vertical;
-  min-height: 46px;
-  font: 16px/1.45 var(--sans);
+  resize: none;
+  min-height: 41px;
+  max-height: 61px;
+  overflow-y: auto;
+  font: 14px/1.45 var(--sans);
   color: var(--text);
   background: transparent;
   border: 0;
@@ -374,7 +376,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .comment-bar input[type="text"] {
   flex: 1 1 auto;
   min-width: 0;
-  font: 16px var(--sans);
+  font: 14px var(--sans);
   color: var(--text);
   background: transparent;
   border: 0;

@@ -75,6 +75,14 @@ function showComments(comments) {
   if (comments.length === 0) setStatus(t('commentEmpty'));
 }
 
+// The reflection box grows with the text, from two lines up to three, then scrolls.
+const TEXT_MIN_PX = 41;
+const TEXT_MAX_PX = 61;
+function fitText() {
+  textEl.style.height = 'auto';
+  textEl.style.height = `${Math.min(Math.max(textEl.scrollHeight, TEXT_MIN_PX), TEXT_MAX_PX)}px`;
+}
+
 // The name box stays hidden until the reflection has some text.
 function syncNameBar() {
   barEl.hidden = textEl.value.length === 0;
@@ -149,6 +157,7 @@ async function submit(e) {
     listEl.hidden = false;
     setCount(Number(d.count));
     textEl.value = '';
+    textEl.style.height = '';
     syncNameBar();
     localStorage.setItem(NAME_KEY, name);
     setStatus(t('commentSaved'));
@@ -191,7 +200,10 @@ export function initComments(button, countElement) {
     close(false);
   });
   formEl.addEventListener('submit', submit);
-  textEl.addEventListener('input', syncNameBar);
+  textEl.addEventListener('input', () => {
+    fitText();
+    syncNameBar();
+  });
   panel.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.stopPropagation();
