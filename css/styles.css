@@ -352,7 +352,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   min-height: 41px;
   max-height: 61px;
   overflow-y: auto;
-  font: 14px/1.45 var(--sans);
+  font: 16px/1.45 var(--sans);
   color: var(--text);
   background: transparent;
   border: 0;
@@ -376,7 +376,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .comment-bar input[type="text"] {
   flex: 1 1 auto;
   min-width: 0;
-  font: 14px var(--sans);
+  font: 16px var(--sans);
   color: var(--text);
   background: transparent;
   border: 0;
