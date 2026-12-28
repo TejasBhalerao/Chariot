@@ -490,10 +490,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
 
   // The chariot body and its four spoked wheels come from js/chariot.js. That model runs along x with
   // the front at +x. Turning it by 90 degrees puts the front at -z, the way the scene faces. Its driver
-  // seat then sits at z = -1.05, where Krishna sits.
+  // seat (local x 1.48) then sits at z = -1.08, under Krishna.
   const chariotModel = createChariotModel();
   chariotModel.group.rotation.y = Math.PI / 2;
-  chariotModel.group.position.set(0, 0, -1.27);
+  chariotModel.group.position.set(0, 0, 0.40);
   chariot.add(chariotModel.group);
   tag(chariotModel.group, 'sharira'); // the body and wheels are part of the chariot
   const chariotWheels = chariotModel.wheels;
