@@ -716,16 +716,19 @@ body.journey-on .lesson { top: 16px; }
 
 /* ---- Info: icon beside the logo, and its popup ----------------------- */
 .info-btn {
-  width: auto;
-  height: auto;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 0;
-  border-radius: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
   background: none;
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  font: italic 600 28px/1 var(--serif);
+  font: italic 600 19px/1 var(--serif);
   color: var(--accent);
   cursor: pointer;
 }
