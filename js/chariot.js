@@ -649,3 +649,283 @@ export function createChariotModel() {
 
   return { group: chariotGroup, wheels: wheelMeshes.map((w) => w.mesh) };
 }
+
+
+    // Helper: Tapered Flowing Tail Strand
+    // -------------------------------------------------------------------------
+    function createTaperedStrandGeometry(curve, tubularSegments, baseRadius, radialSegments) {
+      const geo = new THREE.TubeGeometry(curve, tubularSegments, 1, radialSegments, false);
+      const pos = geo.attributes.position;
+      const center = new THREE.Vector3();
+      const vertex = new THREE.Vector3();
+
+      for (let i = 0; i <= tubularSegments; i++) {
+        const u = i / tubularSegments;
+        curve.getPointAt(u, center);
+        const radius = baseRadius * Math.max(0.14, Math.sin(u * Math.PI * 0.85 + 0.15) * (1 - u * 0.62));
+        for (let j = 0; j <= radialSegments; j++) {
+          const idx = i * (radialSegments + 1) + j;
+          vertex.fromBufferAttribute(pos, idx);
+          vertex.sub(center).multiplyScalar(radius).add(center);
+          pos.setXYZ(idx, vertex.x, vertex.y, vertex.z);
+        }
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // -------------------------------------------------------------------------
+
+export function createDriverModel() {
+      initMaterials();
+      const personGroup = new THREE.Group();
+      personGroup.name = 'personGroup';
+      const matSkin = new THREE.MeshStandardMaterial({ color: 0xb97b56, roughness: 0.65 });
+      const matTunic = new THREE.MeshStandardMaterial({ color: 0xf1ead8, roughness: 0.85 });
+      const matSash = new THREE.MeshStandardMaterial({ color: 0xa62626, roughness: 0.72 });
+      const matBeard = new THREE.MeshStandardMaterial({ color: 0x2a1d17, roughness: 0.9 });
+      const matShoe = new THREE.MeshStandardMaterial({ color: 0x5c361e, roughness: 0.55 });
+
+      const torsoGroup = new THREE.Group();
+      torsoGroup.rotation.z = -0.14;
+      torsoGroup.position.set(0.05, 0.55, 0);
+      personGroup.add(torsoGroup);
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.21, 0.72, 16), matTunic);
+      torso.castShadow = true;
+      torsoGroup.add(torso);
+
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.11, 16), matAntiqueGold);
+      belt.position.y = -0.25;
+      torsoGroup.add(belt);
+
+      const shawl = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.075, 10, 24), matSash);
+      shawl.position.set(0.02, 0.12, 0.02);
+      shawl.rotation.set(0.7, 0.5, 0.4);
+      shawl.castShadow = true;
+      torsoGroup.add(shawl);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.18, 12), matSkin);
+      neck.position.set(0, 0.44, 0);
+      torsoGroup.add(neck);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 16), matSkin);
+      head.position.set(0.02, 0.62, 0);
+      head.scale.set(0.98, 1.08, 0.92);
+      head.castShadow = true;
+      torsoGroup.add(head);
+
+      const beard = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 12), matBeard);
+      beard.position.set(0.09, 0.52, 0);
+      beard.scale.set(0.85, 0.95, 0.85);
+      torsoGroup.add(beard);
+
+      const turbanBase = new THREE.Mesh(new THREE.SphereGeometry(0.215, 20, 16), matTunic);
+      turbanBase.position.set(-0.01, 0.72, 0);
+      turbanBase.scale.set(1.12, 0.72, 1.04);
+      turbanBase.castShadow = true;
+      torsoGroup.add(turbanBase);
+
+      const turbanFold = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.065, 10, 24), matTunic);
+      turbanFold.position.set(0.01, 0.69, 0);
+      turbanFold.rotation.set(Math.PI / 2, 0.15, 0);
+      torsoGroup.add(turbanFold);
+
+      function buildArm(side) {
+        const zSign = side === 'left' ? -1 : 1;
+        const armGroup = new THREE.Group();
+        armGroup.position.set(0.06, 0.24, zSign * 0.24);
+
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.36, 10), matTunic);
+        upperArm.rotation.z = -Math.PI / 2.25;
+        upperArm.position.set(0.16, -0.02, 0);
+        upperArm.castShadow = true;
+        armGroup.add(upperArm);
+
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.048, 0.38, 10), matSkin);
+        forearm.rotation.z = -Math.PI / 1.9;
+        forearm.position.set(0.46, 0.02, -zSign * 0.04);
+        forearm.castShadow = true;
+        armGroup.add(forearm);
+
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), matSkin);
+        hand.position.set(0.66, 0.06, -zSign * 0.06);
+        armGroup.add(hand);
+
+        torsoGroup.add(armGroup);
+        return { arm: armGroup, hand, side: zSign };
+      }
+
+      const armLeft = buildArm('left');
+      const armRight = buildArm('right');
+
+
+      [-0.14, 0.14].forEach((z) => {
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.48, 12), matTunic);
+        thigh.rotation.z = Math.PI / 2.15;
+        thigh.position.set(0.2, 0.16, z);
+        thigh.castShadow = true;
+        const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.062, 0.46, 12), matTunic);
+        calf.position.set(0.44, -0.06, z);
+        calf.rotation.z = -0.18;
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.11), matShoe);
+        shoe.position.set(0.54, -0.28, z);
+        personGroup.add(thigh, calf, shoe);
+      });
+
+      // Chariot-local seat position: the studio page's person position minus its chariot base.
+      personGroup.position.set(1.35, 2.08, 0);
+      return { group: personGroup, arms: [armLeft, armRight] };
+    }
+
+    // -------------------------------------------------------------------------
+
+function createSingleHorse(coatHex, maneHex, index) {
+      const horse = new THREE.Group();
+      const matCoat = new THREE.MeshStandardMaterial({ color: coatHex, roughness: 0.65, metalness: 0.05 });
+      const matMane = new THREE.MeshStandardMaterial({ color: maneHex, roughness: 0.85, metalness: 0.02 });
+      const matHoof = new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.45, metalness: 0.2 });
+      const matBridle = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.55, metalness: 0.15 });
+
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.34, 1.38, 16), matCoat);
+      barrel.rotation.z = Math.PI / 2;
+      barrel.position.set(0, 1.38, 0);
+      barrel.castShadow = true;
+      const chest = new THREE.Mesh(new THREE.SphereGeometry(0.37, 16, 14), matCoat);
+      chest.position.set(0.64, 1.4, 0);
+      chest.castShadow = true;
+      const rump = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 14), matCoat);
+      rump.position.set(-0.64, 1.38, 0);
+      rump.castShadow = true;
+      horse.add(barrel, chest, rump);
+
+      const neckGroup = new THREE.Group();
+      neckGroup.position.set(0.76, 1.56, 0);
+      neckGroup.rotation.z = -0.58;
+      horse.add(neckGroup);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.88, 14), matCoat);
+      neck.position.set(0, 0.36, 0);
+      neck.castShadow = true;
+      neckGroup.add(neck);
+
+      for (let m = 0; m < 4; m++) {
+        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 8), matMane);
+        tuft.position.set(-0.22, 0.15 + m * 0.19, 0);
+        tuft.rotation.z = 1.25;
+        neckGroup.add(tuft);
+      }
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0.06, 0.82, 0);
+      headGroup.rotation.z = 1.15;
+      neckGroup.add(headGroup);
+
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 12), matCoat);
+      skull.scale.set(1.15, 0.92, 0.82);
+      const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 0.44, 12), matCoat);
+      snout.rotation.z = -Math.PI / 2;
+      snout.position.set(0.26, -0.02, 0);
+      headGroup.add(skull, snout);
+
+      [-0.08, 0.08].forEach((z) => {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.18, 8), matCoat);
+        ear.position.set(-0.04, 0.22, z);
+        ear.rotation.z = 0.2;
+        headGroup.add(ear);
+      });
+
+      const noseband = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.022, 8, 16), matBridle);
+      noseband.rotation.y = Math.PI / 2;
+      noseband.position.set(0.35, -0.02, 0);
+      headGroup.add(noseband);
+
+      const bitRing = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.014, 8, 14), matAntiqueGold);
+      bitRing.position.set(0.36, -0.08, 0.13);
+      headGroup.add(bitRing);
+
+      // Multi-strand arched flowing tail
+      const tailGroup = new THREE.Group();
+      tailGroup.position.set(-0.9, 1.48, 0);
+      horse.add(tailGroup);
+
+      [
+        { z: 0.0, yUp: 0.24, len: 1.15, drop: 0.68, r: 0.082 },
+        { z: -0.055, yUp: 0.2, len: 1.05, drop: 0.72, r: 0.062 },
+        { z: 0.055, yUp: 0.2, len: 1.05, drop: 0.72, r: 0.062 },
+        { z: -0.03, yUp: 0.15, len: 1.25, drop: 0.54, r: 0.048 },
+        { z: 0.03, yUp: 0.15, len: 1.25, drop: 0.54, r: 0.048 }
+      ].forEach((s) => {
+        const tailCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0, s.z * 0.4),
+          new THREE.Vector3(-0.26, s.yUp, s.z * 0.8),
+          new THREE.Vector3(-0.62, s.yUp * 0.35, s.z * 1.1),
+          new THREE.Vector3(-0.94, -s.drop * 0.45, s.z * 1.3),
+          new THREE.Vector3(-s.len, -s.drop, s.z * 1.5)
+        ]);
+        const strandGeo = createTaperedStrandGeometry(tailCurve, 18, s.r, 8);
+        const strandMesh = new THREE.Mesh(strandGeo, matMane);
+        strandMesh.castShadow = true;
+        tailGroup.add(strandMesh);
+      });
+
+      const legs = {};
+      [
+        { name: 'fl', x: 0.58, z: -0.2 },
+        { name: 'fr', x: 0.58, z: 0.2 },
+        { name: 'bl', x: -0.58, z: -0.2 },
+        { name: 'br', x: -0.58, z: 0.2 }
+      ].forEach((cfg) => {
+        const legPivot = new THREE.Group();
+        legPivot.position.set(cfg.x, 1.16, cfg.z);
+
+        const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.065, 0.6, 10), matCoat);
+        upper.position.y = -0.3;
+        upper.castShadow = true;
+        const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.048, 0.55, 10), matCoat);
+        lower.position.y = -0.82;
+        const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.1, 10), matHoof);
+        hoof.position.y = -1.1;
+
+        legPivot.add(upper, lower, hoof);
+        horse.add(legPivot);
+        legs[cfg.name] = legPivot;
+      });
+
+      horse.userData = {
+        legs: [legs.fl, legs.fr, legs.bl, legs.br],
+        bitRing,
+        tailGroup,
+        neckGroup,
+        phase: index * 0.72
+      };
+
+      return horse;
+    }
+
+
+// Chariot-local x where the team starts, from the studio page (team origin minus chariot base).
+const HORSES_X = 7.8;
+
+export function createHorsesModel() {
+  initMaterials();
+  const horsesGroup = new THREE.Group();
+  horsesGroup.name = 'horsesGroup';
+  const horses = [];
+  const specs = [
+    { coat: 0x7b8287, mane: 0x454a4d, x: -1.8, z: -1.5 }, // Grey
+    { coat: 0x7d452a, mane: 0x3b1f12, x: -0.9, z: -0.75 }, // Bay brown
+    { coat: 0xd9dadb, mane: 0xb5b7b9, x: 0.0, z: 0.0 },    // Ivory white
+    { coat: 0xc29e57, mane: 0x8a6d33, x: 0.9, z: 0.75 },   // Golden palomino
+    { coat: 0x22252a, mane: 0x111214, x: 1.8, z: 1.5 }     // Black
+  ];
+  specs.forEach((s, i) => {
+    const h = createSingleHorse(s.coat, s.mane, i);
+    h.position.set(HORSES_X + s.x, 0, s.z);
+    h.userData.baseX = HORSES_X + s.x;
+    h.userData.lateral = s.z;
+    horsesGroup.add(h);
+    horses.push(h);
+  });
+  return { group: horsesGroup, horses };
+}

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createChariotModel } from './chariot.js';
+import { createChariotModel, createDriverModel, createHorsesModel } from './chariot.js';
 
 /** Camera eye and look-at point for each lesson (scene units). */
 export const VIEWS = {
@@ -503,76 +503,12 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   yokeCross.position.set(0, 1.4, -5.2);
   chariot.add(yokeCross);
 
-  // Buddhi: Krishna, the charioteer.
-  const krishna = new THREE.Group();
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.25, 0.75), seatMat);
-  seat.position.set(0, 1.28, -1.05);
-  krishna.add(seat);
-
-  // Krishna wears a pitambara (silk garment) in the same blue as his face and hands, and a gold crown band.
-  const pitambara = new THREE.MeshStandardMaterial({ color: 0x35688c, roughness: 0.55, metalness: 0.05 }); // same blue as Krishna's face and hands
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.46, 1.05, 16), pitambara);
-  torso.position.set(0, 1.82, -1.05);
-  torso.castShadow = true;
-  krishna.add(torso);
-  // Dress trim to match Atman's layering: a yellow band at the top and a gold band at the hem.
-  const trimYellow = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6, side: THREE.DoubleSide });
-  const topBand = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.16, 16, 1, true), trimYellow);
-  topBand.position.set(0, 2.265, -1.05);
-  krishna.add(topBand);
-  const hemBand = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.49, 0.14, 16, 1, true), gold);
-  hemBand.position.set(0, 1.365, -1.05);
-  krishna.add(hemBand);
-
-  const driverLimb = (a, b, r, mat) => {
-    const dir = new THREE.Vector3().subVectors(b, a);
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, dir.length(), 10), mat);
-    m.position.copy(a).add(b).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-    m.castShadow = true;
-    return m;
-  };
-  // Each driver arm hangs from a shoulder pivot, so the hands can make small rein movements.
-  const driverArms = [];
-  [-1, 1].forEach((side) => {
-    const shoulder = new THREE.Vector3(side * 0.36, 2.3, -1.05);
-    const wristPos = new THREE.Vector3(side * 0.75, 2.42, -1.6);
-    const arm = new THREE.Group();
-    arm.position.copy(shoulder);
-    // Arm from the shoulder down to the hand that holds the rein (relative to the pivot).
-    arm.add(driverLimb(new THREE.Vector3(0, 0, 0), wristPos.clone().sub(shoulder), 0.09, skinMat));
-
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat);
-    hand.position.copy(wristPos.clone().sub(shoulder));
-    arm.add(hand);
-    krishna.add(arm);
-    driverArms.push({ arm, side, shoulder, wristPos });
-  });
-
-
-  const faceMat = new THREE.MeshStandardMaterial({ color: 0xd9a57a, roughness: 0.6 }); // natural skin tone, as the rider's
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), faceMat);
-  head.position.set(0, 2.52, -1.05);
-  head.castShadow = true;
-  krishna.add(head);
-  const driverHair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.255, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: 0x3b2414, roughness: 0.9 })
-  );
-  driverHair.position.set(0, 2.56, -1.05);
-  krishna.add(driverHair);
-
-  // Gold crown band.
-
-  // Front bar at hand height: the driver's hands rest on it and the reins run over it.
-  const frontBar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.9, 12), gold);
-  frontBar.rotation.z = Math.PI / 2;
-  frontBar.position.set(0, 2.06, -1.6);
-  frontBar.castShadow = true;
-  krishna.add(frontBar);
-
-  tag(krishna, 'buddhi');
-  chariot.add(krishna);
+  // Buddhi: the charioteer, from the studio page (js/chariot.js). Built in chariot-local space.
+  const driver = createDriverModel();
+  chariotModel.group.add(driver.group);
+  tag(driver.group, 'buddhi');
+  // Each driver arm pivots at the shoulder, so the hands can make small rein movements.
+  const driverArms = driver.arms;
 
   // The rear seat in js/chariot.js is where the rider stands.
 
@@ -630,87 +566,15 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   atmanFlame = { glow: soulGlow, halo: soulHalo };
 
 
-  // Indriyas: five horses, one for each sense. Manas: the reins joining charioteer to horses.
-  const horses = [];
+  // Indriyas: five horses, from the studio page (js/chariot.js). Manas: the reins joining charioteer to horses.
+  const horsesModel = createHorsesModel();
+  chariotModel.group.add(horsesModel.group);
+  tag(horsesModel.group, 'indriyas');
+  const horses = horsesModel.horses;
   const reinCurves = [];
   const reinMeshes = [];
-  const horseBaseX = [-2.6, -1.3, 0, 1.3, 2.6];
-  const hoofGeo = new THREE.CylinderGeometry(0.06, 0.07, 0.14, 8);
-  const legGeo = new THREE.CylinderGeometry(0.075, 0.055, 1.15, 8);
-
-  horseBaseX.forEach((x, idx) => {
-    const h = new THREE.Group();
-
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 1.65, 12), horseMat);
-    body.rotation.x = Math.PI / 2;
-    body.position.y = 1.5;
-    body.castShadow = true;
-    h.add(body);
-
-    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 12), horseMat);
-    chest.position.set(0, 1.52, -0.78);
-    h.add(chest);
-
-    const haunch = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 12), horseMat);
-    haunch.position.set(0, 1.52, 0.78);
-    h.add(haunch);
-
-    const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.34, 0.85), saddleMat);
-    blanket.position.set(0, 1.72, 0.05);
-    h.add(blanket);
-
-    const harness = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.035, 8, 14), gold);
-    harness.position.set(0, 1.52, -0.75);
-    h.add(harness);
-
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.98, 10), horseMat);
-    neck.position.set(0, 2.08, -1.02);
-    neck.rotation.x = -0.52; // neck rises forward, toward the head
-    neck.castShadow = true;
-    h.add(neck);
-
-    const mane = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.22), maneMat);
-    mane.position.set(0, 2.18, -0.82);
-    mane.rotation.x = -0.52;
-    h.add(mane);
-
-    const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 0.74), horseMat);
-    headMesh.position.set(0, 2.48, -1.38);
-    headMesh.rotation.x = 0.25;
-    h.add(headMesh);
-
-    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.95, 16), maneMat);
-    tail.position.set(0, 1.38, 1.28);
-    tail.rotation.x = 0.65;
-    h.add(tail);
-
-    const legs = [];
-    [[-0.22, -0.68], [0.22, -0.68], [-0.22, 0.68], [0.22, 0.68]].forEach(([lx, lz]) => {
-      const pivot = new THREE.Group();
-      pivot.position.set(lx, 1.3, lz);
-      const leg = new THREE.Mesh(legGeo, horseMat);
-      leg.position.y = -0.58;
-      leg.castShadow = true;
-      pivot.add(leg);
-      const hoof = new THREE.Mesh(hoofGeo, hoofMat);
-      hoof.position.y = -1.16;
-      pivot.add(hoof);
-      h.add(pivot);
-      legs.push(pivot);
-    });
-
-    h.userData = { legs, baseX: x };
-    h.position.set(x, 0, -5.85);
-    tag(h, 'indriyas');
-    chariot.add(h);
-    horses.push(h);
-
-    const startX = x < 0 ? -0.75 : 0.75;
-    const curve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(startX, 2.42, -1.6),
-      new THREE.Vector3((startX + x) * 0.5, 1.75, -4.0),
-      new THREE.Vector3(x, 2.38, -6.9)
-    );
+  horses.forEach(() => {
+    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3());
     const reinMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.05, 8, false), reinMat);
     tag(reinMesh, 'manas');
     chariot.add(reinMesh);
@@ -974,7 +838,9 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
 
     for (const w of chariotWheels) w.rotation.z -= step * 0.015;
 
-    // Horses, legs and reins.
+    // Horses, legs and reins. Reins are kept in chariot space, so they move with the chariot.
+    const reinHand = new THREE.Vector3();
+    const reinBit = new THREE.Vector3();
     horses.forEach((h, i) => {
       const phase = t * lerp(8.2, 14.5, w) + i * 0.7;
       const baseX = h.userData.baseX;
@@ -990,14 +856,13 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       legs[3].rotation.x = -Math.sin(phase + 0.4) * 0.55;
 
       // Each rein starts at the driver's hand on the same side, so it follows the hand's movement.
-      const handSide = baseX < 0 ? -1 : 1;
+      const handSide = h.userData.lateral < 0 ? -1 : 1;
       const d = driverArms.find((a) => a.side === handSide);
-      const startX = handSide * 0.75;
-      const handPos = d.wristPos.clone().sub(d.shoulder).applyEuler(d.arm.rotation).add(d.shoulder);
       const c = reinCurves[i];
-      c.v0.copy(handPos);
-      c.v1.set((startX + h.position.x) * 0.5, lerp(1.72, 2.05, w), -4.0);
-      c.v2.set(h.position.x, 2.38 + h.position.y, -6.95);
+      c.v0.copy(chariot.worldToLocal(d.hand.getWorldPosition(reinHand)));
+      c.v2.copy(chariot.worldToLocal(h.userData.bitRing.getWorldPosition(reinBit)));
+      c.v1.copy(c.v0).lerp(c.v2, 0.5);
+      c.v1.y = lerp(1.72, 2.05, w);
       reinMeshes[i].geometry.dispose();
       reinMeshes[i].geometry = new THREE.TubeGeometry(c, 12, 0.05, 8, false);
     });
