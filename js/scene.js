@@ -26,7 +26,7 @@ const LOOP_LENGTH = 168;
 const NIGHT = {
   bg: 0x080d1c, fog: 0x080d1c, fogDensity: 0.014,
   hemiSky: 0x7b8fcc, hemiGround: 0x1d2236, hemi: 0,
-  sunColor: 0xa8bcf2, sun: 0.5, rim: 0, exposure: 0.85, env: 0,
+  sunColor: 0xfff3dc, sun: 1.6, rim: 0, exposure: 1.15, env: 0,
 };
 
 const BRAHMAN_GLOW = new THREE.Color(0xfff1c0);
@@ -150,7 +150,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       ctx.fill();
     }
   }, 26, 26);
-  const ground = new THREE.MeshStandardMaterial({ map: groundTex, color: 0x5a6878, roughness: 0.95, metalness: 0 }); // moonlit ground
+  const ground = new THREE.MeshStandardMaterial({ map: groundTex, color: 0x7d8f6a, roughness: 0.95, metalness: 0 }); // moonlit ground
 
   const roadTex = makeCanvasTexture((ctx, s) => {
     // Packed earth base, with a fine grain of slight tone variation for a rough surface (no spots or lines).
@@ -258,7 +258,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const PASTURE_W = 46;
   [1, -1].forEach((side) => {
     const pasture = new THREE.MeshStandardMaterial({
-      map: pastureTex, color: 0x4f6a5a, alphaMap: pastureAlpha(side > 0), transparent: true, depthWrite: false, roughness: 0.98, metalness: 0,
+      map: pastureTex, color: 0x6e9a52, alphaMap: pastureAlpha(side > 0), transparent: true, depthWrite: false, roughness: 0.98, metalness: 0,
     });
     const strip = new THREE.Mesh(new THREE.PlaneGeometry(PASTURE_W, 360), pasture);
     strip.rotation.x = -Math.PI / 2;
@@ -275,7 +275,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const tuftFields = [0, 1, 2].map((k) => {
     const mesh = new THREE.InstancedMesh(
       new THREE.ConeGeometry(0.07, 0.42, 4),
-      new THREE.MeshStandardMaterial({ color: 0x2f4f2c, roughness: 0.9 }),
+      new THREE.MeshStandardMaterial({ color: 0x3f7434, roughness: 0.9 }),
       TUFTS
     );
     const tuftDummy = new THREE.Object3D();
