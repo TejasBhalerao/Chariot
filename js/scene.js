@@ -572,7 +572,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const reinMeshes = [];
   horses.forEach(() => {
     const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3());
-    const reinMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.05, 8, false), reinMat);
+    const reinMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.09, 8, false), reinMat);
     reinMesh.frustumCulled = false; // the reins are redrawn every frame; never cull them
     tag(reinMesh, 'manas');
     chariot.add(reinMesh);
@@ -862,7 +862,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       c.v1.copy(c.v0).lerp(c.v2, 0.5);
       c.v1.y = (c.v0.y + c.v2.y) * 0.5 + lerp(0.25, 0.4, w); // arc the rein up off the chariot floor
       reinMeshes[i].geometry.dispose();
-      reinMeshes[i].geometry = new THREE.TubeGeometry(c, 12, 0.05, 8, false);
+      reinMeshes[i].geometry = new THREE.TubeGeometry(c, 12, 0.09, 8, false);
     });
 
     // Driver's hands make small rein movements, out of step with the horses.
