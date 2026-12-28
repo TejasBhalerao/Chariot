@@ -17,7 +17,7 @@ export const VIEWS = {
 };
 
 /** Landing view: close in from the rider's seat, looking down at the grab bar and the rider's hands toward the driver. */
-export const POV = { eye: [0.0, 2.75, 0.6], look: [0.0, 2.03, -0.42] };
+export const POV = { eye: [0.0, 2.99, 0.93], look: [0.0, 2.03, -0.42] };
 
 /** Roadside milestones repeat every LOOP_LENGTH units: one samsara cycle. */
 const LOOP_LENGTH = 168;
@@ -90,8 +90,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const povRig = new THREE.Group();
   camera.add(povRig);
   const povEye = new THREE.Vector3(...POV.eye);
-  const rigSkin = new THREE.MeshStandardMaterial({ color: 0xd9a57a, roughness: 0.6 });
-  const rigSleeve = new THREE.MeshStandardMaterial({ color: 0x8c5a2b, roughness: 0.7 });
   const rigBrass = new THREE.MeshStandardMaterial({ color: 0xe0b54a, metalness: 1.0, roughness: 0.28 });
   const rigLimb = (a, b, r, mat) => {
     const dir = new THREE.Vector3().subVectors(b, a);
@@ -103,31 +101,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const barY = -0.3;
   const barZ = -0.72;
   povRig.add(rigLimb(new THREE.Vector3(-0.8, barY, barZ), new THREE.Vector3(0.8, barY, barZ), 0.03, rigBrass));
-  const rigArmour = new THREE.MeshStandardMaterial({ color: 0x8a6a2a, metalness: 0.5, roughness: 0.45 });
-  [-1, 1].forEach((side) => {
-    // Shoulder and arm entering from the bottom corner of the view.
-    const shoulder = new THREE.Vector3(side * 0.5, -0.3, -0.6);
-    const wrist = new THREE.Vector3(side * 0.36, barY - 0.02, barZ + 0.1);
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), rigArmour);
-    pad.position.copy(shoulder);
-    povRig.add(pad);
-    povRig.add(rigLimb(shoulder, wrist, 0.1, rigSleeve));
-    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 18), rigBrass);
-    cuff.position.copy(wrist);
-    cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3().subVectors(wrist, shoulder).normalize());
-    povRig.add(cuff);
-    // Hand gripping the bar.
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 14), rigSkin);
-    hand.scale.set(1.1, 0.8, 1.25);
-    hand.position.copy(wrist).add(new THREE.Vector3(side * -0.03, 0.03, 0.03));
-    povRig.add(hand);
-    [0, 1, 2, 3].forEach((i) => {
-      const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.06, 4, 8), rigSkin);
-      finger.position.set(hand.position.x - side * 0.08, barY + 0.03 - i * 0.02, barZ + 0.03 + i * 0.015);
-      finger.rotation.z = side * 0.3;
-      povRig.add(finger);
-    });
-  });
+  // No hands or arms are drawn on the bar: only the brass bar itself.
 
   // ---- Lights -----------------------------------------------------------
   const hemi = new THREE.HemisphereLight(NIGHT.hemiSky, NIGHT.hemiGround, NIGHT.hemi);
@@ -522,10 +496,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   chariotModel.group.position.set(0, 0, -1.27);
   chariot.add(chariotModel.group);
   tag(chariotModel.group, 'sharira'); // the body and wheels are part of the chariot
-  // The model has its own gold material; mark its gold meshes so hovering the chariot glows them.
-  chariotModel.group.traverse((m) => {
-    if (m.isMesh && m.material.color.getHex() === 0xe3b14d) m.userData.alwaysGlow = true;
-  });
   const chariotWheels = chariotModel.wheels;
 
   const yokeCross = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 5.8, 10), gold);
@@ -607,32 +577,57 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   // The rear seat in js/chariot.js is where the rider stands.
 
   // Atman: an oval soul seated behind the driver, with a white fire-like glow that flickers.
-  const soulMat = new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xfff1c0, emissiveIntensity: 1.6, roughness: 0.4 });
   const RIDER_BODY_Z = -0.2;
   const rider = new THREE.Group();
-  const soul = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), soulMat);
-  soul.scale.set(0.42, 0.72, 0.36); // oval, about the same size as the rider it replaces
+  // The soul body: an oval with soft, blurred edges, drawn as a sprite so the edge can fade.
+  // Material opacity 0.6 makes it 40% transparent.
+  const bodyTex = makeCanvasTexture((ctx, s) => {
+    ctx.save();
+    ctx.translate(s / 2, s / 2);
+    ctx.scale(0.583, 1); // 0.42 : 0.72 oval
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s / 2);
+    g.addColorStop(0.0, 'rgba(255,246,224,1)');
+    g.addColorStop(0.5, 'rgba(255,246,224,0.92)');
+    g.addColorStop(0.78, 'rgba(255,246,224,0.5)');
+    g.addColorStop(0.93, 'rgba(255,246,224,0.1)');
+    g.addColorStop(1.0, 'rgba(255,246,224,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-s, -s, s * 2, s * 2);
+    ctx.restore();
+  }, 1, 1);
+  const soulMat = new THREE.SpriteMaterial({ map: bodyTex, transparent: true, opacity: 0.45, depthWrite: false, fog: false });
+  const soul = new THREE.Sprite(soulMat);
+  soul.scale.set(2.376, 3.42, 1); // oval, about the same size as the rider it replaces
   soul.position.set(0.0, 2.4, RIDER_BODY_Z);
   rider.add(soul);
   const glowTex = makeCanvasTexture((ctx, s) => {
     const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-    g.addColorStop(0.0, 'rgba(255,250,235,0.95)');
-    g.addColorStop(0.3, 'rgba(255,240,200,0.6)');
-    g.addColorStop(0.65, 'rgba(255,220,150,0.18)');
-    g.addColorStop(1.0, 'rgba(255,200,120,0)');
+    g.addColorStop(0.0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.22, 'rgba(255,252,240,0.95)');
+    g.addColorStop(0.45, 'rgba(255,244,215,0.55)');
+    g.addColorStop(0.75, 'rgba(255,232,180,0.15)');
+    g.addColorStop(1.0, 'rgba(255,220,160,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, s, s);
   }, 1, 1);
+  // Inner glow: bright white core that hugs the soul.
   const soulGlow = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })
   );
-  soulGlow.scale.set(2.6, 3.2, 1);
+  soulGlow.scale.set(2.8, 3.4, 1);
   soulGlow.position.set(0.0, 2.4, RIDER_BODY_Z);
   rider.add(soulGlow);
+  // Outer halo: a wider, softer flame-like spill of white light.
+  const soulHalo = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.22 })
+  );
+  soulHalo.scale.set(4.6, 5.6, 1);
+  soulHalo.position.set(0.0, 2.4, RIDER_BODY_Z);
+  rider.add(soulHalo);
   rider.position.z = 1.4; // seat the soul in the centre, behind the driver
   tag(rider, 'atman');
   chariot.add(rider);
-  atmanFlame = { mat: soulMat, glow: soulGlow };
+  atmanFlame = { glow: soulGlow, halo: soulHalo };
 
 
   // Indriyas: five horses, one for each sense. Manas: the reins joining charioteer to horses.
@@ -770,7 +765,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     downAt.y = e.clientY;
   });
   // Pointer cursor only: pointer over an entity, grab elsewhere. No hover animation.
-  // Hover cue: the part under the pointer gets a soft white glow that fades in and out (~1.5s).
+  // Hover cue disabled: the pointer only changes the cursor (see pointermove below).
   // Each hovered mesh gets its own material copy, so shared materials don't light up other parts.
   const HOVER_GLOW = new THREE.Color(0xfff4dc);
   const HOVER_MAX = 0.3;
@@ -780,28 +775,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     if (key === hoverKey) return;
     hoverKey = key;
     hoverItems.forEach((it) => { it.target = 0; });
-    if (!key) return;
-    clickables.forEach((mesh) => {
-      if (mesh.userData.partKey !== key && mesh.userData.alsoHighlight !== key) return;
-      // Vishaya highlights only the road itself, not the terrain, hills or trees.
-      if (key === 'vishaya' && !mesh.userData.isRoad) return;
-      // Sharira glows only its gold parts; wooden parts stay as they are.
-      // Check the original material: a mesh still fading out already holds its glow copy.
-      const base = hoverItems.get(mesh) ? hoverItems.get(mesh).orig : mesh.material;
-      if (key === 'sharira' && !mesh.userData.alwaysGlow && base !== gold) return;
-      const m = mesh.material;
-      if (!m || !m.emissive) return;
-      let it = hoverItems.get(mesh);
-      if (!it) {
-        const copy = m.clone();
-        copy.emissive = HOVER_GLOW.clone();
-        copy.emissiveIntensity = 0;
-        it = { mesh, orig: m, copy, level: 0, target: 1 };
-        hoverItems.set(mesh, it);
-      }
-      it.target = 1;
-      mesh.material = it.copy;
-    });
+    // No white highlight on hover: entities only change the cursor. Any glow already
+    // showing fades out through updateHover.
   }
   let hoverT = 0;
   function updateHover(now) {
@@ -963,9 +938,12 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
 
     const t = state.anim;
     if (atmanFlame) {
-      const flick = 0.85 + 0.15 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 15.1);
-      atmanFlame.mat.emissiveIntensity = 1.6 * flick;
-      atmanFlame.glow.material.opacity = 0.75 * flick;
+      // Slow breathing glow: one gentle cycle every few seconds.
+      const flick = 0.88 + 0.12 * Math.sin(t * 0.9) + 0.04 * Math.sin(t * 2.1);
+      atmanFlame.glow.material.opacity = Math.min(1, 0.4 * flick);
+      atmanFlame.halo.material.opacity = 0.1 * flick;
+      const wobble = 1 + 0.03 * Math.sin(t * 1.1);
+      atmanFlame.halo.scale.set(4.6 * wobble, 5.6 * wobble, 1);
     }
     const step = state.speed * dt * 60; // distance per frame, normalised to 60 fps
     const w = state.wild;
