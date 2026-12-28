@@ -568,15 +568,22 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   chariotModel.group.add(horsesModel.group);
   tag(horsesModel.group, 'indriyas');
   const horses = horsesModel.horses;
-  // Manas: the reins from js/reins.js, one per horse, from the driver's hands to the horses' bits.
-  // Built once at the start positions, in chariot space. Hands are passed as [right, left]: the first two horses (left side) take the left hand.
-  chariot.updateMatrixWorld(true);
+  // Manas: the reins (js/reins.js), rebuilt every frame from the driver's hands to the horses' bits.
+  const reinsHolder = new THREE.Group();
+  chariot.add(reinsHolder);
   const chariotLocal = (obj) => chariot.worldToLocal(obj.getWorldPosition(new THREE.Vector3()));
-  const handPositions = [chariotLocal(driverArms[1].hand), chariotLocal(driverArms[0].hand)];
-  const bitAnchors = horses.map((h) => chariotLocal(h.userData.bitRing));
-  const reins = createReinsModel(handPositions, bitAnchors);
-  chariot.add(reins.group);
-  tag(reins.group, 'manas');
+  function rebuildReins() {
+    chariot.updateMatrixWorld(true);
+    reinsHolder.children.forEach((g) => g.children.forEach((m) => { m.geometry.dispose(); m.material.dispose(); }));
+    reinsHolder.clear();
+    // Hands in [right, left] order, as createReinsModel expects: the first two horses (left side) take the left hand.
+    const hands = [chariotLocal(driverArms[1].hand), chariotLocal(driverArms[0].hand)];
+    const bits = horses.map((h) => chariotLocal(h.userData.bitRing));
+    const reins = createReinsModel(hands, bits);
+    reins.group.children.forEach((m) => { m.userData.partKey = 'manas'; });
+    reinsHolder.add(reins.group);
+  }
+  rebuildReins();
 
   // Materials that Brahman can light up (anything with an emissive channel).
   const brahmanMats = new Set();
@@ -863,6 +870,9 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     // Subtle road shake, always on: a small bounce and roll so the chariot never sits perfectly still.
     chariot.position.y = Math.sin(t * 9.3) * 0.012 + Math.sin(t * 4.1) * 0.006;
     chariot.rotation.x = Math.sin(t * 7.1) * 0.004;
+
+    // Reins follow the hands and the horses' bits in this frame's positions.
+    rebuildReins();
 
     // The site is night only: the night palette is set at load, so only the cosmos blend remains.
     scene.background.copy(cNight.bg).lerp(SPACE_BLACK, state.cosmos);
