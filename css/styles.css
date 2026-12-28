@@ -748,4 +748,7 @@ body.journey-on .lesson { top: 16px; }
 .info-pop p { font-size: 14px; line-height: 1.55; margin: 0 0 10px; }
 .info-pop .info-src { font-size: 13px; margin-bottom: 0; opacity: 0.85; }
 .info-pop .info-src a { color: var(--accent); }
+.info-pop .info-links { display: grid; gap: 4px; }
+.info-pop .info-links a { display: block; }
+.info-pop .info-src-lead { margin: 0 0 2px; font-size: 13px; opacity: 0.85; }
 .info-pop .close { position: absolute; top: 10px; right: 10px; }
