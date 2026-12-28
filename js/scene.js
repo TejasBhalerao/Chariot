@@ -25,8 +25,8 @@ const LOOP_LENGTH = 168;
 
 const NIGHT = {
   bg: 0x080d1c, fog: 0x080d1c, fogDensity: 0.014,
-  hemiSky: 0x7b8fcc, hemiGround: 0x1d2236, hemi: 0.26,
-  sunColor: 0xa8bcf2, sun: 0.28, rim: 0.18, exposure: 0.85, env: 0.16,
+  hemiSky: 0x7b8fcc, hemiGround: 0x1d2236, hemi: 0,
+  sunColor: 0xa8bcf2, sun: 0.5, rim: 0, exposure: 0.85, env: 0,
 };
 
 const BRAHMAN_GLOW = new THREE.Color(0xfff1c0);
@@ -496,6 +496,20 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   chariot.add(chariotModel.group);
   tag(chariotModel.group, 'sharira'); // the body and wheels are part of the chariot
   const chariotWheels = chariotModel.wheels;
+
+  // Two small lanterns, one on each side of the driver. With the moonlight (Moksha), they are the only light sources.
+  [-1, 1].forEach((side) => {
+    const lantern = new THREE.Group();
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffc070, fog: false }));
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6), gold);
+    post.position.y = -0.18;
+    lantern.add(flame, post);
+    lantern.position.set(side * 0.95, 2.28, -0.9);
+    chariot.add(lantern);
+    const glow = new THREE.PointLight(0xffb464, 1.1, 5, 2);
+    glow.position.set(side * 0.95, 2.3, -0.9);
+    chariot.add(glow);
+  });
 
   // Buddhi: the charioteer, from the studio page (js/chariot.js). Built in chariot-local space.
   const driver = createDriverModel();
