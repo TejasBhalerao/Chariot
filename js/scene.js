@@ -508,6 +508,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   }
 
 
+  let atmanFlame = null; // the Atman soul's glow, flickered each frame
   // ---- Chariot ----------------------------------------------------------
   const chariot = new THREE.Group();
   scene.add(chariot);
@@ -712,55 +713,33 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   backPlatform.receiveShadow = true;
   chariot.add(backPlatform);
 
-  // Atman: a second rider ("me") seated behind the driver, on the back platform.
-  const riderSkin = new THREE.MeshStandardMaterial({ color: 0xd9a57a, roughness: 0.6 });
-  const riderTunic = new THREE.MeshStandardMaterial({ color: 0x9c2a22, roughness: 0.7 });
-  const bronze = new THREE.MeshStandardMaterial({ color: 0xa8783a, metalness: 0.75, roughness: 0.32 });
-  const riderHairMat = bronze;
-  // Body sits close behind the grab bar, so the arms reach it at a human length.
+  // Atman: an oval soul seated behind the driver, with a white fire-like glow that flickers.
+  const soulMat = new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xfff1c0, emissiveIntensity: 1.6, roughness: 0.4 });
   const RIDER_BODY_Z = -0.2;
   const rider = new THREE.Group();
-  const riderSeat = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.25, 0.75), seatMat);
-  riderSeat.position.set(0.0, 1.73, RIDER_BODY_Z);
-  rider.add(riderSeat);
-  const riderTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 0.95, 16), riderTunic);
-  riderTorso.position.set(0.0, 2.3, RIDER_BODY_Z);
-  riderTorso.castShadow = true;
-  rider.add(riderTorso);
-  const riderHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), riderSkin);
-  riderHead.position.set(0.0, 2.95, RIDER_BODY_Z);
-  riderHead.castShadow = true;
-  rider.add(riderHead);
-  const riderHair = new THREE.Mesh(new THREE.SphereGeometry(0.235, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), riderHairMat);
-  riderHair.position.set(0.0, 2.98, RIDER_BODY_Z);
-  rider.add(riderHair);
-  // Bronze chest plate over the tunic.
-  const chestPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.45, 0.62, 16, 1, true), bronze);
-  chestPlate.position.set(0.0, 2.36, RIDER_BODY_Z);
-  chestPlate.castShadow = true;
-  rider.add(chestPlate);
-
-  const armLimb = (a, b, r, mat) => {
-    const dir = new THREE.Vector3().subVectors(b, a);
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, dir.length(), 10), mat);
-    m.position.copy(a).add(b).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-    m.castShadow = true;
-    return m;
-  };
-  // Both hands on the grab bar in front of the rider (bar is at world z = 0; rider group is offset by z = 1.4).
-  const handA = new THREE.Vector3(0.7, 2.04, -1.4);
-  const handB = new THREE.Vector3(-0.7, 2.04, -1.4);
-  rider.add(armLimb(new THREE.Vector3(0.45, 2.45, RIDER_BODY_Z), handA, 0.08, riderTunic));
-  rider.add(armLimb(new THREE.Vector3(-0.45, 2.45, RIDER_BODY_Z), handB, 0.08, riderTunic));
-  [handA, handB].forEach((h) => {
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), riderSkin);
-    hand.position.copy(h);
-    rider.add(hand);
-  });
-  rider.position.z = 1.4; // seat the rider in the centre, behind the driver and out of the rider's view
+  const soul = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), soulMat);
+  soul.scale.set(0.42, 0.72, 0.36); // oval, about the same size as the rider it replaces
+  soul.position.set(0.0, 2.4, RIDER_BODY_Z);
+  rider.add(soul);
+  const glowTex = makeCanvasTexture((ctx, s) => {
+    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    g.addColorStop(0.0, 'rgba(255,250,235,0.95)');
+    g.addColorStop(0.3, 'rgba(255,240,200,0.6)');
+    g.addColorStop(0.65, 'rgba(255,220,150,0.18)');
+    g.addColorStop(1.0, 'rgba(255,200,120,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+  }, 1, 1);
+  const soulGlow = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })
+  );
+  soulGlow.scale.set(2.6, 3.2, 1);
+  soulGlow.position.set(0.0, 2.4, RIDER_BODY_Z);
+  rider.add(soulGlow);
+  rider.position.z = 1.4; // seat the soul in the centre, behind the driver
   tag(rider, 'atman');
   chariot.add(rider);
+  atmanFlame = { mat: soulMat, glow: soulGlow };
 
   // A grab bar across the front of the chariot, in front of the rider.
   const grabBar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 12), gold);
@@ -1097,6 +1076,11 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     if (!state.paused) state.anim += dt;
 
     const t = state.anim;
+    if (atmanFlame) {
+      const flick = 0.85 + 0.15 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 15.1);
+      atmanFlame.mat.emissiveIntensity = 1.6 * flick;
+      atmanFlame.glow.material.opacity = 0.75 * flick;
+    }
     const step = state.speed * dt * 60; // distance per frame, normalised to 60 fps
     const w = state.wild;
 
