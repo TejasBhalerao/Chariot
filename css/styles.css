@@ -716,8 +716,9 @@ body.journey-on .lesson { top: 16px; }
 
 /* ---- Info: icon beside the logo, and its popup ----------------------- */
 .info-btn {
-  width: 24px;
-  height: 24px;
+  position: relative;
+  width: 18px;
+  height: 18px;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -728,10 +729,12 @@ body.journey-on .lesson { top: 16px; }
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  font: italic 600 15px/1 var(--serif);
+  font: italic 600 11px/1 var(--serif);
   color: var(--accent);
   cursor: pointer;
 }
+/* A larger invisible tap area, so the small circle is still easy to hit. */
+.info-btn::after { content: ""; position: absolute; inset: -9px; }
 .info-pop {
   position: fixed;
   top: 72px;
