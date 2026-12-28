@@ -335,7 +335,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const halo = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })
   );
-  halo.scale.set(70, 70, 1);
+  halo.scale.set(42, 42, 1); // Moksha glow 40% less bright: smaller
+  halo.material.opacity = 0.6; // and dimmer
   halo.position.set(0, 10, -145);
   scene.add(halo);
 
