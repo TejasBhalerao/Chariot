@@ -723,23 +723,32 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   rider.add(soul);
   const glowTex = makeCanvasTexture((ctx, s) => {
     const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-    g.addColorStop(0.0, 'rgba(255,250,235,0.95)');
-    g.addColorStop(0.3, 'rgba(255,240,200,0.6)');
-    g.addColorStop(0.65, 'rgba(255,220,150,0.18)');
-    g.addColorStop(1.0, 'rgba(255,200,120,0)');
+    g.addColorStop(0.0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.22, 'rgba(255,252,240,0.95)');
+    g.addColorStop(0.45, 'rgba(255,244,215,0.55)');
+    g.addColorStop(0.75, 'rgba(255,232,180,0.15)');
+    g.addColorStop(1.0, 'rgba(255,220,160,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, s, s);
   }, 1, 1);
+  // Inner glow: bright white core that hugs the soul.
   const soulGlow = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })
   );
-  soulGlow.scale.set(2.6, 3.2, 1);
+  soulGlow.scale.set(2.8, 3.4, 1);
   soulGlow.position.set(0.0, 2.4, RIDER_BODY_Z);
   rider.add(soulGlow);
+  // Outer halo: a wider, softer flame-like spill of white light.
+  const soulHalo = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.22 })
+  );
+  soulHalo.scale.set(4.6, 5.6, 1);
+  soulHalo.position.set(0.0, 2.4, RIDER_BODY_Z);
+  rider.add(soulHalo);
   rider.position.z = 1.4; // seat the soul in the centre, behind the driver
   tag(rider, 'atman');
   chariot.add(rider);
-  atmanFlame = { mat: soulMat, glow: soulGlow };
+  atmanFlame = { mat: soulMat, glow: soulGlow, halo: soulHalo };
 
   // A grab bar across the front of the chariot, in front of the rider.
   const grabBar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 12), gold);
@@ -1079,7 +1088,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     if (atmanFlame) {
       const flick = 0.85 + 0.15 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 15.1);
       atmanFlame.mat.emissiveIntensity = 1.6 * flick;
-      atmanFlame.glow.material.opacity = 0.75 * flick;
+      atmanFlame.glow.material.opacity = Math.min(1, 0.85 * flick);
+      atmanFlame.halo.material.opacity = 0.22 * flick;
+      const wobble = 1 + 0.06 * Math.sin(t * 9.7);
+      atmanFlame.halo.scale.set(4.6 * wobble, 5.6 * wobble, 1);
     }
     const step = state.speed * dt * 60; // distance per frame, normalised to 60 fps
     const w = state.wild;
