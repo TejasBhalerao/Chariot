@@ -12,9 +12,14 @@ export function createReinsModel(handPositions, bitWorldAnchors) {
   });
 
   bitWorldAnchors.forEach((bitPos, idx) => {
-    const start = handPositions[idx < 2 ? 1 : 0];
-    // Pass naturally over the driver's front rein-rest bar (x: 0.74, y: 2.34)
-    const restPoint = new THREE.Vector3(0.74, 2.37, start.z * 0.85 + bitPos.z * 0.15);
+    // handPositions is [left, right]: each horse takes the hand on its own side (bit x < 0 is left).
+    const start = handPositions[bitPos.x < 0 ? 0 : 1];
+    // Rest point sits between this horse's hand and bit, so each rein has its own path and none meet at one point.
+    const restPoint = new THREE.Vector3(
+      start.x * 0.85 + bitPos.x * 0.15,
+      2.37,
+      start.z * 0.85 + bitPos.z * 0.15
+    );
     const mid = restPoint.clone().lerp(bitPos, 0.5);
     mid.y -= 0.12 + idx * 0.015;
 

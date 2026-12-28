@@ -576,8 +576,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     chariot.updateMatrixWorld(true);
     reinsHolder.children.forEach((g) => g.children.forEach((m) => { m.geometry.dispose(); m.material.dispose(); }));
     reinsHolder.clear();
-    // Hands in [right, left] order, as createReinsModel expects: the first two horses (left side) take the left hand.
-    const hands = [chariotLocal(driverArms[1].hand), chariotLocal(driverArms[0].hand)];
+    // Hands in [left, right] order: createReinsModel picks each horse's hand by its side.
+    const hands = [chariotLocal(driverArms[0].hand), chariotLocal(driverArms[1].hand)];
     const bits = horses.map((h) => chariotLocal(h.userData.bitRing));
     const reins = createReinsModel(hands, bits);
     reins.group.children.forEach((m) => { m.userData.partKey = 'manas'; });
