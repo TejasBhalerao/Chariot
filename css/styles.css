@@ -197,11 +197,16 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 
 /* ---- Site title, top left: same type as the lesson title (tooltip) --- */
 
-.site-title {
+.brand {
   position: fixed;
   top: 16px;
   left: 16px;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.site-title {
   margin: 0;
   font: 700 26px/1.1 var(--serif);
   line-height: 46px; /* same height as the like and share buttons, so the text centres on their line */
@@ -632,7 +637,8 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
     max-height: 50vh;
     padding: 10px 14px;
   }
-  .site-title { top: 12px; left: 10px; font-size: 21px; line-height: 40px; /* matches the 40px phone buttons */ }
+  .brand { top: 12px; left: 10px; }
+  .site-title { font-size: 21px; line-height: 40px; /* matches the 40px phone buttons */ }
   .lesson h2 { font-size: 21px; display: inline-block; padding-right: 0; }
   .lesson .role { display: inline-block; margin: 0 0 0 2px; padding-right: 36px; font-size: 15px; }
   .lesson .role::before { content: "| "; color: var(--muted); }
@@ -690,14 +696,14 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 /* Journey mode, every screen: while the journey plays, the title and floating buttons fade out
    slowly and the lesson tooltip slides to the top of the page. Pausing or stopping brings them back.
    The journey bar at the bottom stays, so the journey can still be paused or resumed. */
-.site-title,
+.brand,
 .top-actions,
 .lang-btn,
 .audio-btn,
 .fab {
   transition: opacity 1.2s ease;
 }
-body.journey-on .site-title,
+body.journey-on .brand,
 body.journey-on .top-actions,
 body.journey-on .lang-btn,
 body.journey-on .audio-btn,
@@ -707,3 +713,21 @@ body.journey-on .fab {
 }
 /* The logo and buttons and the tooltip start to move together when the journey begins. */
 body.journey-on .lesson { top: 16px; }
+
+/* ---- Info: icon beside the logo, and its popup ----------------------- */
+.info-btn { width: 36px; height: 36px; color: var(--accent); }
+.info-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.info-pop {
+  position: fixed;
+  top: 72px;
+  left: 16px;
+  z-index: 30;
+  width: min(340px, calc(100vw - 32px));
+  padding: 18px 20px 16px;
+}
+.info-pop.is-hidden { display: none; }
+.info-pop h2 { font: 700 22px/1.2 var(--serif); color: var(--accent); margin: 0 36px 10px 0; }
+.info-pop p { font-size: 14px; line-height: 1.55; margin: 0 0 10px; }
+.info-pop .info-src { font-size: 13px; margin-bottom: 0; opacity: 0.85; }
+.info-pop .info-src a { color: var(--accent); }
+.info-pop .close { position: absolute; top: 10px; right: 10px; }

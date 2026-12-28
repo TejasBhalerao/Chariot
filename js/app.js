@@ -608,6 +608,24 @@ function bindControls() {
   $('btn-tour').addEventListener('click', toggleTourPause);
   $('lesson-close').addEventListener('click', closeLesson);
   $('btn-lang').addEventListener('click', () => setLanguage(getLang() === 'en' ? 'mr' : 'en'));
+
+  // About popup: the icon beside the logo opens it; ×, Escape or a tap outside closes it.
+  const infoPop = $('info');
+  const infoBtn = $('btn-info');
+  const setInfo = (open) => {
+    infoPop.classList.toggle('is-hidden', !open);
+    infoBtn.setAttribute('aria-expanded', String(open));
+  };
+  infoBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setInfo(infoPop.classList.contains('is-hidden'));
+  });
+  $('info-close').addEventListener('click', () => setInfo(false));
+  document.addEventListener('pointerdown', (e) => {
+    if (infoPop.classList.contains('is-hidden')) return;
+    if (!infoPop.contains(e.target) && !infoBtn.contains(e.target)) setInfo(false);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setInfo(false); });
   initLike($('btn-like'), $('like-count'));
   initShare($('btn-share'), $('share-count'), $('share-note'), t);
   initComments($('btn-comment'), $('comment-count'));
