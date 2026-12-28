@@ -515,12 +515,12 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const bodyTex = makeCanvasTexture((ctx, s) => {
     ctx.save();
     ctx.translate(s / 2, s / 2);
-    ctx.scale(0.66, 1); // slightly rounder than the 0.42 : 0.72 oval
+    ctx.scale(0.8, 1); // rounder than before (0.42 : 0.72 at first)
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s / 2);
     g.addColorStop(0.0, 'rgba(255,246,224,1)');
     g.addColorStop(0.5, 'rgba(255,246,224,0.92)');
-    g.addColorStop(0.88, 'rgba(255,246,224,0.6)');
-    g.addColorStop(0.97, 'rgba(255,246,224,0.08)');
+    g.addColorStop(0.78, 'rgba(255,246,224,0.5)');
+    g.addColorStop(0.93, 'rgba(255,246,224,0.1)');
     g.addColorStop(1.0, 'rgba(255,246,224,0)');
     ctx.fillStyle = g;
     ctx.fillRect(-s, -s, s * 2, s * 2);
@@ -556,8 +556,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   soulHalo.position.set(0.0, 0, RIDER_BODY_Z);
   rider.add(soulHalo);
   // The Atman, 0.6 of its former size, under the rear seat on the red carpet (chariot-local).
-  rider.scale.setScalar(0.4);
-  rider.position.set(-1.35, 3.15, 0); // sits on the rear seat cushion (top at y 2.17), centred on it
+  rider.scale.setScalar(0.35);
+  rider.position.set(-1.35, 3.05, 0); // sits on the rear seat cushion (top at y 2.17), centred on it
   tag(rider, 'atman');
   chariotModel.group.add(rider);
   atmanFlame = { glow: soulGlow, halo: soulHalo };

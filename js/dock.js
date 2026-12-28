@@ -56,19 +56,17 @@ const ITEMS = [
   {
     key: 'indriyas', label: 'INDRIYAS',
     svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="horseBody3d" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#bdbdbd"/><stop offset="45%" stop-color="#ffffff"/><stop offset="100%" stop-color="#9e9e9e"/></linearGradient>
-        </defs>
+        <defs></defs>
         <rect width="80" height="56" fill="#462d18"/>
         <ellipse cx="40" cy="50" rx="34" ry="5" fill="rgba(0,0,0,0.4)"/>
-        ${[13, 26.5, 40, 53.5, 67].map((x) => `
+        ${[[13, '#b9b9bd', '#8d8d93'], [26.5, '#8a5a3a', '#5a3a24'], [40, '#f4f0e8', '#d8cfbc'], [53.5, '#d9c3a0', '#b29b74'], [67, '#4a4d52', '#2c2e33']].map(([x, coat, mane]) => `
           <g transform="translate(${x}, 0)">
-            <ellipse cx="0" cy="37" rx="5.8" ry="7.2" fill="url(#horseBody3d)"/>
-            <path d="M-4 33 L-3 17 L3 17 L4 33 Z" fill="url(#horseBody3d)"/>
-            <rect x="-5.8" y="33" width="11.6" height="5.2" rx="1.2" fill="#a82424"/>
-            <path d="M-3 17 L0 11 L3 17 Z" fill="#e6e6e6"/>
-            <rect x="-3.2" y="42" width="2" height="7" fill="#c7c7c7"/>
-            <rect x="1.2" y="42" width="2" height="7" fill="#c7c7c7"/>
+            <ellipse cx="0" cy="37" rx="5.8" ry="7.2" fill="${coat}"/>
+            <path d="M-4 33 L-3 17 L3 17 L4 33 Z" fill="${coat}"/>
+            <rect x="-5.8" y="33" width="11.6" height="5.2" rx="1.2" fill="${mane}"/>
+            <path d="M-3 17 L0 11 L3 17 Z" fill="${mane}"/>
+            <rect x="-3.2" y="42" width="2" height="7" fill="${coat}"/>
+            <rect x="1.2" y="42" width="2" height="7" fill="${coat}"/>
           </g>`).join('')}
       </svg>`,
   },
