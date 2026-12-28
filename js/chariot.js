@@ -509,24 +509,6 @@ export function createChariotModel() {
       corniceUpper.castShadow = true;
       chariotGroup.add(corniceLower, corniceUpper);
 
-      // Scalloped valance / fringe underneath cornice
-      for (let i = -3; i <= 3; i++) {
-        [-0.94, 0.94].forEach((z) => {
-          const drop = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), matAntiqueGold);
-          drop.scale.set(1, 1.4, 0.6);
-          drop.position.set(-1.36 + i * 0.26, 4.08, z);
-          chariotGroup.add(drop);
-        });
-      }
-      for (let i = -3; i <= 3; i++) {
-        [-2.24, -0.48].forEach((x) => {
-          const drop = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), matAntiqueGold);
-          drop.scale.set(0.6, 1.4, 1);
-          drop.position.set(x, 4.08, i * 0.26);
-          chariotGroup.add(drop);
-        });
-      }
-
       // Four small corner spire finials
       [
         [-2.26, -0.96], [-2.26, 0.96],
@@ -548,7 +530,9 @@ export function createChariotModel() {
         new THREE.Vector2(0.0, 0.0)
       ];
       const domeGeo = new THREE.LatheGeometry(domePts, 8);
-      const domeMesh = new THREE.Mesh(domeGeo, matWoodPrimary);
+      const domeMat = matWoodPrimary.clone();
+  domeMat.side = THREE.DoubleSide; // a solid dome: no see-through shell
+  const domeMesh = new THREE.Mesh(domeGeo, domeMat);
       domeMesh.scale.set(1.02, 1.0, 1.1);
       domeMesh.position.set(-1.36, 4.35, 0);
       domeMesh.castShadow = true;
@@ -774,7 +758,7 @@ export function createDriverModel() {
       });
 
       // Chariot-local seat position: the studio page's person position minus its chariot base.
-      personGroup.position.set(1.35, 2.08, 0);
+      personGroup.position.set(1.28, 2.05, 0);
       return { group: personGroup, arms: [armLeft, armRight] };
     }
 
@@ -913,11 +897,11 @@ export function createHorsesModel() {
   horsesGroup.name = 'horsesGroup';
   const horses = [];
   const specs = [
-    { coat: 0x7b8287, mane: 0x454a4d, x: -1.8, z: -1.5 }, // Grey
-    { coat: 0x7d452a, mane: 0x3b1f12, x: -0.9, z: -0.75 }, // Bay brown
-    { coat: 0xd9dadb, mane: 0xb5b7b9, x: 0.0, z: 0.0 },    // Ivory white
-    { coat: 0xc29e57, mane: 0x8a6d33, x: 0.9, z: 0.75 },   // Golden palomino
-    { coat: 0x22252a, mane: 0x111214, x: 1.8, z: 1.5 }     // Black
+    { coat: 0x3d5a80, mane: 0x22324d, x: -1.8, z: -1.5 }, // Indigo
+    { coat: 0x8b3a2b, mane: 0x4a1d14, x: -0.9, z: -0.75 }, // Rust
+    { coat: 0xf4f0e8, mane: 0xd8cfbc, x: 0.0, z: 0.0 },    // Cream
+    { coat: 0xd4a017, mane: 0x8a6510, x: 0.9, z: 0.75 },   // Saffron
+    { coat: 0x2e6b4f, mane: 0x1a3d2c, x: 1.8, z: 1.5 }     // Deep green
   ];
   specs.forEach((s, i) => {
     const h = createSingleHorse(s.coat, s.mane, i);

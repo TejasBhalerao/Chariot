@@ -513,7 +513,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   // The rear seat in js/chariot.js is where the rider stands.
 
   // Atman: an oval soul seated behind the driver, with a white fire-like glow that flickers.
-  const RIDER_BODY_Z = -0.2;
+  const RIDER_BODY_Z = 0; // the soul sits at the rider's origin
   const rider = new THREE.Group();
   // The soul body: an oval with soft, blurred edges, drawn as a sprite so the edge can fade.
   // Material opacity 0.6 makes it 40% transparent.
@@ -534,7 +534,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const soulMat = new THREE.SpriteMaterial({ map: bodyTex, transparent: true, opacity: 0.45, depthWrite: false, fog: false });
   const soul = new THREE.Sprite(soulMat);
   soul.scale.set(2.376, 3.42, 1); // oval, about the same size as the rider it replaces
-  soul.position.set(0.0, 2.4, RIDER_BODY_Z);
+  soul.position.set(0.0, 0, RIDER_BODY_Z);
   rider.add(soul);
   const glowTex = makeCanvasTexture((ctx, s) => {
     const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
@@ -551,18 +551,20 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })
   );
   soulGlow.scale.set(2.8, 3.4, 1);
-  soulGlow.position.set(0.0, 2.4, RIDER_BODY_Z);
+  soulGlow.position.set(0.0, 0, RIDER_BODY_Z);
   rider.add(soulGlow);
   // Outer halo: a wider, softer flame-like spill of white light.
   const soulHalo = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.22 })
   );
   soulHalo.scale.set(4.6, 5.6, 1);
-  soulHalo.position.set(0.0, 2.4, RIDER_BODY_Z);
+  soulHalo.position.set(0.0, 0, RIDER_BODY_Z);
   rider.add(soulHalo);
-  rider.position.z = 1.4; // seat the soul in the centre, behind the driver
+  // The Atman, 0.6 of its former size, under the rear seat on the red carpet (chariot-local).
+  rider.scale.setScalar(0.6);
+  rider.position.set(-1.36, 1.9, 0);
   tag(rider, 'atman');
-  chariot.add(rider);
+  chariotModel.group.add(rider);
   atmanFlame = { glow: soulGlow, halo: soulHalo };
 
 
