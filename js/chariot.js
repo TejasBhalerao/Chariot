@@ -180,27 +180,33 @@ export function createChariotModel() {
     chariotGroup.add(hangerL, hangerR);
   });
 
+  // Guard bar across the foot step: keeps the legs on the step while getting up and down
+  const stepGuard = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.0, 12), goldMat);
+  stepGuard.rotation.x = Math.PI / 2;
+  stepGuard.position.set(-0.85, 1.02, 0);
+  chariotGroup.add(stepGuard);
+
   // Rear & front axles
-  const rearAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.62, 16), bronzeMat);
+  const rearAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.0, 16), bronzeMat);
   rearAxle.rotation.x = Math.PI / 2;
   rearAxle.position.set(-2.05, 1.05, 0);
   chariotGroup.add(rearAxle);
 
-  const frontAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.52, 16), bronzeMat);
+  const frontAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.9, 16), bronzeMat);
   frontAxle.rotation.x = Math.PI / 2;
   frontAxle.position.set(-0.1, 0.88, 0);
   chariotGroup.add(frontAxle);
 
   // 4 Lotus Wheels (12 smooth spokes each)
   const rearWheelL = createLotusWheel(1.05, 0.16);
-  rearWheelL.position.set(-2.05, 1.05, 1.24);
+  rearWheelL.position.set(-2.05, 1.05, 1.5);
   const rearWheelR = rearWheelL.clone();
-  rearWheelR.position.z = -1.24;
+  rearWheelR.position.z = -1.5;
 
   const frontWheelL = createLotusWheel(0.88, 0.14);
-  frontWheelL.position.set(-0.1, 0.88, 1.18);
+  frontWheelL.position.set(-0.1, 0.88, 1.45);
   const frontWheelR = frontWheelL.clone();
-  frontWheelR.position.z = -1.18;
+  frontWheelR.position.z = -1.45;
 
   chariotGroup.add(rearWheelL, rearWheelR, frontWheelL, frontWheelR);
 
