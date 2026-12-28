@@ -874,6 +874,9 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     // Chariot sways only when the senses are unbridled.
     chariot.position.x = Math.sin(t * 2.7) * 1.55 * w + state.lateral;
     chariot.rotation.z = Math.sin(t * 5.2) * 0.065 * w;
+    // Subtle road shake, always on: a small bounce and roll so the chariot never sits perfectly still.
+    chariot.position.y = Math.sin(t * 9.3) * 0.012 + Math.sin(t * 4.1) * 0.006;
+    chariot.rotation.x = Math.sin(t * 7.1) * 0.004;
 
     // The site is night only: the night palette is set at load, so only the cosmos blend remains.
     scene.background.copy(cNight.bg).lerp(SPACE_BLACK, state.cosmos);
