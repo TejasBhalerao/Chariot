@@ -139,13 +139,14 @@ function syncViewport() {
   document.documentElement.style.setProperty('--comments-kb', `${kb}px`);
 }
 
+// Opening does not focus the text box, so the keyboard stays closed until the user taps it.
 function open() {
   syncViewport();
   dock.style.transform = '';
+  dock.classList.remove('is-full');
   dock.classList.remove('is-hidden');
   openBtn.setAttribute('aria-expanded', 'true');
   load();
-  textEl.focus();
 }
 
 // Phones: drag the grip or header down to dismiss the sheet. Releasing short of the
@@ -163,30 +164,55 @@ function initSheetDrag() {
   document.addEventListener('pointercancel', dragEnd);
 }
 
+// The tallest the sheet can be: the visible height less a small gap at the top.
+function fullHeight() {
+  const vv = window.visualViewport;
+  return (vv ? vv.height : window.innerHeight) - 12;
+}
+
 function dragStart(e) {
   if (!PHONE.matches || dock.classList.contains('is-hidden')) return;
   if (e.target.closest('button')) return; // the close button keeps its click
-  drag = { y: e.clientY, dy: 0 };
+  drag = { y: e.clientY, dy: 0, lift: 0, baseH: panel.getBoundingClientRect().height, wasFull: dock.classList.contains('is-full') };
   dock.style.transition = 'none';
+  panel.style.transition = 'none';
 }
 
 function dragMove(e) {
   if (!drag) return;
-  drag.dy = Math.max(0, e.clientY - drag.y);
-  dock.style.transform = `translateY(${drag.dy}px)`;
+  const move = e.clientY - drag.y;
+  if (move < 0) {
+    // Dragging up grows the sheet toward the top of the screen.
+    drag.lift = -move;
+    drag.dy = 0;
+    dock.style.transform = '';
+    panel.style.height = `${Math.min(fullHeight(), drag.baseH + drag.lift)}px`;
+  } else {
+    // Dragging down moves the sheet; it dismisses or collapses on release.
+    drag.lift = 0;
+    drag.dy = move;
+    panel.style.height = '';
+    dock.style.transform = `translateY(${drag.dy}px)`;
+  }
 }
 
 function dragEnd() {
   if (!drag) return;
-  const dismiss = drag.dy > DISMISS_PX;
+  const { dy, lift, wasFull } = drag;
   drag = null;
   dock.style.transition = '';
-  if (dismiss) {
+  panel.style.transition = '';
+  panel.style.height = '';
+  // From the full height, a pull down first returns the sheet to its normal height.
+  if (dy > DISMISS_PX && !wasFull) {
     dock.style.transform = 'translateY(105%)';
     close(false);
-  } else {
-    dock.style.transform = '';
+    return;
   }
+  dock.style.transform = '';
+  if (lift > 60) dock.classList.add('is-full');
+  else if (dy > 30) dock.classList.remove('is-full');
+
 }
 
 // Closes the panel. A click outside it closes without moving focus to the button.

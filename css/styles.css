@@ -569,6 +569,12 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   .comments-dock {
     transition: transform 0.55s cubic-bezier(0.34, 1.12, 0.64, 1), visibility 0s linear 0s;
   }
+  /* Dragged up to the top: the sheet fills the visible screen. */
+  .comments-dock.is-full .comments {
+    height: calc(var(--comments-vh, 100dvh) - 12px);
+    max-height: calc(var(--comments-vh, 100dvh) - 12px);
+  }
+  .comments { transition: height 0.45s cubic-bezier(0.32, 0.72, 0, 1); }
   .comments-dock.is-hidden {
     opacity: 1;
     transform: translateY(105%);
