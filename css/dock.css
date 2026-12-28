@@ -355,6 +355,12 @@ html:lang(mr) #tour-label {
   transition: opacity 1.6s ease;
 }
 body.music-tip-on .music-hint { opacity: 1; }
+/* Phones say "Tap"; desktop says "Click" (same 759px breakpoint as the rest of the layout). */
+.music-hint .hint-click { display: none; }
+@media (min-width: 760px) {
+  .music-hint .hint-tap { display: none; }
+  .music-hint .hint-click { display: inline; }
+}
 /* Small chevron joined to the hint's right edge (same colour, overlapping the
    edge by 2px so there is no seam), pointing at the sound button. */
 .music-hint::after {
