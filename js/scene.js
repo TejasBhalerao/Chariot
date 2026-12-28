@@ -922,7 +922,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
         startTween(eye.toArray(), target.toArray(), 4);
       } else if (v) {
         state.zoomedOut = false;
-        startTween(v.eye, v.look, leavingCosmos ? 3.5 : 1.6);
+        // Phone only (same breakpoint as the stylesheet): aim a little higher for Buddhi, so the scene sits lower and Buddhi clears the tooltip.
+        const phone = window.matchMedia && window.matchMedia('(max-width: 759px)').matches;
+        const look = key === 'buddhi' && phone ? [v.look[0], v.look[1] + 0.6, v.look[2]] : v.look;
+        startTween(v.eye, look, leavingCosmos ? 3.5 : 1.6);
       }
     },
     // Back to the start view: the Atman camera, the chariot in the centre of the road, normal speed.
