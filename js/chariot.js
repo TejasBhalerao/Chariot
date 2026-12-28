@@ -194,7 +194,7 @@ export function createChariotModel() {
 
   const frontAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.9, 16), bronzeMat);
   frontAxle.rotation.x = Math.PI / 2;
-  frontAxle.position.set(-0.1, 0.88, 0);
+  frontAxle.position.set(0.5, 0.88, 0);
   chariotGroup.add(frontAxle);
 
   // 4 Lotus Wheels (12 smooth spokes each)
@@ -204,7 +204,7 @@ export function createChariotModel() {
   rearWheelR.position.z = -1.5;
 
   const frontWheelL = createLotusWheel(0.88, 0.14);
-  frontWheelL.position.set(-0.1, 0.88, 1.45);
+  frontWheelL.position.set(0.5, 0.88, 1.45);
   const frontWheelR = frontWheelL.clone();
   frontWheelR.position.z = -1.45;
 
