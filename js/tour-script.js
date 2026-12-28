@@ -41,3 +41,9 @@ export const TOUR = [
     line: 'Finally, look up. Brahm is the one reality that pervades the chariot, the horses, the road and the traveller. Tat tvam asi: That thou art. Thank you for taking this journey through the Chariot of the Self.',
   },
 ];
+
+// Closing line, played after the Brahman part ends (audio/tour/closing.mp3). No lesson card.
+export const TOUR_CLOSING = {
+  key: 'closing',
+  line: 'If this journey spoke to you, like it, add a reflection, and share it with someone who can learn from it too.',
+};

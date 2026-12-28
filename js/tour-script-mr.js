@@ -43,6 +43,12 @@ export const TOUR_MR = [
   },
 ];
 
+// Closing line, played after the Brahman part ends (audio/tour-mr/closing.mp3). No lesson card.
+export const TOUR_MR_CLOSING = {
+  key: 'closing',
+  line: 'जर हा प्रवास तुमच्याशी बोलला असेल, तर त्याला लाइक करा, त्यावर एक विचार लिहा, आणि ज्याला यातून काही शिकता येईल अशा कुणाशी तरी तो शेअर करा.',
+};
+
 // Where each part starts in audio/tour-mr/tour-mr-full.mp3, in seconds, in the same order as TOUR_MR.
 // Each part is one ElevenLabs clip, with a 0.9 s pause between clips (as the English tour does).
 export const TOUR_MR_STARTS = [0, 15.267, 31.815, 49.146, 66.973, 85.819, 102.915, 120.246, 137.734];

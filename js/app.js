@@ -330,6 +330,23 @@ function finishTour() {
   setTourUi('done');
 }
 
+// Closing line after Brahman: audio/<folder>/closing.mp3 plays, then the journey finishes.
+// If the file is missing, the journey finishes straight away.
+function playClosing(folder, onDone) {
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    onDone();
+  };
+  const audio = new Audio(`audio/${folder}/closing.mp3`);
+  audio.muted = bgMuted;
+  audio.addEventListener('ended', () => { if (tourAudio === audio) finish(); });
+  audio.addEventListener('error', finish);
+  tourAudio = audio;
+  audio.play().catch(() => {});
+}
+
 // Pause keeps the current part where it is. Resume carries on from that point.
 function toggleTourPause() {
   if (tourIndex === -1) {
@@ -377,7 +394,7 @@ function tourPlay(i, offsetMs = 0, record = true) {
   }
   const script = tourScript();
   if (i >= script.length) {
-    finishTour();
+    playClosing(getLang() === 'mr' ? 'tour-mr' : 'tour', finishTour);
     return;
   }
   tourIndex = i;
@@ -448,7 +465,7 @@ function startMarathiTour(index = 0, offsetSec = 0, record = false) {
   showMrPart(index, record);
   audio.addEventListener('timeupdate', () => onMrTime(audio));
   audio.addEventListener('ended', () => {
-    if (tourAudio === audio) finishTour();
+    if (tourAudio === audio) playClosing('tour-mr', finishTour);
   });
   if (index > 0 || offsetSec > 0) {
     seekWhenReady(audio, TOUR_MR_STARTS[index] + offsetSec); // resuming: seek into the stitched file, then play
