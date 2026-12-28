@@ -729,11 +729,11 @@ export function createHorsesModel() {
   const horses = [];
   // One line across the chariot: the same depth for all five, spaced side by side.
   const specs = [
-    { coat: 0x3d5a80, mane: 0x22324d, x: 0, z: -1.8 }, // Indigo
-    { coat: 0x8b3a2b, mane: 0x4a1d14, x: 0, z: -0.9 }, // Rust
-    { coat: 0xf4f0e8, mane: 0xd8cfbc, x: 0, z: 0.0 },  // Cream
-    { coat: 0xd4a017, mane: 0x8a6510, x: 0, z: 0.9 },  // Saffron
-    { coat: 0x2e6b4f, mane: 0x1a3d2c, x: 0, z: 1.8 }   // Deep green
+    { coat: 0xb9b9bd, mane: 0x8d8d93, x: 0, z: -1.8 }, // Light grey
+    { coat: 0x8a5a3a, mane: 0xf4efe6, x: 0, z: -0.9 }, // Brown and white
+    { coat: 0xd9c3a0, mane: 0xb29b74, x: 0, z: 0.0 },  // Beige
+    { coat: 0x4a4d52, mane: 0x2c2e33, x: 0, z: 0.9 },  // Dark grey
+    { coat: 0xb9b9bd, mane: 0x8d8d93, x: 0, z: 1.8 }   // Light grey
   ];
   specs.forEach((s, i) => {
     const h = createSingleHorse(s.coat, s.mane, i);

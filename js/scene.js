@@ -188,7 +188,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const hoofMat = new THREE.MeshStandardMaterial({ color: 0x2c241e });
   const skinMat = new THREE.MeshStandardMaterial({ color: 0x35688c, roughness: 0.48, metalness: 0.05 });
   const seatMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7, metalness: 0.04 });
-  const reinMat = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.75, metalness: 0 }); // ochre-beige rope
+  const reinMat = new THREE.MeshStandardMaterial({ color: 0x3b2414, roughness: 0.6, metalness: 0 }); // dark leather reins
   const hillMat = new THREE.MeshStandardMaterial({ color: 0x6a5c48, roughness: 1, fog: false }); // natural rock colour, not washed out by haze
   // Conifer foliage: dark green with speckled needle texture, in three slight tints.
   const needleTex = makeCanvasTexture((ctx, s) => {
@@ -498,11 +498,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   tag(chariotModel.group, 'sharira'); // the body and wheels are part of the chariot
   const chariotWheels = chariotModel.wheels;
 
-  const yokeCross = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 5.8, 10), gold);
-  yokeCross.rotation.z = Math.PI / 2;
-  yokeCross.position.set(0, 1.4, -5.2);
-  chariot.add(yokeCross);
-
   // Buddhi: the charioteer, from the studio page (js/chariot.js). Built in chariot-local space.
   const driver = createDriverModel();
   chariotModel.group.add(driver.group);
@@ -578,6 +573,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   horses.forEach(() => {
     const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3());
     const reinMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.05, 8, false), reinMat);
+    reinMesh.frustumCulled = false; // the reins are redrawn every frame; never cull them
     tag(reinMesh, 'manas');
     chariot.add(reinMesh);
     reinCurves.push(curve);
