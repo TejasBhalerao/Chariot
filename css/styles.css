@@ -574,11 +574,21 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
     transform: translateY(105%);
     transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.42s;
   }
+  /* A tall touch target with the pill drawn in the middle. */
   .comments-grip {
     display: block;
+    position: relative;
+    height: 26px;
+    margin: -8px -14px 0;
+  }
+  .comments-grip::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 10px;
     width: 40px;
     height: 5px;
-    margin: 0 auto 8px;
+    transform: translateX(-50%);
     border-radius: 3px;
     background: rgba(255, 255, 255, 0.42);
   }
@@ -587,11 +597,11 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   @media (prefers-reduced-motion: reduce) {
     .comments-dock, .comments-dock.is-hidden { transition: none; }
   }
-  /* Opens at about 40% of the screen, like the native medium sheet, and never above the keyboard. */
+  /* Opens at about 60% of the screen so more reflections show, and never above the keyboard. */
   .comments {
     width: auto;
-    height: min(40dvh, calc(var(--comments-vh, 100dvh) - 72px));
-    max-height: min(40dvh, calc(var(--comments-vh, 100dvh) - 72px));
+    height: min(60dvh, calc(var(--comments-vh, 100dvh) - 72px));
+    max-height: min(60dvh, calc(var(--comments-vh, 100dvh) - 72px));
     overflow: auto;
     padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
     border-radius: 22px 22px 0 0;
