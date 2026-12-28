@@ -86,12 +86,9 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   controls.minDistance = 1.2;
   controls.maxDistance = 220;
   controls.target.set(...OPENING.look);
-  // Opening sequence: the right-side view is held still for 5 seconds (no drag can move it), then a slow
-  // 5-second glide to the landing view. Controls unlock when the glide ends.
-  controls.enabled = false;
   controls.update();
-  setTimeout(() => { startTween(POV.eye, POV.look, 5); }, 5000);
-  setTimeout(() => { controls.enabled = true; }, 10000);
+  // Hold the opening view for 5 seconds, then glide to the landing view. Dragging cancels the glide.
+  setTimeout(() => { if (!tween) startTween(POV.eye, POV.look, 5); }, 5000);
 
   // First-person rig: the rider's own hands gripping the brass bar. Only shown near the rider's seat.
   scene.add(camera);
