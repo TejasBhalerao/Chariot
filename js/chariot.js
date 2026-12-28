@@ -418,8 +418,9 @@ export function createChariotModel() {
       driverBackPanel.rotation.set(0, Math.PI / 2, 0);
       driverBackPanel.position.set(1.15, 2.06, 0);
       // Terracotta velvet cushion on the board, as before.
-      const driverBackCushion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 1.24), matVelvetRust);
-      driverBackCushion.position.set(1.14, 2.42, 0);
+      // Shorter than the board's arch, so its ends no longer poke above the top as two red bars.
+      const driverBackCushion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 1.24), matVelvetRust);
+      driverBackCushion.position.set(1.14, 2.30, 0);
       driverBackCushion.rotation.z = 0.12;
       chariotGroup.add(driverBackFrame, driverBackPanel, driverBackCushion);
 
