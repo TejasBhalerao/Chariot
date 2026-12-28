@@ -396,15 +396,32 @@ export function createChariotModel() {
         });
       });
 
-      // Curved backrest with recessed terracotta cushion behind the driver
-      const driverBackFrame = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.72, 1.48), matWoodPrimary);
-      driverBackFrame.position.set(1.1, 2.42, 0);
-      driverBackFrame.rotation.z = 0.12;
+      // Backboard behind the driver: a wooden board with a rounded (semicircular-ish) top, and a carved panel on its face.
+      // archBoard builds the outline in the board's own plane; the extrusion runs along x after the 90 degree turn.
+      const archBoard = (hw, base, straight, arch) => {
+        const sh = new THREE.Shape();
+        sh.moveTo(-hw, base);
+        sh.lineTo(hw, base);
+        sh.lineTo(hw, base + straight);
+        sh.absellipse(0, base + straight, hw, arch, 0, Math.PI, false);
+        sh.lineTo(-hw, base);
+        return sh;
+      };
+      const backBoardGeo = new THREE.ExtrudeGeometry(archBoard(0.74, 0, 0.36, 0.36), { depth: 0.1, bevelEnabled: false, curveSegments: 24 });
+      const driverBackFrame = new THREE.Mesh(backBoardGeo, matWoodPrimary);
+      driverBackFrame.rotation.set(0, Math.PI / 2, 0);
+      driverBackFrame.position.set(1.05, 2.06, 0);
       driverBackFrame.castShadow = true;
+      // Carved panel: a slightly raised inset with a matching arch, in the deeper wood tone.
+      const carvedPanelGeo = new THREE.ExtrudeGeometry(archBoard(0.56, 0.12, 0.2, 0.24), { depth: 0.03, bevelEnabled: false, curveSegments: 24 });
+      const driverBackPanel = new THREE.Mesh(carvedPanelGeo, matWoodDeep);
+      driverBackPanel.rotation.set(0, Math.PI / 2, 0);
+      driverBackPanel.position.set(1.15, 2.06, 0);
+      // Terracotta velvet cushion on the board, as before.
       const driverBackCushion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 1.24), matVelvetRust);
       driverBackCushion.position.set(1.14, 2.42, 0);
       driverBackCushion.rotation.z = 0.12;
-      chariotGroup.add(driverBackFrame, driverBackCushion);
+      chariotGroup.add(driverBackFrame, driverBackPanel, driverBackCushion);
 
 
       // --- D. Detailed Carved Wheels (4 total — larger rear, slightly smaller front) ---
