@@ -78,15 +78,23 @@ const ITEMS = [
           <linearGradient id="chariotGold3d" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff0b8"/><stop offset="100%" stop-color="#b87e28"/></linearGradient>
         </defs>
         <rect width="80" height="56" fill="#3b2311"/>
-        <ellipse cx="40" cy="51" rx="28" ry="4.5" fill="rgba(0,0,0,0.45)"/>
-        <path d="M15 20 L65 20 L58 43 L22 43 Z" fill="url(#chariotWood3d)" stroke="url(#chariotGold3d)" stroke-width="2.6"/>
-        <line x1="15" y1="20" x2="65" y2="20" stroke="#ffe7a3" stroke-width="3.2"/>
-        <circle cx="15" cy="18" r="3.4" fill="url(#chariotGold3d)"/>
-        <circle cx="65" cy="18" r="3.4" fill="url(#chariotGold3d)"/>
-        <circle cx="24" cy="43" r="8.2" fill="#261508" stroke="url(#chariotGold3d)" stroke-width="3"/>
-        <circle cx="56" cy="43" r="8.2" fill="#261508" stroke="url(#chariotGold3d)" stroke-width="3"/>
-        <circle cx="24" cy="43" r="2.2" fill="#ffe7a3"/>
-        <circle cx="56" cy="43" r="2.2" fill="#ffe7a3"/>
+        <ellipse cx="40" cy="52" rx="30" ry="3.5" fill="rgba(0,0,0,0.45)"/>
+        <line x1="54" y1="33" x2="77" y2="30" stroke="#6e4620" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M14 18 Q14 8 24 8 L32 8 Q38 8 38 16 L38 36 L14 36 Z" fill="url(#chariotWood3d)" stroke="url(#chariotGold3d)" stroke-width="2"/>
+        <rect x="18" y="20" width="6" height="12" rx="1" fill="#a64428"/>
+        <path d="M18 14 Q24 11 32 14" stroke="#ffe7a3" stroke-width="1.2" fill="none" opacity="0.7"/>
+        <path d="M24 28 Q38 20 54 26 L50 40 L28 40 Z" fill="url(#chariotWood3d)" stroke="url(#chariotGold3d)" stroke-width="2.2"/>
+        <path d="M30 30 Q40 26 48 30" stroke="#ffe7a3" stroke-width="1.2" fill="none" opacity="0.7"/>
+        <circle cx="26" cy="44" r="8" fill="#261508" stroke="url(#chariotGold3d)" stroke-width="2.4"/>
+        <circle cx="56" cy="44" r="8" fill="#261508" stroke="url(#chariotGold3d)" stroke-width="2.4"/>
+        <g stroke="url(#chariotGold3d)" stroke-width="1.1">
+          <line x1="26" y1="37" x2="26" y2="51"/><line x1="19" y1="44" x2="33" y2="44"/>
+          <line x1="21" y1="39" x2="31" y2="49"/><line x1="31" y1="39" x2="21" y2="49"/>
+          <line x1="56" y1="37" x2="56" y2="51"/><line x1="49" y1="44" x2="63" y2="44"/>
+          <line x1="51" y1="39" x2="61" y2="49"/><line x1="61" y1="39" x2="51" y2="49"/>
+        </g>
+        <circle cx="26" cy="44" r="2" fill="#ffe7a3"/>
+        <circle cx="56" cy="44" r="2" fill="#ffe7a3"/>
       </svg>`,
   },
   {
