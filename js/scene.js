@@ -924,7 +924,15 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
         state.zoomedOut = false;
         // Phone only (same breakpoint as the stylesheet): aim a little higher for Buddhi, so the scene sits lower and Buddhi clears the tooltip.
         const phone = window.matchMedia && window.matchMedia('(max-width: 759px)').matches;
-        const look = key === 'buddhi' && phone ? [v.look[0], v.look[1] + 0.6, v.look[2]] : v.look;
+        let look = v.look;
+        if (phone && key === 'buddhi') look = [v.look[0], v.look[1] + 0.6, v.look[2]];
+        if (phone && key === 'indriyas') {
+          // Aim 0.8 units to the camera's right, so the senses sit further left on screen.
+          const dx = v.look[0] - v.eye[0];
+          const dz = v.look[2] - v.eye[2];
+          const len = Math.hypot(dx, dz);
+          look = [v.look[0] - (dz / len) * 0.8, v.look[1], v.look[2] + (dx / len) * 0.8];
+        }
         startTween(v.eye, look, leavingCosmos ? 3.5 : 1.6);
       }
     },
