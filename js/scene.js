@@ -89,8 +89,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const povRig = new THREE.Group();
   camera.add(povRig);
   const povEye = new THREE.Vector3(...POV.eye);
-  const rigSkin = new THREE.MeshStandardMaterial({ color: 0xd9a57a, roughness: 0.6 });
-  const rigSleeve = new THREE.MeshStandardMaterial({ color: 0x8c5a2b, roughness: 0.7 });
   const rigBrass = new THREE.MeshStandardMaterial({ color: 0xe0b54a, metalness: 1.0, roughness: 0.28 });
   const rigLimb = (a, b, r, mat) => {
     const dir = new THREE.Vector3().subVectors(b, a);
@@ -102,31 +100,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const barY = -0.3;
   const barZ = -0.72;
   povRig.add(rigLimb(new THREE.Vector3(-0.8, barY, barZ), new THREE.Vector3(0.8, barY, barZ), 0.03, rigBrass));
-  const rigArmour = new THREE.MeshStandardMaterial({ color: 0x8a6a2a, metalness: 0.5, roughness: 0.45 });
-  [-1, 1].forEach((side) => {
-    // Shoulder and arm entering from the bottom corner of the view.
-    const shoulder = new THREE.Vector3(side * 0.5, -0.3, -0.6);
-    const wrist = new THREE.Vector3(side * 0.36, barY - 0.02, barZ + 0.1);
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), rigArmour);
-    pad.position.copy(shoulder);
-    povRig.add(pad);
-    povRig.add(rigLimb(shoulder, wrist, 0.1, rigSleeve));
-    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 18), rigBrass);
-    cuff.position.copy(wrist);
-    cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3().subVectors(wrist, shoulder).normalize());
-    povRig.add(cuff);
-    // Hand gripping the bar.
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 14), rigSkin);
-    hand.scale.set(1.1, 0.8, 1.25);
-    hand.position.copy(wrist).add(new THREE.Vector3(side * -0.03, 0.03, 0.03));
-    povRig.add(hand);
-    [0, 1, 2, 3].forEach((i) => {
-      const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.06, 4, 8), rigSkin);
-      finger.position.set(hand.position.x - side * 0.08, barY + 0.03 - i * 0.02, barZ + 0.03 + i * 0.015);
-      finger.rotation.z = side * 0.3;
-      povRig.add(finger);
-    });
-  });
+  // No hands or arms are drawn on the bar: only the brass bar itself.
 
   // ---- Lights -----------------------------------------------------------
   const hemi = new THREE.HemisphereLight(NIGHT.hemiSky, NIGHT.hemiGround, NIGHT.hemi);
@@ -714,11 +688,27 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   chariot.add(backPlatform);
 
   // Atman: an oval soul seated behind the driver, with a white fire-like glow that flickers.
-  const soulMat = new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xfff1c0, emissiveIntensity: 1.6, roughness: 0.4 });
   const RIDER_BODY_Z = -0.2;
   const rider = new THREE.Group();
-  const soul = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), soulMat);
-  soul.scale.set(0.42, 0.72, 0.36); // oval, about the same size as the rider it replaces
+  // The soul body: an oval with soft, blurred edges, drawn as a sprite so the edge can fade.
+  // Material opacity 0.6 makes it 40% transparent.
+  const bodyTex = makeCanvasTexture((ctx, s) => {
+    ctx.save();
+    ctx.translate(s / 2, s / 2);
+    ctx.scale(0.583, 1); // 0.42 : 0.72 oval
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s / 2);
+    g.addColorStop(0.0, 'rgba(255,246,224,1)');
+    g.addColorStop(0.55, 'rgba(255,246,224,0.95)');
+    g.addColorStop(0.8, 'rgba(255,246,224,0.55)');
+    g.addColorStop(0.95, 'rgba(255,246,224,0.12)');
+    g.addColorStop(1.0, 'rgba(255,246,224,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-s, -s, s * 2, s * 2);
+    ctx.restore();
+  }, 1, 1);
+  const soulMat = new THREE.SpriteMaterial({ map: bodyTex, transparent: true, opacity: 0.6, depthWrite: false, fog: false });
+  const soul = new THREE.Sprite(soulMat);
+  soul.scale.set(0.84, 1.44, 1); // oval, about the same size as the rider it replaces
   soul.position.set(0.0, 2.4, RIDER_BODY_Z);
   rider.add(soul);
   const glowTex = makeCanvasTexture((ctx, s) => {
@@ -748,7 +738,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   rider.position.z = 1.4; // seat the soul in the centre, behind the driver
   tag(rider, 'atman');
   chariot.add(rider);
-  atmanFlame = { mat: soulMat, glow: soulGlow, halo: soulHalo };
+  atmanFlame = { glow: soulGlow, halo: soulHalo };
 
   // A grab bar across the front of the chariot, in front of the rider.
   const grabBar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 12), gold);
@@ -1086,11 +1076,11 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
 
     const t = state.anim;
     if (atmanFlame) {
-      const flick = 0.85 + 0.15 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 15.1);
-      atmanFlame.mat.emissiveIntensity = 1.6 * flick;
+      // Slow breathing glow: one gentle cycle every few seconds.
+      const flick = 0.88 + 0.12 * Math.sin(t * 0.9) + 0.04 * Math.sin(t * 2.1);
       atmanFlame.glow.material.opacity = Math.min(1, 0.85 * flick);
       atmanFlame.halo.material.opacity = 0.22 * flick;
-      const wobble = 1 + 0.06 * Math.sin(t * 9.7);
+      const wobble = 1 + 0.03 * Math.sin(t * 1.1);
       atmanFlame.halo.scale.set(4.6 * wobble, 5.6 * wobble, 1);
     }
     const step = state.speed * dt * 60; // distance per frame, normalised to 60 fps
