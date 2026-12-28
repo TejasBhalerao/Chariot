@@ -337,19 +337,38 @@ function finishTour() {
 
 // Closing line after Brahman: audio/<folder>/closing.mp3 plays, then the journey finishes.
 // If the file is missing, the journey finishes straight away.
+// The closing clip is loaded when the journey begins, so it can start with no wait after Brahman.
+const closingClips = {};
+let closingDone = null;
+function closingClip(folder) {
+  if (!closingClips[folder]) {
+    const clip = new Audio(`audio/${folder}/closing.mp3`);
+    clip.preload = 'auto';
+    const finish = () => {
+      const next = closingDone;
+      closingDone = null;
+      if (next && tourAudio === clip) next();
+    };
+    clip.addEventListener('ended', finish);
+    clip.addEventListener('error', finish);
+    closingClips[folder] = clip;
+    clip.load();
+  }
+  return closingClips[folder];
+}
+
 function playClosing(folder, onDone) {
-  let done = false;
-  const finish = () => {
-    if (done) return;
-    done = true;
+  const clip = closingClip(folder);
+  // A missing file has an error and no sound: the journey finishes straight away.
+  if (clip.error) {
     onDone();
-  };
-  const audio = new Audio(`audio/${folder}/closing.mp3`);
-  audio.muted = bgMuted;
-  audio.addEventListener('ended', () => { if (tourAudio === audio) finish(); });
-  audio.addEventListener('error', finish);
-  tourAudio = audio;
-  audio.play().catch(() => {});
+    return;
+  }
+  clip.muted = bgMuted;
+  clip.currentTime = 0;
+  closingDone = onDone;
+  tourAudio = clip;
+  clip.play().catch(() => {});
 }
 
 // Pause keeps the current part where it is. Resume carries on from that point.
@@ -422,6 +441,11 @@ function tourPlay(i, offsetMs = 0, record = true) {
     if (advanced || tourIndex !== i) return;
     advanced = true;
     clearTimeout(tourTimer);
+    // After the last part, the closing line follows straight on, with no pause.
+    if (i + 1 >= tourScript().length) {
+      tourPlay(i + 1);
+      return;
+    }
     tourTimer = setTimeout(() => tourPlay(i + 1), 900);
   };
 
@@ -448,6 +472,7 @@ function startTour() {
   stopTour();
   trackJourneyStart();
   if (bgMuted) setBgMuted(false); // Begin turns the sound on, so the narration is heard
+  closingClip(getLang() === 'mr' ? 'tour-mr' : 'tour'); // preload the closing line
   if (getLang() === 'mr') {
     startMarathiTour(0, 0, true);
     return;
