@@ -19,6 +19,9 @@ export const VIEWS = {
 /** Landing view: close in from the rider's seat, looking down at the grab bar and the rider's hands toward the driver. */
 export const POV = { eye: [0.0, 3.3, 1.36], look: [0.0, 2.03, -0.42] };
 
+/** Opening view, from the chariot's right side so the whole scene shows. Held 5 seconds, then glides to POV. */
+export const OPENING = { eye: [33.0, 4.2, -3.6], look: [0.0, 2.8, -3.6] };
+
 /** Roadside milestones repeat every LOOP_LENGTH units: one samsara cycle. */
 const LOOP_LENGTH = 168;
 
@@ -74,7 +77,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 5000);
-  camera.position.set(...POV.eye);
+  camera.position.set(...OPENING.eye);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -82,8 +85,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   controls.maxPolarAngle = Math.PI / 2 - 0.03;
   controls.minDistance = 1.2;
   controls.maxDistance = 220;
-  controls.target.set(...POV.look);
+  controls.target.set(...OPENING.look);
   controls.update();
+  // Hold the opening view for 5 seconds, then glide to the landing view. Dragging cancels the glide.
+  setTimeout(() => { if (!tween) startTween(POV.eye, POV.look, 2.5); }, 5000);
 
   // First-person rig: the rider's own hands gripping the brass bar. Only shown near the rider's seat.
   scene.add(camera);
