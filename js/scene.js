@@ -708,7 +708,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   }, 1, 1);
   const soulMat = new THREE.SpriteMaterial({ map: bodyTex, transparent: true, opacity: 0.45, depthWrite: false, fog: false });
   const soul = new THREE.Sprite(soulMat);
-  soul.scale.set(2.97, 4.275, 1); // oval, about the same size as the rider it replaces
+  soul.scale.set(2.376, 3.42, 1); // oval, about the same size as the rider it replaces
   soul.position.set(0.0, 2.4, RIDER_BODY_Z);
   rider.add(soul);
   const glowTex = makeCanvasTexture((ctx, s) => {
