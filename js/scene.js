@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createChariotModel } from './chariot.js';
 
 /** Camera eye and look-at point for each lesson (scene units). */
 export const VIEWS = {
-  atman: { eye: [0.0, 4.2, 4.0], look: [0.0, 2.97, 0.2] },
+  atman: { eye: [0.0, 4.2, 4.0], look: [0.0, 2.7, 0.2] },
   sharira: { eye: [4.2, 3.6, 4.6], look: [0.0, 1.5, 0.0] },
   buddhi: { eye: [1.5, 3.1, 0.6], look: [0.0, 2.4, -1.05] },
   manas: { eye: [3.1, 3.6, 1.6], look: [0.0, 2.0, -4.2] },
@@ -513,127 +514,24 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const chariot = new THREE.Group();
   scene.add(chariot);
 
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.28, 3.8), wood);
-  floor.position.set(0, 1.05, 0);
-  floor.castShadow = true;
-  floor.receiveShadow = true;
-  chariot.add(floor);
-  tag(floor, 'sharira');
-
-  const floorTrim = new THREE.Mesh(new THREE.BoxGeometry(3.62, 0.1, 3.92), wood);
-  floorTrim.position.set(0, 1.15, 0);
-  chariot.add(floorTrim);
-  tag(floorTrim, 'sharira');
-
-  const frontPanel = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.95, 0.18), wood);
-  frontPanel.position.set(0, 1.65, -1.78);
-  frontPanel.castShadow = true;
-  chariot.add(frontPanel);
-  tag(frontPanel, 'sharira');
-
-  const frontRail = new THREE.Mesh(new THREE.BoxGeometry(3.65, 0.14, 0.26), gold);
-  frontRail.position.set(0, 2.2, -1.78);
-  chariot.add(frontRail);
-  tag(frontRail, 'sharira');
-
-  [-1.7, 1.7].forEach((x) => {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.05, 3.65), wood);
-    wall.position.set(x, 1.65, 0);
-    wall.castShadow = true;
-    chariot.add(wall);
-    tag(wall, 'sharira');
-
-    const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 3.78), gold);
-    topRail.position.set(x, 2.2, 0);
-    chariot.add(topRail);
-    tag(topRail, 'sharira');
+  // The chariot body and its four spoked wheels come from js/chariot.js. That model runs along x with
+  // the front at +x. Turning it by 90 degrees puts the front at -z, the way the scene faces. Its driver
+  // seat then sits at z = -1.05, where Krishna sits.
+  const chariotModel = createChariotModel();
+  chariotModel.group.rotation.y = Math.PI / 2;
+  chariotModel.group.position.set(0, 0, -1.27);
+  chariot.add(chariotModel.group);
+  tag(chariotModel.group, 'sharira'); // the body and wheels are part of the chariot
+  // The model has its own gold material; mark its gold meshes so hovering the chariot glows them.
+  chariotModel.group.traverse((m) => {
+    if (m.isMesh && m.material.color.getHex() === 0xe3b14d) m.userData.alwaysGlow = true;
   });
-
-  [[-1.7, -1.78], [1.7, -1.78], [-1.7, 1.78], [1.7, 1.78]].forEach(([x, z]) => {
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 1.4, 12), gold);
-    pillar.position.set(x, 1.75, z);
-    pillar.castShadow = true;
-    chariot.add(pillar);
-    tag(pillar, 'sharira');
-
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), gold);
-    knob.position.set(x, 2.48, z);
-    chariot.add(knob);
-    tag(knob, 'sharira');
-  });
-
-  [-1.7, 1.7].forEach((x) => {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 3.6, 10), gold);
-    pole.position.set(x, 3.8, 1.78);
-    chariot.add(pole);
-    tag(pole, 'sharira');
-
-  });
-
-  const yokeMain = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 4.4, 10), wood);
-  yokeMain.rotation.x = Math.PI / 2;
-  yokeMain.position.set(0, 1.15, -3.7);
-  chariot.add(yokeMain);
+  const chariotWheels = chariotModel.wheels;
 
   const yokeCross = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 5.8, 10), gold);
   yokeCross.rotation.z = Math.PI / 2;
   yokeCross.position.set(0, 1.4, -5.2);
   chariot.add(yokeCross);
-
-  // Spoked wheels: the turning wheel is the samsara cycle.
-  const spokeGeo = new THREE.CylinderGeometry(0.032, 0.045, 2.0, 8);
-  const rimGeo = new THREE.TorusGeometry(1.02, 0.1, 12, 28);
-  const hubGeo = new THREE.CylinderGeometry(0.22, 0.24, 0.36, 14);
-  function createWheel(x) {
-    const g = new THREE.Group();
-    const rimMesh = new THREE.Mesh(rimGeo, gold);
-    rimMesh.rotation.y = Math.PI / 2;
-    rimMesh.castShadow = true;
-    g.add(rimMesh);
-    for (let i = 0; i < 6; i++) {
-      const spoke = new THREE.Mesh(spokeGeo, wood);
-      spoke.rotation.x = (i * Math.PI) / 6;
-      g.add(spoke);
-    }
-    const hub = new THREE.Mesh(hubGeo, gold);
-    hub.rotation.z = Math.PI / 2;
-    g.add(hub);
-    g.position.set(x, 1.04, 0);
-    tag(g, 'sharira'); // the wheels are part of the chariot
-    return g;
-  }
-  const leftWheel = createWheel(-1.98);
-  const rightWheel = createWheel(1.98);
-  chariot.add(leftWheel, rightWheel);
-
-  // Golden canopy resting on top of the two flag poles, over the rider.
-  const canopyTex = makeCanvasTexture((ctx, s) => {
-    ctx.fillStyle = '#c99a2e';
-    ctx.fillRect(0, 0, s, s);
-    ctx.strokeStyle = 'rgba(110,70,10,0.55)';
-    ctx.lineWidth = 3;
-    for (let i = -s; i < s * 2; i += 64) {
-      ctx.beginPath();
-      ctx.moveTo(i, 0);
-      ctx.lineTo(i + s, s);
-      ctx.stroke();
-    }
-    ctx.fillStyle = 'rgba(255,230,150,0.45)';
-    for (let y = 16; y < s; y += 64) {
-      for (let x = 16; x < s; x += 64) {
-        ctx.beginPath();
-        ctx.arc(x, y, 5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }, 2, 1);
-  const canopyMat = new THREE.MeshStandardMaterial({ map: canopyTex, color: 0xffffff, metalness: 0.85, roughness: 0.3, side: THREE.DoubleSide });
-  const canopy = new THREE.Mesh(new THREE.SphereGeometry(1.9, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2), canopyMat);
-  canopy.scale.y = 0.4;
-  canopy.position.set(0, 5.25, 1.78);
-  canopy.castShadow = true;
-  chariot.add(canopy);
-  tag(canopy, 'sharira');
 
   // Buddhi: Krishna, the charioteer.
   const krishna = new THREE.Group();
@@ -706,12 +604,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   tag(krishna, 'buddhi');
   chariot.add(krishna);
 
-  // Back platform: one slab spanning the full width of the chariot, where the rider stands.
-  const backPlatform = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.44, 1.9), wood);
-  backPlatform.position.set(0, 1.41, 0.95); // front edge at z = 0, under the grab bar; back edge flush with the floor
-  backPlatform.castShadow = true;
-  backPlatform.receiveShadow = true;
-  chariot.add(backPlatform);
+  // The rear seat in js/chariot.js is where the rider stands.
 
   // Atman: an oval soul seated behind the driver, with a white fire-like glow that flickers.
   const soulMat = new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xfff1c0, emissiveIntensity: 1.6, roughness: 0.4 });
@@ -741,13 +634,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   chariot.add(rider);
   atmanFlame = { mat: soulMat, glow: soulGlow };
 
-  // A grab bar across the front of the chariot, in front of the rider.
-  const grabBar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 12), gold);
-  grabBar.rotation.z = Math.PI / 2;
-  grabBar.position.set(0.0, 2.0, 0.0);
-  grabBar.castShadow = true;
-  chariot.add(grabBar);
-  tag(grabBar, 'sharira');
 
   // Indriyas: five horses, one for each sense. Manas: the reins joining charioteer to horses.
   const horses = [];
@@ -899,10 +785,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       if (mesh.userData.partKey !== key && mesh.userData.alsoHighlight !== key) return;
       // Vishaya highlights only the road itself, not the terrain, hills or trees.
       if (key === 'vishaya' && !mesh.userData.isRoad) return;
-      // Sharira glows only its gold and canopy parts; wooden parts stay as they are.
+      // Sharira glows only its gold parts; wooden parts stay as they are.
       // Check the original material: a mesh still fading out already holds its glow copy.
       const base = hoverItems.get(mesh) ? hoverItems.get(mesh).orig : mesh.material;
-      if (key === 'sharira' && !mesh.userData.alwaysGlow && base !== gold && base !== canopyMat) return;
+      if (key === 'sharira' && !mesh.userData.alwaysGlow && base !== gold) return;
       const m = mesh.material;
       if (!m || !m.emissive) return;
       let it = hoverItems.get(mesh);
@@ -1108,8 +994,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     }
 
 
-    leftWheel.rotation.x -= step * 0.015;
-    rightWheel.rotation.x -= step * 0.015;
+    for (const w of chariotWheels) w.rotation.z -= step * 0.015;
 
     // Horses, legs and reins.
     horses.forEach((h, i) => {
