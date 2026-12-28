@@ -103,6 +103,11 @@ function setBgMuted(muted) {
 function syncMusicIcon() {
   $('btn-audio').setAttribute('aria-pressed', String(!bgMuted));
   syncMusicLabel();
+  // Muted during a journey: bring the "Tap for music" hint back (it hides once music has played).
+  if (tourIndex !== -1 && bgMuted) {
+    document.body.classList.remove('music-started');
+    document.body.classList.add('music-tip-on');
+  }
 }
 
 function syncMusicLabel() {
