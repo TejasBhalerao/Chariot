@@ -101,8 +101,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   };
   const barY = -0.3;
   const barZ = -0.72;
-  povRig.add(rigLimb(new THREE.Vector3(-0.8, barY, barZ), new THREE.Vector3(0.8, barY, barZ), 0.03, rigBrass));
-  // No hands or arms are drawn on the bar: only the brass bar itself.
 
   // ---- Lights -----------------------------------------------------------
   const hemi = new THREE.HemisphereLight(NIGHT.hemiSky, NIGHT.hemiGround, NIGHT.hemi);
