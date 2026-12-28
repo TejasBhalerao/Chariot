@@ -413,7 +413,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
   const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
-  scene.add(new THREE.Points(starGeo, starMat));
+  // One static star layer at the back of the scene: drawn first, never moved, scaled or faded by the zoom.
+  const starLayer = new THREE.Points(starGeo, starMat);
+  starLayer.renderOrder = -1;
+  scene.add(starLayer);
 
   // Brahman view only: a stylised Earth, its cloud layer, and a spiral galaxy far behind the road.
   const cosmos = new THREE.Group();
@@ -504,22 +507,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     extraGalaxies.push(pts);
   }
 
-  // Stars for the Brahman view: sparse, bright points on a far shell around Earth.
-  const cosmosStarCount = 700;
-  const cosmosStarPos = new Float32Array(cosmosStarCount * 3);
-  for (let i = 0; i < cosmosStarCount; i++) {
-    const u = Math.random() * 2 - 1;
-    const th = Math.random() * Math.PI * 2;
-    const r = 1300 + Math.random() * 900;
-    const k = Math.sqrt(1 - u * u);
-    cosmosStarPos[i * 3] = r * k * Math.cos(th);
-    cosmosStarPos[i * 3 + 1] = r * u;
-    cosmosStarPos[i * 3 + 2] = r * k * Math.sin(th);
-  }
-  const cosmosStarGeo = new THREE.BufferGeometry();
-  cosmosStarGeo.setAttribute('position', new THREE.BufferAttribute(cosmosStarPos, 3));
-  const cosmosStarMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
-  cosmos.add(new THREE.Points(cosmosStarGeo, cosmosStarMat));
 
   // ---- Chariot ----------------------------------------------------------
   const chariot = new THREE.Group();
@@ -1104,7 +1091,6 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     clouds.material.opacity = 0.1 * earthIn;
     earthHalo.scale.setScalar(16 * (0.25 + 0.75 * earthIn));
     earthHalo.material.opacity = earthIn;
-    cosmosStarMat.opacity = 0.9 * earthIn;
     galaxy.material.opacity = 0.95 * earthIn;
     for (const g of extraGalaxies) g.material.opacity = 0.8 * earthIn;
     galaxy.rotation.y = state.anim * 0.03;
