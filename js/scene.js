@@ -515,7 +515,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const bodyTex = makeCanvasTexture((ctx, s) => {
     ctx.save();
     ctx.translate(s / 2, s / 2);
-    ctx.scale(0.583, 1); // 0.42 : 0.72 oval
+    ctx.scale(0.66, 1); // slightly rounder than the 0.42 : 0.72 oval
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s / 2);
     g.addColorStop(0.0, 'rgba(255,246,224,1)');
     g.addColorStop(0.5, 'rgba(255,246,224,0.92)');
