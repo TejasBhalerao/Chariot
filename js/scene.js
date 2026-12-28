@@ -562,7 +562,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   rider.add(soulHalo);
   // The Atman, 0.6 of its former size, under the rear seat on the red carpet (chariot-local).
   rider.scale.setScalar(0.6);
-  rider.position.set(-1.36, 1.9, 0);
+  rider.position.set(-1.35, 3.15, 0); // sits on the rear seat cushion (top at y 2.17), centred on it
   tag(rider, 'atman');
   chariotModel.group.add(rider);
   atmanFlame = { glow: soulGlow, halo: soulHalo };

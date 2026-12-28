@@ -683,11 +683,6 @@ export function createDriverModel() {
       belt.position.y = -0.25;
       torsoGroup.add(belt);
 
-      const shawl = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.075, 10, 24), matSash);
-      shawl.position.set(0.02, 0.12, 0.02);
-      shawl.rotation.set(0.7, 0.5, 0.4);
-      shawl.castShadow = true;
-      torsoGroup.add(shawl);
 
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.18, 12), matSkin);
       neck.position.set(0, 0.44, 0);
@@ -699,10 +694,6 @@ export function createDriverModel() {
       head.castShadow = true;
       torsoGroup.add(head);
 
-      const beard = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 12), matBeard);
-      beard.position.set(0.09, 0.52, 0);
-      beard.scale.set(0.85, 0.95, 0.85);
-      torsoGroup.add(beard);
 
       const turbanBase = new THREE.Mesh(new THREE.SphereGeometry(0.215, 20, 16), matTunic);
       turbanBase.position.set(-0.01, 0.72, 0);
@@ -793,12 +784,6 @@ function createSingleHorse(coatHex, maneHex, index) {
       neck.castShadow = true;
       neckGroup.add(neck);
 
-      for (let m = 0; m < 4; m++) {
-        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 8), matMane);
-        tuft.position.set(-0.22, 0.15 + m * 0.19, 0);
-        tuft.rotation.z = 1.25;
-        neckGroup.add(tuft);
-      }
 
       const headGroup = new THREE.Group();
       headGroup.position.set(0.06, 0.82, 0);
@@ -896,12 +881,13 @@ export function createHorsesModel() {
   const horsesGroup = new THREE.Group();
   horsesGroup.name = 'horsesGroup';
   const horses = [];
+  // One line across the chariot: the same depth for all five, spaced side by side.
   const specs = [
-    { coat: 0x3d5a80, mane: 0x22324d, x: -1.8, z: -1.5 }, // Indigo
-    { coat: 0x8b3a2b, mane: 0x4a1d14, x: -0.9, z: -0.75 }, // Rust
-    { coat: 0xf4f0e8, mane: 0xd8cfbc, x: 0.0, z: 0.0 },    // Cream
-    { coat: 0xd4a017, mane: 0x8a6510, x: 0.9, z: 0.75 },   // Saffron
-    { coat: 0x2e6b4f, mane: 0x1a3d2c, x: 1.8, z: 1.5 }     // Deep green
+    { coat: 0x3d5a80, mane: 0x22324d, x: 0, z: -1.8 }, // Indigo
+    { coat: 0x8b3a2b, mane: 0x4a1d14, x: 0, z: -0.9 }, // Rust
+    { coat: 0xf4f0e8, mane: 0xd8cfbc, x: 0, z: 0.0 },  // Cream
+    { coat: 0xd4a017, mane: 0x8a6510, x: 0, z: 0.9 },  // Saffron
+    { coat: 0x2e6b4f, mane: 0x1a3d2c, x: 0, z: 1.8 }   // Deep green
   ];
   specs.forEach((s, i) => {
     const h = createSingleHorse(s.coat, s.mane, i);
