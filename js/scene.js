@@ -19,7 +19,7 @@ export const VIEWS = {
 /** Landing view: close in from the rider's seat, looking down at the grab bar and the rider's hands toward the driver. */
 export const POV = { eye: [0.0, 3.3, 1.36], look: [0.0, 2.03, -0.42] };
 
-/** Opening view, from the chariot's right side so the whole scene shows. Held 5 seconds, then glides to the Atman view (VIEWS.atman) over 5 seconds. */
+/** Opening view, from the chariot's right side so the whole scene shows. Held 5 seconds, then glides to the landing view (POV) over 5 seconds. */
 export const OPENING = { eye: [33.0, 4.2, -3.6], look: [0.0, 2.8, -3.6] };
 
 /** Roadside milestones repeat every LOOP_LENGTH units: one samsara cycle. */
@@ -87,8 +87,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   controls.maxDistance = 220;
   controls.target.set(...OPENING.look);
   controls.update();
-  // Hold the opening view for 5 seconds, then glide to the Atman view. Dragging cancels the glide.
-  setTimeout(() => { if (!tween) startTween(VIEWS.atman.eye, VIEWS.atman.look, 5); }, 5000);
+  // Hold the opening view for 5 seconds, then glide to the landing view. Dragging cancels the glide.
+  setTimeout(() => { if (!tween) startTween(POV.eye, POV.look, 5); }, 5000);
 
   // First-person rig: the rider's own hands gripping the brass bar. Only shown near the rider's seat.
   scene.add(camera);
