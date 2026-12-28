@@ -569,8 +569,26 @@ export function createDriverModel() {
         forearm.castShadow = true;
         armGroup.add(forearm);
 
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), matSkin);
+        // Hand: a palm, four curled fingers and a thumb, closed round the rein at the grip point (the group origin).
+        const hand = new THREE.Group();
         hand.position.set(0.66, 0.06, -zSign * 0.06);
+        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.056, 14, 10), matSkin);
+        palm.scale.set(1.25, 0.78, 1.05);
+        palm.castShadow = true;
+        hand.add(palm);
+        [-0.03, -0.01, 0.011, 0.031].forEach((z) => {
+          const knuckle = new THREE.Mesh(new THREE.SphereGeometry(0.015, 8, 6), matSkin);
+          knuckle.position.set(0.042, -0.012, z);
+          hand.add(knuckle);
+          const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.0115, 0.068, 8), matSkin);
+          finger.position.set(0.058, -0.034, z);
+          finger.rotation.z = Math.PI / 2 + 0.7; // curls down and under, round the rein
+          hand.add(finger);
+        });
+        const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.0155, 0.0135, 0.052, 8), matSkin);
+        thumb.position.set(0.018, 0.026, -zSign * 0.048);
+        thumb.rotation.set(0.5, 0, Math.PI / 2 - 0.4);
+        hand.add(thumb);
         armGroup.add(hand);
 
         torsoGroup.add(armGroup);
