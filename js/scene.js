@@ -883,7 +883,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     downAt.y = e.clientY;
   });
   // Pointer cursor only: pointer over an entity, grab elsewhere. No hover animation.
-  // Hover cue: the part under the pointer gets a soft white glow that fades in and out (~1.5s).
+  // Hover cue disabled: the pointer only changes the cursor (see pointermove below).
   // Each hovered mesh gets its own material copy, so shared materials don't light up other parts.
   const HOVER_GLOW = new THREE.Color(0xfff4dc);
   const HOVER_MAX = 0.3;
@@ -893,28 +893,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     if (key === hoverKey) return;
     hoverKey = key;
     hoverItems.forEach((it) => { it.target = 0; });
-    if (!key) return;
-    clickables.forEach((mesh) => {
-      if (mesh.userData.partKey !== key && mesh.userData.alsoHighlight !== key) return;
-      // Vishaya highlights only the road itself, not the terrain, hills or trees.
-      if (key === 'vishaya' && !mesh.userData.isRoad) return;
-      // Sharira glows only its gold and canopy parts; wooden parts stay as they are.
-      // Check the original material: a mesh still fading out already holds its glow copy.
-      const base = hoverItems.get(mesh) ? hoverItems.get(mesh).orig : mesh.material;
-      if (key === 'sharira' && !mesh.userData.alwaysGlow && base !== gold && base !== canopyMat) return;
-      const m = mesh.material;
-      if (!m || !m.emissive) return;
-      let it = hoverItems.get(mesh);
-      if (!it) {
-        const copy = m.clone();
-        copy.emissive = HOVER_GLOW.clone();
-        copy.emissiveIntensity = 0;
-        it = { mesh, orig: m, copy, level: 0, target: 1 };
-        hoverItems.set(mesh, it);
-      }
-      it.target = 1;
-      mesh.material = it.copy;
-    });
+    // No white highlight on hover: entities only change the cursor. Any glow already
+    // showing fades out through updateHover.
   }
   let hoverT = 0;
   function updateHover(now) {
