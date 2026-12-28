@@ -188,7 +188,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const hoofMat = new THREE.MeshStandardMaterial({ color: 0x2c241e });
   const skinMat = new THREE.MeshStandardMaterial({ color: 0x35688c, roughness: 0.48, metalness: 0.05 });
   const seatMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7, metalness: 0.04 });
-  const reinMat = new THREE.MeshStandardMaterial({ color: 0x3b2414, roughness: 0.6, metalness: 0 }); // dark leather reins
+  const reinMat = new THREE.MeshBasicMaterial({ color: 0xffe9b0 }); // pale gold reins, unlit so they show on the road and the sky
   const hillMat = new THREE.MeshStandardMaterial({ color: 0x6a5c48, roughness: 1, fog: false }); // natural rock colour, not washed out by haze
   // Conifer foliage: dark green with speckled needle texture, in three slight tints.
   const needleTex = makeCanvasTexture((ctx, s) => {
@@ -568,17 +568,23 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   chariotModel.group.add(horsesModel.group);
   tag(horsesModel.group, 'indriyas');
   const horses = horsesModel.horses;
-  const reinCurves = [];
-  const reinMeshes = [];
-  horses.forEach(() => {
-    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3());
-    const reinMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.09, 8, false), reinMat);
-    reinMesh.frustumCulled = false; // the reins are redrawn every frame; never cull them
-    tag(reinMesh, 'manas');
-    chariot.add(reinMesh);
-    reinCurves.push(curve);
-    reinMeshes.push(reinMesh);
+  // One straight rein per horse: a unit cylinder stretched between the driver's hand and the horse's bit each frame.
+  const reinMeshes = horses.map(() => {
+    const rein = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 8), reinMat);
+    rein.frustumCulled = false; // placed every frame; never cull it
+    tag(rein, 'manas');
+    chariot.add(rein);
+    return rein;
   });
+  const reinUp = new THREE.Vector3(0, 1, 0);
+  const reinDir = new THREE.Vector3();
+  function placeRein(mesh, a, b) {
+    reinDir.subVectors(b, a);
+    const len = reinDir.length();
+    mesh.position.copy(a).add(b).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(reinUp, reinDir.normalize());
+    mesh.scale.set(1, len, 1);
+  }
 
   // Materials that Brahman can light up (anything with an emissive channel).
   const brahmanMats = new Set();
@@ -837,8 +843,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     for (const w of chariotWheels) w.rotation.z -= step * 0.015;
 
     // Horses, legs and reins. Reins are kept in chariot space, so they move with the chariot.
-    const reinHand = new THREE.Vector3();
-    const reinBit = new THREE.Vector3();
+    const reinA = new THREE.Vector3();
+    const reinB = new THREE.Vector3();
     horses.forEach((h, i) => {
       const phase = t * lerp(8.2, 14.5, w) + i * 0.7;
       const baseX = h.userData.baseX;
@@ -853,16 +859,17 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       legs[2].rotation.z = -Math.sin(phase) * 0.55;
       legs[3].rotation.z = -Math.sin(phase + 0.4) * 0.55;
 
-      // Each rein starts at the driver's hand on the same side, so it follows the hand's movement.
+    });
+
+    // Reins: from the driver's hand on each horse's side to that horse's bit, in chariot space.
+    horses.forEach((h, i) => {
       const handSide = h.userData.lateral < 0 ? -1 : 1;
       const d = driverArms.find((a) => a.side === handSide);
-      const c = reinCurves[i];
-      c.v0.copy(chariot.worldToLocal(d.hand.getWorldPosition(reinHand)));
-      c.v2.copy(chariot.worldToLocal(h.userData.bitRing.getWorldPosition(reinBit)));
-      c.v1.copy(c.v0).lerp(c.v2, 0.5);
-      c.v1.y = (c.v0.y + c.v2.y) * 0.5 + lerp(0.25, 0.4, w); // arc the rein up off the chariot floor
-      reinMeshes[i].geometry.dispose();
-      reinMeshes[i].geometry = new THREE.TubeGeometry(c, 12, 0.09, 8, false);
+      d.hand.getWorldPosition(reinA);
+      h.userData.bitRing.getWorldPosition(reinB);
+      chariot.worldToLocal(reinA);
+      chariot.worldToLocal(reinB);
+      placeRein(reinMeshes[i], reinA, reinB);
     });
 
     // Driver's hands make small rein movements, out of step with the horses.
