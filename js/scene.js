@@ -698,17 +698,17 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     ctx.scale(0.583, 1); // 0.42 : 0.72 oval
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s / 2);
     g.addColorStop(0.0, 'rgba(255,246,224,1)');
-    g.addColorStop(0.55, 'rgba(255,246,224,0.95)');
-    g.addColorStop(0.8, 'rgba(255,246,224,0.55)');
-    g.addColorStop(0.95, 'rgba(255,246,224,0.12)');
+    g.addColorStop(0.4, 'rgba(255,246,224,0.9)');
+    g.addColorStop(0.7, 'rgba(255,246,224,0.45)');
+    g.addColorStop(0.9, 'rgba(255,246,224,0.1)');
     g.addColorStop(1.0, 'rgba(255,246,224,0)');
     ctx.fillStyle = g;
     ctx.fillRect(-s, -s, s * 2, s * 2);
     ctx.restore();
   }, 1, 1);
-  const soulMat = new THREE.SpriteMaterial({ map: bodyTex, transparent: true, opacity: 0.6, depthWrite: false, fog: false });
+  const soulMat = new THREE.SpriteMaterial({ map: bodyTex, transparent: true, opacity: 0.45, depthWrite: false, fog: false });
   const soul = new THREE.Sprite(soulMat);
-  soul.scale.set(0.84, 1.44, 1); // oval, about the same size as the rider it replaces
+  soul.scale.set(1.1, 1.9, 1); // oval, about the same size as the rider it replaces
   soul.position.set(0.0, 2.4, RIDER_BODY_Z);
   rider.add(soul);
   const glowTex = makeCanvasTexture((ctx, s) => {
@@ -1078,8 +1078,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     if (atmanFlame) {
       // Slow breathing glow: one gentle cycle every few seconds.
       const flick = 0.88 + 0.12 * Math.sin(t * 0.9) + 0.04 * Math.sin(t * 2.1);
-      atmanFlame.glow.material.opacity = Math.min(1, 0.85 * flick);
-      atmanFlame.halo.material.opacity = 0.22 * flick;
+      atmanFlame.glow.material.opacity = Math.min(1, 0.4 * flick);
+      atmanFlame.halo.material.opacity = 0.1 * flick;
       const wobble = 1 + 0.03 * Math.sin(t * 1.1);
       atmanFlame.halo.scale.set(4.6 * wobble, 5.6 * wobble, 1);
     }
