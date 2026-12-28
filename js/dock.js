@@ -13,19 +13,11 @@ const ITEMS = [
     svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="atmanBg3d" cx="50%" cy="35%" r="70%"><stop offset="0%" stop-color="#7c4e2e"/><stop offset="100%" stop-color="#241308"/></radialGradient>
-          <radialGradient id="atmanGold3d" cx="35%" cy="28%" r="65%"><stop offset="0%" stop-color="#fff4be"/><stop offset="45%" stop-color="#d49837"/><stop offset="100%" stop-color="#5a3408"/></radialGradient>
-          <linearGradient id="atmanRed3d" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0%" stop-color="#e34444"/><stop offset="55%" stop-color="#9e1f1f"/><stop offset="100%" stop-color="#4d0909"/></linearGradient>
-          <radialGradient id="atmanSkin3d" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#ffe0c2"/><stop offset="100%" stop-color="#b5835e"/></radialGradient>
+          <radialGradient id="atmanGlow3d" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffaf0" stop-opacity="1"/><stop offset="45%" stop-color="#fff1cf" stop-opacity="0.92"/><stop offset="78%" stop-color="#ffe2a0" stop-opacity="0.45"/><stop offset="100%" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
         </defs>
         <rect width="80" height="56" fill="url(#atmanBg3d)"/>
-        <ellipse cx="40" cy="52" rx="22" ry="6" fill="rgba(0,0,0,0.45)"/>
-        <path d="M21 56 L26 30 Q40 24 54 30 L59 56 Z" fill="url(#atmanRed3d)"/>
-        <path d="M31 31 L49 31 L46 56 L34 56 Z" fill="url(#atmanGold3d)"/>
-        <path d="M25 35 L13 48" stroke="#9e1f1f" stroke-width="6.5" stroke-linecap="round"/>
-        <path d="M55 35 L67 48" stroke="#9e1f1f" stroke-width="6.5" stroke-linecap="round"/>
-        <circle cx="40" cy="21" r="9.5" fill="url(#atmanSkin3d)"/>
-        <path d="M29.5 19 Q40 6 50.5 19 Q47 23 40 23 Q33 23 29.5 19 Z" fill="url(#atmanGold3d)"/>
-        <ellipse cx="37" cy="13" rx="3.5" ry="1.8" fill="#fff8dc" opacity="0.65"/>
+        <circle cx="40" cy="28" r="22" fill="url(#atmanGlow3d)"/>
+        <circle cx="40" cy="28" r="11" fill="#fffaf0"/>
       </svg>`,
   },
   {
@@ -33,7 +25,7 @@ const ITEMS = [
     svg: `<svg viewBox="0 0 80 56" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="buddhiBg3d" cx="50%" cy="35%" r="70%"><stop offset="0%" stop-color="#624429"/><stop offset="100%" stop-color="#1d1108"/></radialGradient>
-          <linearGradient id="buddhiBlue3d" x1="20%" y1="0%" x2="80%" y2="100%"><stop offset="0%" stop-color="#58a8e3"/><stop offset="60%" stop-color="#27628f"/><stop offset="100%" stop-color="#12314a"/></linearGradient>
+          <linearGradient id="buddhiBlue3d" x1="20%" y1="0%" x2="80%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#eee8d8"/><stop offset="100%" stop-color="#b9b09a"/></linearGradient>
           <radialGradient id="buddhiSkin3d" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#ffe0c2"/><stop offset="100%" stop-color="#b5835e"/></radialGradient>
         </defs>
         <rect width="80" height="56" fill="url(#buddhiBg3d)"/>
