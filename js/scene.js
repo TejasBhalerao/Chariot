@@ -519,8 +519,8 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s / 2);
     g.addColorStop(0.0, 'rgba(255,246,224,1)');
     g.addColorStop(0.5, 'rgba(255,246,224,0.92)');
-    g.addColorStop(0.78, 'rgba(255,246,224,0.5)');
-    g.addColorStop(0.93, 'rgba(255,246,224,0.1)');
+    g.addColorStop(0.88, 'rgba(255,246,224,0.6)');
+    g.addColorStop(0.97, 'rgba(255,246,224,0.08)');
     g.addColorStop(1.0, 'rgba(255,246,224,0)');
     ctx.fillStyle = g;
     ctx.fillRect(-s, -s, s * 2, s * 2);
