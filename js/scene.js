@@ -187,7 +187,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   const hoofMat = new THREE.MeshStandardMaterial({ color: 0x2c241e });
   const skinMat = new THREE.MeshStandardMaterial({ color: 0x35688c, roughness: 0.48, metalness: 0.05 });
   const seatMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7, metalness: 0.04 });
-  const hillMat = new THREE.MeshStandardMaterial({ color: 0x6a5c48, roughness: 1, fog: false }); // natural rock colour, not washed out by haze
+  const hillMat = new THREE.MeshStandardMaterial({ color: 0x1d2b48, roughness: 1, fog: false }); // dark night blue mountains, not washed out by haze
   // Conifer foliage: dark green with speckled needle texture, in three slight tints.
   const needleTex = makeCanvasTexture((ctx, s) => {
     ctx.fillStyle = '#2b5530';
