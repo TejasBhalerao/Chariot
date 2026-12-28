@@ -848,10 +848,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       h.rotation.x = lerp(Math.cos(phase) * 0.04, -0.08 + Math.cos(phase) * 0.12, w);
 
       const legs = h.userData.legs;
-      legs[0].rotation.x = Math.sin(phase) * 0.55;
-      legs[1].rotation.x = Math.sin(phase + 0.4) * 0.55;
-      legs[2].rotation.x = -Math.sin(phase) * 0.55;
-      legs[3].rotation.x = -Math.sin(phase + 0.4) * 0.55;
+      legs[0].rotation.z = Math.sin(phase) * 0.55;
+      legs[1].rotation.z = Math.sin(phase + 0.4) * 0.55;
+      legs[2].rotation.z = -Math.sin(phase) * 0.55;
+      legs[3].rotation.z = -Math.sin(phase + 0.4) * 0.55;
 
       // Each rein starts at the driver's hand on the same side, so it follows the hand's movement.
       const handSide = h.userData.lateral < 0 ? -1 : 1;
@@ -860,7 +860,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
       c.v0.copy(chariot.worldToLocal(d.hand.getWorldPosition(reinHand)));
       c.v2.copy(chariot.worldToLocal(h.userData.bitRing.getWorldPosition(reinBit)));
       c.v1.copy(c.v0).lerp(c.v2, 0.5);
-      c.v1.y = lerp(1.72, 2.05, w);
+      c.v1.y = (c.v0.y + c.v2.y) * 0.5 + lerp(0.25, 0.4, w); // arc the rein up off the chariot floor
       reinMeshes[i].geometry.dispose();
       reinMeshes[i].geometry = new THREE.TubeGeometry(c, 12, 0.05, 8, false);
     });
