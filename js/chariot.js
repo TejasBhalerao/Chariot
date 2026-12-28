@@ -376,28 +376,6 @@ export function createChariotModel() {
 
       // --- B. Balustrade Side Railings & Armrests (Bars on Left & Right) ---
       [-0.79, 0.79].forEach((z) => {
-        // Rear canopy seating balustrade: curved top handrail descending toward well
-        const rearRailCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-2.12, 2.72, z),
-          new THREE.Vector3(-1.62, 2.58, z),
-          new THREE.Vector3(-1.05, 2.46, z),
-          new THREE.Vector3(-0.62, 2.44, z)
-        ]);
-        const rearRail = new THREE.Mesh(
-          new THREE.TubeGeometry(rearRailCurve, 18, 0.045, 10, false),
-          matAntiqueGold
-        );
-        rearRail.castShadow = true;
-        chariotGroup.add(rearRail);
-
-        // Turned vertical balusters (spindles) for rear railing
-        [-2.02, -1.8, -1.58, -1.36, -1.14, -0.92, -0.72].forEach((x, idx) => {
-          const h = 0.56 - idx * 0.032;
-          const b = createTurnedBaluster(h, 0.92);
-          b.position.set(x, 2.06, z);
-          chariotGroup.add(b);
-        });
-
         // Front driver seating armrests (left & right curved bars + turned balusters)
         const armCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(1.12, 2.48, z),
@@ -428,12 +406,6 @@ export function createChariotModel() {
       driverBackCushion.rotation.z = 0.12;
       chariotGroup.add(driverBackFrame, driverBackCushion);
 
-      // Rear backrest panel inside canopy
-      const rearBackFrame = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.78, 1.52), matWoodPrimary);
-      rearBackFrame.position.set(-2.14, 2.48, 0);
-      const rearBackCushion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.58, 1.28), matVelvetRust);
-      rearBackCushion.position.set(-2.06, 2.48, 0);
-      chariotGroup.add(rearBackFrame, rearBackCushion);
 
       // --- C. Ornate Canopy Pavilion (Rear) ---
       const pillarCorners = [
