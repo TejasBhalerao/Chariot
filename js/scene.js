@@ -310,7 +310,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     new THREE.SpriteMaterial({ map: sunTex, transparent: true, depthWrite: false, fog: false, toneMapped: false })
   );
   sunSprite.scale.set(34, 34, 1);
-  sunSprite.position.set(0, 1.5, -145); // Moksha sits lower, so more of it shows at 375 by 812
+  sunSprite.position.set(0, 6.5, -145); // Moksha sits lower, so more of it shows at 375 by 812
   scene.add(sunSprite);
 
   // Invisible sphere at the same spot, so the sun is still clickable.
@@ -318,7 +318,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     new THREE.SphereGeometry(12, 32, 32),
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false })
   );
-  sunOrb.position.set(0, 1.5, -145);
+  sunOrb.position.set(0, 6.5, -145);
   scene.add(sunOrb);
   tag(sunOrb, 'moksha');
 
@@ -337,7 +337,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   );
   halo.scale.set(42, 42, 1); // Moksha glow 40% less bright: smaller
   halo.material.opacity = 0.6; // and dimmer
-  halo.position.set(0, 1.5, -145);
+  halo.position.set(0, 6.5, -145);
   scene.add(halo);
 
   for (let i = 0; i < 14; i++) {
