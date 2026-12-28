@@ -337,7 +337,10 @@ function finishTour() {
 
 // Closing line after Brahman: audio/<folder>/closing.mp3 plays, then the journey finishes.
 // If the file is missing, the journey finishes straight away.
-// The closing clip is loaded when the journey begins, so it can start with no wait after Brahman.
+// Pause between the last part and the closing line, in both languages.
+const CLOSING_PAUSE_MS = 1000;
+
+// The closing clip is loaded when the journey begins, so it starts as soon as the pause ends.
 const closingClips = {};
 let closingDone = null;
 function closingClip(folder) {
@@ -441,12 +444,9 @@ function tourPlay(i, offsetMs = 0, record = true) {
     if (advanced || tourIndex !== i) return;
     advanced = true;
     clearTimeout(tourTimer);
-    // After the last part, the closing line follows straight on, with no pause.
-    if (i + 1 >= tourScript().length) {
-      tourPlay(i + 1);
-      return;
-    }
-    tourTimer = setTimeout(() => tourPlay(i + 1), 900);
+    // After the last part, the closing line waits a moment before it begins.
+    const isClosing = i + 1 >= tourScript().length;
+    tourTimer = setTimeout(() => tourPlay(i + 1), isClosing ? CLOSING_PAUSE_MS : 900);
   };
 
   // Use the narrated file when it exists. Playing cancels the fallback timer.
@@ -495,7 +495,11 @@ function startMarathiTour(index = 0, offsetSec = 0, record = false) {
   showMrPart(index, record);
   audio.addEventListener('timeupdate', () => onMrTime(audio));
   audio.addEventListener('ended', () => {
-    if (tourAudio === audio) playClosing('tour-mr', finishTour);
+    if (tourAudio !== audio) return;
+    clearTimeout(tourTimer);
+    tourTimer = setTimeout(() => {
+      if (tourAudio === audio) playClosing('tour-mr', finishTour);
+    }, CLOSING_PAUSE_MS);
   });
   if (index > 0 || offsetSec > 0) {
     seekWhenReady(audio, TOUR_MR_STARTS[index] + offsetSec); // resuming: seek into the stitched file, then play
