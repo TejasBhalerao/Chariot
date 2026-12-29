@@ -392,7 +392,8 @@ body.music-started .music-hint { display: none; }
 
 /* Begin tooltip: shown once, after the sound button is first clicked. It sits above the begin button.
    app.js places it from the button's position when it appears. Clicks pass through it. */
-.begin-hint {
+.begin-hint,
+.lang-hint {
   position: fixed;
   left: 50%;
   top: 50%;
@@ -409,13 +410,15 @@ body.music-started .music-hint { display: none; }
   transition: opacity 0.8s ease;
 }
 body.begin-tip-on .begin-hint { opacity: 1; }
+body.lang-tip-on .lang-hint { opacity: 1; }
 .begin-hint .hint-click { display: none; }
 @media (min-width: 760px) {
   .begin-hint .hint-tap { display: none; }
   .begin-hint .hint-click { display: inline; }
 }
-/* Chevron pointing down at the begin button, same colour as the hint. */
-.begin-hint::after {
+/* Chevron pointing down at the button, same colour as the hint (begin and language tooltips). */
+.begin-hint::after,
+.lang-hint::after {
   content: "";
   position: absolute;
   left: 50%;

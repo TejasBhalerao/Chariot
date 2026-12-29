@@ -611,20 +611,42 @@ function resetPov() {
   scene?.reset();
 }
 
+let langTipShown = false;
+let langTipTimer = null;
 let beginTipShown = false;
-// Puts the begin tooltip just above the begin button. Called when it appears and when the window resizes.
-function placeBeginHint() {
-  const b = $('btn-tour').getBoundingClientRect();
-  const h = $('begin-hint');
+// Puts a tooltip just above its button. Called when it appears and when the window resizes.
+function placeHint(hintId, buttonId) {
+  const b = $(buttonId).getBoundingClientRect();
+  const h = $(hintId);
   h.style.left = `${b.left + b.width / 2}px`;
   h.style.top = `${b.top - 12}px`;
 }
-// The first time the sound button is clicked, the begin button gets its tooltip.
+function placeTips() {
+  if (document.body.classList.contains('lang-tip-on')) placeHint('lang-hint', 'btn-lang');
+  if (document.body.classList.contains('begin-tip-on')) placeHint('begin-hint', 'btn-tour');
+}
+// The first time the sound button is clicked, the language button gets its tooltip.
+function showLangTip() {
+  if (langTipShown) return;
+  langTipShown = true;
+  placeHint('lang-hint', 'btn-lang');
+  window.addEventListener('resize', placeTips);
+  document.body.classList.add('lang-tip-on');
+  // If the language button is not pressed, the begin tooltip still appears after a while.
+  langTipTimer = setTimeout(finishLangTip, 8000);
+}
+// Language tooltip done (language button pressed, or it timed out): the begin button gets its tooltip.
+function finishLangTip() {
+  clearTimeout(langTipTimer);
+  if (!document.body.classList.contains('lang-tip-on')) return;
+  document.body.classList.remove('lang-tip-on');
+  showBeginTip();
+}
+// Shown once, after the language tooltip.
 function showBeginTip() {
   if (beginTipShown) return;
   beginTipShown = true;
-  placeBeginHint();
-  window.addEventListener('resize', placeBeginHint);
+  placeHint('begin-hint', 'btn-tour');
   document.body.classList.add('begin-tip-on');
 }
 
@@ -633,7 +655,7 @@ function bindControls() {
   $('btn-audio').addEventListener('click', () => {
     setBgMuted(!bgMuted);
     trackSound(!bgMuted);
-    showBeginTip();
+    showLangTip();
   });
   // A journey left open when the page closes counts as a drop-off on the part it was on.
   window.addEventListener('pagehide', () => {
@@ -642,7 +664,10 @@ function bindControls() {
   $('btn-tour').addEventListener('click', toggleTourPause);
   $('btn-tour').addEventListener('click', () => document.body.classList.remove('begin-tip-on'));
   $('lesson-close').addEventListener('click', closeLesson);
-  $('btn-lang').addEventListener('click', () => setLanguage(getLang() === 'en' ? 'mr' : 'en'));
+  $('btn-lang').addEventListener('click', () => {
+    setLanguage(getLang() === 'en' ? 'mr' : 'en');
+    finishLangTip();
+  });
 
   // About popup: the icon beside the logo opens it; ×, Escape or a tap outside closes it.
   const infoPop = $('info');
