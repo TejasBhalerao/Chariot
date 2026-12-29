@@ -350,13 +350,15 @@ function finishTour() {
 // If the file is missing, the journey finishes straight away.
 // Pause between the last part and the closing line, in both languages.
 const CLOSING_PAUSE_MS = 1000;
+// Bump this when the closing clips change, so browsers fetch the new files instead of cached ones.
+const CLOSING_VERSION = '2';
 
 // The closing clip is loaded when the journey begins, so it starts as soon as the pause ends.
 const closingClips = {};
 let closingDone = null;
 function closingClip(folder) {
   if (!closingClips[folder]) {
-    const clip = new Audio(`audio/${folder}/closing.mp3`);
+    const clip = new Audio(`audio/${folder}/closing.mp3?v=${CLOSING_VERSION}`);
     clip.preload = 'auto';
     const finish = () => {
       const next = closingDone;
