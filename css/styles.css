@@ -808,7 +808,7 @@ body.journey-on .lesson { top: 16px; }
 .info-closing { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .info-modal, .info-card { transition: none; } }
 .info-art { margin: 18px 0 0; }
-.info-art img { display: block; width: auto; max-width: 100%; height: auto; max-height: 38vh; margin: 0 auto; }
+.info-art img { display: block; width: 100%; height: auto; margin: 0; }
 /* The picture fades into the panel at its edges, so there is no hard frame. */
 .info-art img {
   -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 58%, transparent 100%);
@@ -840,7 +840,6 @@ body.journey-on .lesson { top: 16px; }
   .info-sub { font-size: 13px; }
   .info-pill { margin-top: 8px; font-size: 11px; }
   .info-art { margin-top: 12px; }
-  .info-art img { max-height: 30vh; }
   .info-body, .info-closing { margin-top: 12px; font-size: 13px; line-height: 1.5; }
   .info-closing { margin-top: 8px; }
   .info-sources { margin-top: 12px; }
