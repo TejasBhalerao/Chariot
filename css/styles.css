@@ -235,7 +235,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .share-note { font-size: 12px; font-weight: 600; white-space: nowrap; }
 .share-note:empty { display: none; }
 
-.audio-btn {
+.audio-wrap {
   position: fixed;
   top: auto;
   bottom: 136px;
@@ -243,6 +243,11 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
   z-index: 10;
   width: 46px;
   height: 46px;
+}
+.audio-btn {
+  position: relative;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border-radius: 50%;
   cursor: pointer;
@@ -553,10 +558,10 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 /* ---- Small screens ---------------------------------------------------- */
 
 @media (max-width: 760px) {
-  .audio-btn { top: auto; bottom: auto; left: auto; width: 40px; height: 40px; right: 10px; }
+  .audio-wrap { top: auto; bottom: auto; left: auto; width: 40px; height: 40px; right: 10px; }
   /* Phone buttons sit 40px higher than before, so the recentre button clears the bottom bar. */
   .lang-btn { top: auto; right: 10px; bottom: 164px; width: 40px; height: 40px; font-size: 12px; }
-  .audio-btn { bottom: 212px; }
+  .audio-wrap { bottom: 212px; }
   .top-actions { top: 12px; right: 10px; gap: 6px; }
   .like-btn { height: 40px; padding: 0 12px 0 10px; font-size: 12px; }
   .comment-btn { padding: 0 10px; }
@@ -661,13 +666,13 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 /* Short landscape screens (a phone turned sideways). The floating buttons sit above the
    bottom bar, and the "Tap for music" hint moves up above the sound button. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .audio-btn { bottom: 170px; }
+  .audio-wrap { bottom: 170px; }
   .lang-btn { bottom: 116px; }
   .fab { bottom: 62px; }
   /* The lesson card moves to the left, so the stack and the hint on the right are clear of it. */
   .lesson { top: 16px; right: auto; left: 16px; width: min(330px, calc(50vw - 24px)); max-height: calc(100vh - 130px); }
-  .audio-btn .music-hint { top: auto; right: 0; bottom: calc(100% + 8px); transform: none; }
-  .audio-btn .music-hint::after {
+  .audio-wrap .music-hint { top: auto; right: 0; bottom: calc(100% + 8px); transform: none; }
+  .audio-wrap .music-hint::after {
     left: auto;
     right: 15px;
     top: 100%;
@@ -698,6 +703,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 .brand,
 .top-actions,
 .lang-btn,
+.audio-wrap,
 .audio-btn,
 .fab {
   transition: opacity 1.2s ease;
@@ -705,6 +711,7 @@ html:lang(mr) .like-btn .like-count { font-family: var(--sans); }
 body.journey-on .brand,
 body.journey-on .top-actions,
 body.journey-on .lang-btn,
+body.journey-on .audio-wrap,
 body.journey-on .audio-btn,
 body.journey-on .fab {
   opacity: 0;

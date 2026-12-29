@@ -7,7 +7,7 @@ const STORAGE_KEY = 'chariot-lang';
 const STRINGS = {
   en: {
     docTitle: 'True Self',
-    loading: 'Loading your true self…',
+    loading: 'Loading your True Self…',
     infoLabel: 'About this site',
     infoSubtitle: 'The Chariot Allegory • Ratha Kalpana',
     infoWikiName: 'Rath Katha (Wikipedia)',
