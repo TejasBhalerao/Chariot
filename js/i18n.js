@@ -8,7 +8,6 @@ const STRINGS = {
   en: {
     docTitle: 'True Self',
     loading: 'Loading your true self…',
-    loaderNote: 'If this stays here, check your connection, or serve the folder locally (see README).',
     infoLabel: 'About this site',
     infoSubtitle: 'The Chariot Allegory • Ratha Kalpana',
     infoWikiName: 'Rath Katha (Wikipedia)',
@@ -61,7 +60,6 @@ const STRINGS = {
   mr: {
     docTitle: 'आत्म्याचा रथ',
     loading: 'तुमचा खरा स्व लोड होत आहे…',
-    loaderNote: 'हे इथेच राहिले, तर तुमचे इंटरनेट तपासा, किंवा हा फोल्डर स्थानिक सर्व्हरवर चालवा (README पहा).',
     infoLabel: 'या साइटबद्दल',
     infoSubtitle: 'रथ-रूपक • रथकल्पना',
     infoWikiName: 'रथ कथा (विकिपीडिया)',

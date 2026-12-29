@@ -652,7 +652,7 @@ function init() {
     });
   } catch (err) {
     $('loader').querySelector('p').textContent = 'This lesson needs WebGL, which this browser could not start.';
-    $('loader').querySelector('.loader-note').textContent = String(err.message || err);
+    $('loader').querySelector('p').textContent = String(err.message || err);
     console.error(err);
     return;
   }
