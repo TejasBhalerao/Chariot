@@ -9,7 +9,7 @@ const { createClient } = require('redis');
 const KEY = 'chariot-shares';
 // Backstop against scripted spam: at most this many counts per IP address per minute.
 const RATE_LIMIT = 30;
-const ALLOWED_ORIGINS = ['https://tejasbhalerao.github.io', 'http://localhost:8001'];
+const ALLOWED_ORIGINS = ['https://tejasbhalerao.github.io', 'https://true-self.vercel.app', 'https://chariot-ten.vercel.app', 'http://localhost:8001'];
 
 let clientPromise = null;
 

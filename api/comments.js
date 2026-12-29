@@ -14,7 +14,7 @@ const MAX_LIST = 500;
 // Backstop against spam: at most this many comments per IP address in each 10 minutes.
 const RATE_LIMIT = 5;
 const RATE_WINDOW_S = 600;
-const ALLOWED_ORIGINS = ['https://tejasbhalerao.github.io', 'http://localhost:8001'];
+const ALLOWED_ORIGINS = ['https://tejasbhalerao.github.io', 'https://true-self.vercel.app', 'https://chariot-ten.vercel.app', 'http://localhost:8001'];
 
 let clientPromise = null;
 

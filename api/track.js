@@ -20,7 +20,7 @@ const LANGS = ['en', 'mr'];
 // Backstop against scripted spam: total events per minute across all visitors (no per-IP tracking).
 const RATE_PER_MIN = 600;
 const MAX_SEC_PER_FLUSH = 4 * 60 * 60;
-const ALLOWED_ORIGINS = ['https://tejasbhalerao.github.io', 'http://localhost:8001'];
+const ALLOWED_ORIGINS = ['https://tejasbhalerao.github.io', 'https://true-self.vercel.app', 'https://chariot-ten.vercel.app', 'http://localhost:8001'];
 
 let clientPromise = null;
 
