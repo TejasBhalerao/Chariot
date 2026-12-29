@@ -5,7 +5,7 @@
 
 import { t } from './i18n.js';
 
-const API_URL = 'https://chariot-ten.vercel.app/api/comments';
+const API_URL = 'https://true-self.vercel.app/api/comments';
 const NAME_KEY = 'chariot-comment-name';
 
 let panel = null;

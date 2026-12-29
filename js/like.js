@@ -3,7 +3,7 @@
 // Each browser has a random id, kept in localStorage and sent with each request.
 // GitHub Pages cannot run /api, so the button calls the production Vercel function by its full address.
 
-const API_URL = 'https://chariot-ten.vercel.app/api/like';
+const API_URL = 'https://true-self.vercel.app/api/like';
 const ID_KEY = 'chariot-visitor';
 
 function visitorId() {

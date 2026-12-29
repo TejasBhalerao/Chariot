@@ -2,7 +2,7 @@
 // No cookies, no third-party script, no IP addresses stored. The visitor id is random per browser,
 // kept in localStorage, and hashed on the server. Off on localhost and when Do Not Track is on.
 
-const API_URL = 'https://chariot-ten.vercel.app/api/track';
+const API_URL = 'https://true-self.vercel.app/api/track';
 const ID_KEY = 'chariot-track';
 const ENABLED = !['localhost', '127.0.0.1'].includes(location.hostname) && navigator.doNotTrack !== '1';
 

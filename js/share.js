@@ -3,7 +3,7 @@
 // shared count, stored by /api/share on the production Vercel function (like the like button).
 // GitHub Pages cannot run /api, so the button calls the production address.
 
-const API_URL = 'https://chariot-ten.vercel.app/api/share';
+const API_URL = 'https://true-self.vercel.app/api/share';
 const NOTE_MS = 1800;
 
 async function copyText(text) {
