@@ -849,21 +849,14 @@ body.journey-on .lesson { top: 16px; }
   .info-links a { padding: 6px 12px; font-size: 12px; }
 }
 
-/* Desktop (760px and up): a standard dialog, 800px wide. The picture sits on the left and the text and sources on the right.
-   Nothing scrolls at normal window heights. Phone keeps the stacked layout. */
+/* Desktop (760px and up): one column, 720px wide, the picture fills the width. Spacing is tight and the source links share one row. */
 @media (min-width: 760px) {
-  .info-card {
-    max-width: 800px;
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    column-gap: 28px;
-    align-items: center;
-  }
-  .info-head { grid-column: 2; grid-row: 1; }
-  .info-art { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
-  .info-body { grid-column: 2; grid-row: 2; margin: 14px 0 0; text-align: left; }
-  .info-sources { grid-column: 2; grid-row: 3; margin-top: 14px; text-align: left; }
-  .info-links { justify-content: flex-start; flex-wrap: nowrap; gap: 8px; }
+  .info-card { max-width: 720px; }
+  .info-art { margin-top: 14px; }
+  .info-body { margin-top: 14px; }
+  .info-sources { margin-top: 14px; }
+  .info-src-lead { margin-bottom: 6px; }
+  .info-verses { margin-bottom: 8px; }
+  .info-links { flex-wrap: nowrap; justify-content: center; gap: 8px; }
   .info-links a { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
 }
