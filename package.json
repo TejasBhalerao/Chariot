@@ -1,5 +1,5 @@
 {
-  "name": "chariot",
+  "name": "true-self",
   "private": true,
   "description": "True Self: static site with Vercel functions for likes, shares, reflections and telemetry",
   "dependencies": {
