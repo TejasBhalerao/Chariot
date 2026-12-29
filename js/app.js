@@ -1,6 +1,6 @@
 import { createScene } from './scene.js';
 import { LESSONS, LESSON_INDEX } from './content.js';
-import { buildDock, setDockActive, setDockProgress, DOCK_KEYS } from './dock.js';
+import { buildDock, setDockActive, setDockProgress, DOCK_KEYS, turnToBrahman } from './dock.js';
 import { TOUR } from './tour-script.js';
 import { TOUR_MR, TOUR_MR_STARTS } from './tour-script-mr.js';
 import { getLang, setLang, t } from './i18n.js';
@@ -149,6 +149,8 @@ const NAV_ORDER = JOURNEY_ORDER.filter((key) => key !== '---').map((key) => LESS
 // Highlights the bar card for the open lesson (none when no lesson is open).
 function markJourney(index) {
   setDockActive(index >= 0 ? LESSONS[index].key : null);
+  // During the journey, Vishaya turns the bar toward Brahman on phones, as tapping Vishaya does.
+  if (tourIndex !== -1 && index >= 0 && LESSONS[index].key === 'vishaya') turnToBrahman();
 }
 
 // Previous/Next on the bar: move one lesson along, wrapping at the ends.

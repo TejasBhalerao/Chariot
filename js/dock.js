@@ -456,6 +456,10 @@ function snapTo(target) {
   clearTimeout(snapTimer);
   snapTimer = setTimeout(() => host.classList.remove('is-snapping'), 460);
 }
+// Phones: turns the bar toward Brahman, the same as tapping a Brahman-side icon. Used by the journey on Vishaya.
+export function turnToBrahman() {
+  if (PHONE.matches && Math.abs(scrollPos - phoneMaxScroll) > 0.01) snapTo(phoneMaxScroll);
+}
 // Phones: when the bar has been turned toward Brahman, bring Atman back into view.
 function backToAtman() {
   if (PHONE.matches && scrollPos > phoneMinScroll + 0.01) snapTo(phoneMinScroll);
