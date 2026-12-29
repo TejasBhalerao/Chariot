@@ -726,7 +726,7 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   // dot at Earth's place inside the galaxy. Lights and the camera stay at scene level.
   const world = new THREE.Group();
   for (const child of [...scene.children]) {
-    if (child === camera || child === cosmos || child.isLight) continue;
+    if (child === camera || child === cosmos || child === starLayer || child.isLight) continue; // stars stay at scene level
     world.add(child);
   }
   scene.add(world);
@@ -881,7 +881,10 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
     rim.intensity = NIGHT.rim;
     renderer.toneMappingExposure = NIGHT.exposure;
     scene.environmentIntensity = NIGHT.env;
-    starMat.opacity = 0.9;
+    // Stars follow the camera, so they stay fixed on the background. During the Brahman zoom they
+    // ramp in as the scene fades out, so they are visible once Brahm is gone.
+    starLayer.position.copy(camera.position);
+    starMat.opacity = 0.9 * (state.zoomedOut ? 1 - pullFade : 1);
 
     // Brahman: a shared warm glow across every lit surface, gently pulsing.
     const B = state.brahman;
