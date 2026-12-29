@@ -431,10 +431,11 @@ body.begin-tip-on .begin-hint { opacity: 1; }
 /* Language pill: slides out to the left of the language button (js/app.js places it over the button). */
 .lang-pill {
   position: fixed;
-  z-index: 11;
+  z-index: 9; /* under the language button, which stays on top and keeps its place */
   display: flex;
   gap: 6px;
-  padding: 3px;
+  /* Room on the right for the language button itself, so the outline wraps the button and the extra option. */
+  padding: 3px calc(var(--lang-size, 46px) + 9px) 3px 3px;
   border-radius: 999px;
   border: 1.5px solid rgba(255, 236, 160, 0.9);
   background: rgba(255, 255, 255, 0.06);
@@ -457,14 +458,9 @@ body.begin-tip-on .begin-hint { opacity: 1; }
   padding: 0;
   font: inherit;
   font-size: 13px;
-  order: 1;
 }
-/* The current language is the one over the button: highlighted, and last in the row. */
-.lang-pill .lang-opt.is-current {
-  order: 2;
-  border-color: var(--gold-light);
-  box-shadow: 0 0 16px rgba(255, 204, 77, 0.6), inset 0 1px 0 rgba(255, 240, 190, 0.45);
-}
+/* The current language is the button itself, so the pill only slides out the other language. */
+.lang-pill .lang-opt.is-current { display: none; }
 body.journey-on .lang-pill { opacity: 0; pointer-events: none; }
 
 /* Language tooltip: beside the language button, to its left, like "Tap for music" beside the sound button.
