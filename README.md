@@ -88,4 +88,9 @@ functions run on Vercel, so the live site needs both.
 
 ## License
 
-No license has been chosen yet.
+The code (HTML, CSS, JavaScript and the API functions) is released under the
+[MIT License](LICENSE).
+
+The images, 3D model, audio narration and the Marathi and English text are not
+covered by the MIT License. Their terms are not set yet, so ask before you reuse
+them.
