@@ -850,9 +850,9 @@ body.journey-on .lesson { top: 16px; }
   .info-links a { padding: 6px 12px; font-size: 12px; }
 }
 
-/* Desktop (760px and up): one column, 720px wide, the picture fills the width. Spacing is tight and the source links share one row. */
+/* Desktop (760px and up): one column, 650px wide, the picture fills the width. Spacing is tight and the source links share one row. */
 @media (min-width: 760px) {
-  .info-card { max-width: 720px; }
+  .info-card { max-width: 650px; }
   .info-art { margin-top: 14px; }
   .info-body { margin-top: 14px; }
   .info-sources { margin-top: 14px; }
