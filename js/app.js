@@ -595,17 +595,36 @@ function resetPov() {
   scene?.reset();
 }
 
+let beginTipShown = false;
+// Puts the begin tooltip just above the begin button. Called when it appears and when the window resizes.
+function placeBeginHint() {
+  const b = $('btn-tour').getBoundingClientRect();
+  const h = $('begin-hint');
+  h.style.left = `${b.left + b.width / 2}px`;
+  h.style.top = `${b.top - 12}px`;
+}
+// The first time the sound button is clicked, the begin button gets its tooltip.
+function showBeginTip() {
+  if (beginTipShown) return;
+  beginTipShown = true;
+  placeBeginHint();
+  window.addEventListener('resize', placeBeginHint);
+  document.body.classList.add('begin-tip-on');
+}
+
 function bindControls() {
   $('btn-reset').addEventListener('click', resetPov);
   $('btn-audio').addEventListener('click', () => {
     setBgMuted(!bgMuted);
     trackSound(!bgMuted);
+    showBeginTip();
   });
   // A journey left open when the page closes counts as a drop-off on the part it was on.
   window.addEventListener('pagehide', () => {
     if (tourIndex !== -1) trackCurrentStop();
   });
   $('btn-tour').addEventListener('click', toggleTourPause);
+  $('btn-tour').addEventListener('click', () => document.body.classList.remove('begin-tip-on'));
   $('lesson-close').addEventListener('click', closeLesson);
   $('btn-lang').addEventListener('click', () => setLanguage(getLang() === 'en' ? 'mr' : 'en'));
 
