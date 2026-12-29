@@ -807,8 +807,13 @@ body.journey-on .lesson { top: 16px; }
 }
 .info-closing { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .info-modal, .info-card { transition: none; } }
-.info-art { margin: 18px 0 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(214, 178, 101, 0.35); }
+.info-art { margin: 18px 0 0; }
 .info-art img { display: block; width: auto; max-width: 100%; height: auto; max-height: 38vh; margin: 0 auto; }
+/* The picture fades into the panel at its edges, so there is no hard frame. */
+.info-art img {
+  -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 58%, transparent 100%);
+}
 .info-body { margin: 18px 0 0; font-size: 14px; line-height: 1.6; text-align: center; color: #f3ead6; }
 .info-sources { margin-top: 18px; text-align: center; }
 .info-verses { margin: 0 0 10px; font-size: 14px; color: #f0d89d; }
