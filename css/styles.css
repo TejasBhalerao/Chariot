@@ -794,7 +794,7 @@ body.journey-on .lesson { top: 16px; }
 .info-head { padding-right: 44px; }
 .info-eyebrow { margin: 0; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #c9a964; }
 .info-head h2 { margin: 4px 0 0; font: 600 34px/1.15 var(--serif); color: #f3d68e; }
-.info-sub { margin: 2px 0 0; font-size: 15px; color: rgba(230, 218, 192, 0.9); }
+.info-sub { margin: 2px 0 0; font-size: 14px; color: rgba(230, 218, 192, 0.9); }
 .info-pill {
   display: inline-block;
   margin-top: 12px;
@@ -809,7 +809,7 @@ body.journey-on .lesson { top: 16px; }
 @media (prefers-reduced-motion: reduce) { .info-modal, .info-card { transition: none; } }
 .info-art { margin: 18px 0 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(214, 178, 101, 0.35); }
 .info-art img { display: block; width: 100%; height: auto; }
-.info-body { margin: 18px 0 0; font-size: 15px; line-height: 1.6; text-align: center; color: #f3ead6; }
+.info-body { margin: 18px 0 0; font-size: 14px; line-height: 1.6; text-align: center; color: #f3ead6; }
 .info-sources { margin-top: 18px; text-align: center; }
 .info-src-lead { margin: 0 0 10px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #c9a964; }
 .info-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -819,7 +819,7 @@ body.journey-on .lesson { top: 16px; }
   border: 1px solid rgba(230, 198, 124, 0.55);
   background: rgba(35, 27, 17, 0.8);
   color: #f4e4b8;
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: none;
 }
 .info-links a:hover, .info-links a:focus-visible { background: #3a2b18; border-color: #fae2a0; }
