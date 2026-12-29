@@ -290,6 +290,8 @@ html:lang(mr) #tour-label {
     inset 0 1px 0 rgba(255, 240, 190, 0.45);
   filter: brightness(1.12);
 }
+/* The sound button does not grow on hover, so the "Click for music" hint beside it stays the same size. */
+.audio-btn:hover { transform: none; }
 
 /* Begin Journey: curved lens shape, dark brown. */
 .journey-arc-btn {
