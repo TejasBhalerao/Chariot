@@ -4,3 +4,7 @@ node_modules/
 
 # Raw Meshy export (240 MB, over GitHub limits). Keep locally only.
 images/3d-model.stl
+
+# Local-only exports and scratch files
+stats/
+*.patch

@@ -1,7 +1,7 @@
 {
   "name": "chariot",
   "private": true,
-  "description": "Chariot of the Self: static site with one Vercel function for the like counter",
+  "description": "True Self: static site with Vercel functions for likes, shares, reflections and telemetry",
   "dependencies": {
     "redis": "^4.7.0"
   }
