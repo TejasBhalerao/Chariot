@@ -869,3 +869,5 @@ body.journey-on .lesson { top: 16px; }
   .info-links { flex-wrap: nowrap; justify-content: center; gap: 8px; }
   .info-links a { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
 }
+/* Highlight after the journey closes its popup: the same gold glow as the other buttons on hover. */
+.info-btn.is-highlight { border-color: var(--gold-light); box-shadow: 0 0 18px rgba(255, 204, 77, 0.55); }

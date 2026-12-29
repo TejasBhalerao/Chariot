@@ -329,12 +329,21 @@ function stopTour(quiet = false) {
   syncJourneyUi();
 }
 
-// The journey reached its end on its own. The button then offers Restart.
+// Set when the info popup opens by itself at the end of the journey; closing it then highlights the info icon.
+let infoAutoOpened = false;
+function showInfoAfterJourney() {
+  infoAutoOpened = true;
+  $('info').classList.remove('is-hidden');
+  $('btn-info').setAttribute('aria-expanded', 'true');
+}
+
+// The journey reached its end on its own. The button then offers Restart, and the info popup opens.
 function finishTour() {
   stopTour(true);
   trackJourneyDone();
   tourDone = true;
   setTourUi('done');
+  showInfoAfterJourney();
 }
 
 // Closing line after Brahman: audio/<folder>/closing.mp3 plays, then the journey finishes.
@@ -636,6 +645,12 @@ function bindControls() {
   const setInfo = (open) => {
     infoPop.classList.toggle('is-hidden', !open);
     infoBtn.setAttribute('aria-expanded', String(open));
+    if (open) infoBtn.classList.remove('is-highlight');
+    else if (infoAutoOpened) {
+      // Closed after the journey opened it: highlight the info icon, so the user knows where to find it again.
+      infoAutoOpened = false;
+      infoBtn.classList.add('is-highlight');
+    }
   };
   infoBtn.addEventListener('click', (e) => {
     e.stopPropagation();
