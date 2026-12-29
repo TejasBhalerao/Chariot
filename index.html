@@ -146,5 +146,15 @@
   </button>
 
   <script type="module" src="js/app.js"></script>
+  <script>
+    // Vercel Web Analytics: loaded only on the Vercel host (GitHub Pages has no such script, so it would 404).
+    // Skipped when Do Not Track is on, the same as js/track.js.
+    if (/\.vercel\.app$/.test(location.hostname) && navigator.doNotTrack !== '1') {
+      var va = document.createElement('script');
+      va.defer = true;
+      va.src = '/_vercel/insights/script.js';
+      document.head.appendChild(va);
+    }
+  </script>
 </body>
 </html>
