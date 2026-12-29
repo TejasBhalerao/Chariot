@@ -11,7 +11,7 @@ const STRINGS = {
     loaderNote: 'If this stays here, check your connection, or serve the folder locally (see README).',
     infoLabel: 'About this site',
     infoSubtitle: 'The Chariot Allegory • Ratha Kalpana',
-    infoWikiName: 'Cultural context (Wikipedia)',
+    infoWikiName: 'Cultural Context (Wikipedia)',
     infoBody: 'True Self is an interactive 3D chariot that explains the structure of the self, based on the Ratha Kalpana from the Katha Upanishad. Each part of the chariot maps to a part of you and your world, to help you understand yourself better. Guide your senses, quiet the mind, and awaken to liberation.',
     infoVerses: 'Katha Upanishad 1.3.3–1.3.9',
     infoSourceLead: 'Sources',
