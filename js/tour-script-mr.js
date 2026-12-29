@@ -46,7 +46,7 @@ export const TOUR_MR = [
 // Closing line, played after the Brahman part ends (audio/tour-mr/closing.mp3). No lesson card.
 export const TOUR_MR_CLOSING = {
   key: 'closing',
-  line: 'जर हा प्रवास तुमच्याशी बोलला असेल, तर त्याला लाइक करा, त्यावर एक विचार लिहा, आणि ज्याला यातून काही शिकता येईल अशा कुणाशी तरी तो शेअर करा.',
+  line: 'जर हा प्रवास तुम्हाला आवडला असेल, तर त्याला लाइक करा, त्यावर एक विचार लिहा, आणि ज्याला यातून काही शिकता येईल अशा कुणाशी तरी तो शेअर करा.',
 };
 
 // Where each part starts in audio/tour-mr/tour-mr-full.mp3, in seconds, in the same order as TOUR_MR.
