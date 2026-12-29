@@ -849,10 +849,21 @@ body.journey-on .lesson { top: 16px; }
   .info-links a { padding: 6px 12px; font-size: 12px; }
 }
 
-/* Desktop only (760px and up): 720px wide at most, and narrower on short windows, so the box fits the window
-   without scrolling. The image keeps filling the box at 16:9. The estimate allows for the text height with margin. */
+/* Desktop (760px and up): a standard dialog, 800px wide. The picture sits on the left and the text and sources on the right.
+   Nothing scrolls at normal window heights. Phone keeps the stacked layout. */
 @media (min-width: 760px) {
   .info-card {
-    max-width: min(720px, max(300px, calc((0.86vh - 380px) * 1.7778 + 60px)));
+    max-width: 800px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 28px;
+    align-items: center;
   }
+  .info-head { grid-column: 2; grid-row: 1; }
+  .info-art { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
+  .info-body { grid-column: 2; grid-row: 2; margin: 14px 0 0; text-align: left; }
+  .info-sources { grid-column: 2; grid-row: 3; margin-top: 14px; text-align: left; }
+  .info-links { justify-content: flex-start; flex-wrap: nowrap; gap: 8px; }
+  .info-links a { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
 }
