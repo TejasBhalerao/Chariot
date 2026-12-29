@@ -290,8 +290,12 @@ html:lang(mr) #tour-label {
     inset 0 1px 0 rgba(255, 240, 190, 0.45);
   filter: brightness(1.12);
 }
-/* The sound button grows on hover (icon-btn:hover, 1.06). The hint inside it scales back by the same amount, so it keeps its size. */
-.audio-btn:hover .music-hint { scale: 0.9434; }
+/* The sound button itself never moves, so the hint beside it stays put on hover, press and tap.
+   Only the icon grows on hover and shrinks on press. */
+.audio-btn:hover, .audio-btn:active { transform: none; }
+.audio-btn svg { transition: transform 0.2s ease; }
+.audio-btn:hover svg { transform: scale(1.06); }
+.audio-btn:active svg { transform: scale(0.95); }
 
 /* Begin Journey: curved lens shape, dark brown. */
 .journey-arc-btn {
