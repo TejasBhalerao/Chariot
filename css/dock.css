@@ -292,9 +292,6 @@ html:lang(mr) #tour-label {
 }
 /* The sound button grows on hover (icon-btn:hover, 1.06). The hint inside it scales back by the same amount, so it keeps its size. */
 .audio-btn:hover .music-hint { scale: 0.9434; }
-/* Press (0.95) and keyboard focus: the hint keeps its size and place through a click or tap. */
-.audio-btn:active .music-hint, .audio-btn:focus .music-hint, .audio-btn:focus-visible .music-hint { scale: 1.0526; }
-.audio-btn:active:hover .music-hint { scale: 1.0526; }
 
 /* Begin Journey: curved lens shape, dark brown. */
 .journey-arc-btn {
