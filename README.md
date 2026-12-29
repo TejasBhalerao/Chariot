@@ -64,3 +64,7 @@ The code is released under the [MIT License](LICENSE).
 
 The images, the 3D model, the audio narration and the text are not covered by
 the MIT License. Ask before you reuse them.
+
+---
+
+[Made with ❤ in NY by Tejas Bhalerao](https://github.com/TejasBhalerao/true-self)
