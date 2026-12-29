@@ -37,9 +37,8 @@ python3 -m http.server 8001
 Use port 8001. The API only accepts requests from that address. Like, share,
 reflections and visit counts do not reach a server when you run it locally.
 
-**Keys:** `R` returns to your seat, `M` switches the horses between controlled
-and uncontrolled, `Esc` closes a lesson, and the arrow keys move through the
-lessons.
+**Keys:** `R` returns to your seat, `Esc` closes a lesson, and the arrow keys move
+through the lessons.
 
 ## Contribute
 
