@@ -1,7 +1,5 @@
 # True Self
 
-![True Self: the Brahm moon and stars](og-image.png)
-
 True Self is an interactive 3D experiment that explains the structure of the
 self, based on the Ratha Kalpana from the Katha Upanishad. Each part of the
 chariot maps to a part of you and your world to help you better guide your
