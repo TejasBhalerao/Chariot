@@ -175,6 +175,9 @@ function fillLesson(index) {
 
 // Sets every piece of interface text to the current language.
 function applyLanguage() {
+  // The popup picture is labelled in the language on screen: Marathi gets its own picture.
+  const art = document.querySelector('.info-art img');
+  if (art) art.setAttribute('src', getLang() === 'mr' ? 'assets/allegory-mr.jpg' : 'assets/allegory.png');
   const lang = getLang();
   document.documentElement.lang = lang;
   document.title = t('docTitle');
