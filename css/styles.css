@@ -848,3 +848,11 @@ body.journey-on .lesson { top: 16px; }
   .info-src-lead { margin-bottom: 8px; }
   .info-links a { padding: 6px 12px; font-size: 12px; }
 }
+
+/* Desktop only (760px and up): 720px wide at most, and narrower on short windows, so the box fits the window
+   without scrolling. The image keeps filling the box at 16:9. The estimate allows for the text height with margin. */
+@media (min-width: 760px) {
+  .info-card {
+    max-width: min(720px, max(300px, calc((0.86vh - 380px) * 1.7778 + 60px)));
+  }
+}
