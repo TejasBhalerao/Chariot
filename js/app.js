@@ -621,15 +621,22 @@ function placeHint(hintId, buttonId) {
   h.style.left = `${b.left + b.width / 2}px`;
   h.style.top = `${b.top - 12}px`;
 }
+// The language tooltip sits to the left of the language button, vertically centred on it.
+function placeLangHint() {
+  const b = $('btn-lang').getBoundingClientRect();
+  const h = $('lang-hint');
+  h.style.left = `${b.left - 10}px`;
+  h.style.top = `${b.top + b.height / 2}px`;
+}
 function placeTips() {
-  if (document.body.classList.contains('lang-tip-on')) placeHint('lang-hint', 'btn-lang');
+  if (document.body.classList.contains('lang-tip-on')) placeLangHint();
   if (document.body.classList.contains('begin-tip-on')) placeHint('begin-hint', 'btn-tour');
 }
 // The first time the sound button is clicked, the language button gets its tooltip.
 function showLangTip() {
   if (langTipShown) return;
   langTipShown = true;
-  placeHint('lang-hint', 'btn-lang');
+  placeLangHint();
   window.addEventListener('resize', placeTips);
   document.body.classList.add('lang-tip-on');
   // If the language button is not pressed, the begin tooltip still appears after a while.
