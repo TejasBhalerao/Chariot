@@ -7,7 +7,7 @@ const STORAGE_KEY = 'chariot-lang';
 const STRINGS = {
   en: {
     docTitle: 'True Self',
-    loading: 'Loading the chariot…',
+    loading: 'Loading True Self experience…',
     loaderNote: 'If this stays here, check your connection, or serve the folder locally (see README).',
     infoLabel: 'About this site',
     infoSubtitle: 'The Chariot Allegory • Ratha Kalpana',
@@ -60,7 +60,7 @@ const STRINGS = {
   },
   mr: {
     docTitle: 'आत्म्याचा रथ',
-    loading: 'रथ लोड होत आहे…',
+    loading: 'आत्म्याचा रथ अनुभव लोड होत आहे…',
     loaderNote: 'हे इथेच राहिले, तर तुमचे इंटरनेट तपासा, किंवा हा फोल्डर स्थानिक सर्व्हरवर चालवा (README पहा).',
     infoLabel: 'या साइटबद्दल',
     infoSubtitle: 'रथ-रूपक • रथकल्पना',
