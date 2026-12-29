@@ -374,14 +374,16 @@ export function createScene(container, { onPick = () => {}, onCycle = () => {} }
   }
 
   // Stars for night mode.
-  const starPos = new Float32Array(900 * 3);
-  for (let i = 0; i < 900; i++) {
+  // Full sphere around the camera, so the stars cover the whole view, not just the top.
+  const STAR_COUNT = 1400;
+  const starPos = new Float32Array(STAR_COUNT * 3);
+  for (let i = 0; i < STAR_COUNT; i++) {
     const u = Math.random() * 2 - 1;
     const phi = Math.random() * Math.PI * 2;
     const r = 250;
     const s = Math.sqrt(1 - u * u);
     starPos[i * 3] = r * s * Math.cos(phi);
-    starPos[i * 3 + 1] = Math.abs(r * u) + 8;
+    starPos[i * 3 + 1] = r * u;
     starPos[i * 3 + 2] = r * s * Math.sin(phi);
   }
   const starGeo = new THREE.BufferGeometry();
