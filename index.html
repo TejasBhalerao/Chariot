@@ -42,7 +42,13 @@
     <p data-i18n="loading">Loading your True Self…</p>
   </div>
 
-  <button class="panel icon-btn lang-btn" id="btn-lang" type="button" aria-label="Switch to Marathi" ><span id="lang-label">EN</span></button>
+  <button class="panel icon-btn lang-btn" id="btn-lang" type="button" aria-label="Switch to Marathi" aria-expanded="false" aria-controls="lang-pill"><span id="lang-label">EN</span></button>
+
+  <!-- Language pill: slides out to the left of the language button. Its current language sits over the button. -->
+  <div class="lang-pill" id="lang-pill" role="group" aria-label="Language">
+    <button class="icon-btn lang-opt" type="button" data-lang="mr" aria-label="Switch to Marathi" aria-pressed="false"><span>म</span></button>
+    <button class="icon-btn lang-opt" type="button" data-lang="en" aria-label="Switch to English" aria-pressed="true"><span>EN</span></button>
+  </div>
 
   <div class="top-actions">
   <button class="panel like-btn" id="btn-like" type="button" aria-pressed="false" aria-label="Like this page">

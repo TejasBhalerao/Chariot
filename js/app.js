@@ -199,9 +199,14 @@ function applyLanguage() {
   });
   setTourUi(tourState());
   if (openIndex >= 0) fillLesson(openIndex);
-  // One button: it shows the language you are in, and a click switches to the other.
+  // The button shows the language you are in. Its pill holds Marathi and English; the current one is highlighted.
   $('lang-label').textContent = lang === 'en' ? 'EN' : 'म';
-  $('btn-lang').setAttribute('aria-label', lang === 'en' ? t('toMarathi') : t('toEnglish'));
+  $('btn-lang').setAttribute('aria-label', t('langTitle'));
+  document.querySelectorAll('.lang-opt').forEach((o) => {
+    const on = o.dataset.lang === lang;
+    o.classList.toggle('is-current', on);
+    o.setAttribute('aria-pressed', String(on));
+  });
   $('btn-like').setAttribute('aria-label', t('likeLabel'));
   $('btn-share').setAttribute('aria-label', t('shareLabel'));
   applyCommentLanguage();
@@ -628,6 +633,19 @@ function placeLangHint() {
   h.style.left = `${b.left - 10}px`;
   h.style.top = `${b.top + b.height / 2}px`;
 }
+// The pill lies over the language button: its current language covers the button, the other slides out to the left.
+const langPill = document.getElementById('lang-pill');
+function placeLangPill() {
+  const b = $('btn-lang').getBoundingClientRect();
+  langPill.style.top = `${b.top - 3}px`;
+  langPill.style.right = `${window.innerWidth - b.right - 3}px`;
+  langPill.style.setProperty('--lang-size', `${b.height}px`);
+}
+function openLangPill(open) {
+  if (open) placeLangPill();
+  langPill.classList.toggle('is-open', open);
+  $('btn-lang').setAttribute('aria-expanded', String(open));
+}
 function placeTips() {
   if (document.body.classList.contains('lang-tip-on')) placeLangHint();
   if (document.body.classList.contains('begin-tip-on')) placeHint('begin-hint', 'btn-tour');
@@ -671,9 +689,28 @@ function bindControls() {
   $('btn-tour').addEventListener('click', toggleTourPause);
   $('btn-tour').addEventListener('click', () => document.body.classList.remove('begin-tip-on'));
   $('lesson-close').addEventListener('click', closeLesson);
+  // The language button slides its pill open or shut. Picking a language closes it.
   $('btn-lang').addEventListener('click', () => {
-    setLanguage(getLang() === 'en' ? 'mr' : 'en');
+    openLangPill(!langPill.classList.contains('is-open'));
     finishLangTip();
+  });
+  document.querySelectorAll('.lang-opt').forEach((opt) => {
+    opt.addEventListener('click', () => {
+      const code = opt.dataset.lang;
+      if (code !== getLang()) setLanguage(code);
+      openLangPill(false);
+    });
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!langPill.classList.contains('is-open')) return;
+    if (langPill.contains(e.target) || $('btn-lang').contains(e.target)) return;
+    openLangPill(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') openLangPill(false);
+  });
+  window.addEventListener('resize', () => {
+    if (langPill.classList.contains('is-open')) placeLangPill();
   });
 
   // About popup: the icon beside the logo opens it; ×, Escape or a tap outside closes it.

@@ -264,6 +264,7 @@ html:lang(mr) #tour-label {
 /* Liquid glass: translucent, blurred, with a bright top edge and a soft shadow. */
 .audio-btn,
 .lang-btn,
+.lang-opt,
 .like-btn,
 .comment-btn,
 .fab {
@@ -280,6 +281,7 @@ html:lang(mr) #tour-label {
 
 .audio-btn:hover,
 .lang-btn:hover,
+.lang-opt:hover,
 .like-btn:hover,
 .comment-btn:hover,
 .fab:hover {
@@ -425,6 +427,45 @@ body.begin-tip-on .begin-hint { opacity: 1; }
   border-bottom: 0;
   border-top-color: #0c0c0c;
 }
+
+/* Language pill: slides out to the left of the language button (js/app.js places it over the button). */
+.lang-pill {
+  position: fixed;
+  z-index: 11;
+  display: flex;
+  gap: 6px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 236, 160, 0.9);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 14px rgba(255, 204, 77, 0.35), 0 8px 20px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(18px);
+  transition: transform 0.45s ease, opacity 0.35s ease;
+}
+.lang-pill.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+.lang-pill .lang-opt {
+  width: var(--lang-size, 46px);
+  height: var(--lang-size, 46px);
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  order: 1;
+}
+/* The current language is the one over the button: highlighted, and last in the row. */
+.lang-pill .lang-opt.is-current {
+  order: 2;
+  border-color: var(--gold-light);
+  box-shadow: 0 0 16px rgba(255, 204, 77, 0.6), inset 0 1px 0 rgba(255, 240, 190, 0.45);
+}
+body.journey-on .lang-pill { opacity: 0; pointer-events: none; }
 
 /* Language tooltip: beside the language button, to its left, like "Tap for music" beside the sound button.
    app.js places it from the button's position when it appears. Clicks pass through it. */
