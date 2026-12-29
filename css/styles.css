@@ -831,6 +831,7 @@ body.journey-on .lesson { top: 16px; }
   text-decoration: none;
 }
 .info-links a:hover, .info-links a:focus-visible { background: #3a2b18; border-color: #fae2a0; }
+.info-made { margin: 16px 0 0; font-size: 12px; text-align: center; opacity: 0.7; }
 
 /* Phone: smaller type and a shorter image, so the whole popup fits on screen */
 @media (max-width: 759px) {
