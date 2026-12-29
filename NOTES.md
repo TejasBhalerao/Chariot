@@ -1,4 +1,4 @@
-# Working notes: Chariot of the Self
+# Working notes: True Self
 
 Read this first. It is the shared memory for every thread and agent working on
 this project. Update it when you make a decision or finish a piece of work.
