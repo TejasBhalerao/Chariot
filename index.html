@@ -73,19 +73,30 @@
   </aside>
 
 
-  <aside id="info" class="panel info-pop is-hidden" role="dialog" aria-labelledby="info-title">
-    <button class="icon-btn small close" id="info-close" type="button" aria-label="Close" data-i18n-attrs="aria-label=infoClose">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-    </button>
-    <h2 id="info-title" data-i18n="infoTitle">True Self</h2>
-    <p data-i18n="infoBody">True Self is an interactive 3D chariot that explains the structure of the self, based on the Ratha Kalpana from the Katha Upanishad. Each part of the chariot maps to a part of you and your world, to help you understand yourself better.</p>
-    <p class="info-src" data-i18n="infoVerses">Katha Upanishad 1.3.3–1.3.9</p>
-    <div class="info-src info-links">
-      <p class="info-src-lead" data-i18n="infoSourceLead">Sources</p>
-      <a href="https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_kathopaniSad.htm" target="_blank" rel="noopener" data-i18n="infoSourceName">GRETIL text</a>
-      <a href="https://en.wikipedia.org/wiki/Katha_Upanishad" target="_blank" rel="noopener">Wikipedia</a>
+  <div id="info" class="info-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="info-card">
+      <button class="info-close" id="info-close" type="button" aria-label="Close" data-i18n-attrs="aria-label=infoClose">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+      <div class="info-head">
+        <p class="info-eyebrow" data-i18n="infoEyebrow">Interactive 3D experience</p>
+        <h2 id="info-title" data-i18n="infoTitle">True Self</h2>
+        <p class="info-sub" data-i18n="infoSubtitle">The Chariot Allegory • Ratha Kalpana</p>
+        <span class="info-pill" data-i18n="infoVerses">Katha Upanishad 1.3.3–1.3.9</span>
+      </div>
+      <figure class="info-art">
+        <img src="assets/allegory.png" width="1344" height="756" loading="lazy" alt="The chariot allegory: Atman the rider, Buddhi the driver, Manas the reins, Indriyas the five horses, Sharira the chariot and Vishaya the path." />
+      </figure>
+      <p class="info-body" data-i18n="infoBody">True Self is an interactive 3D chariot that explains the structure of the self.</p>
+      <div class="info-sources">
+        <p class="info-src-lead" data-i18n="infoSourceLead">Sources</p>
+        <div class="info-links">
+          <a href="https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_kathopaniSad.htm" target="_blank" rel="noopener" data-i18n="infoSourceName">Original Sanskrit (GRETIL)</a>
+          <a href="https://en.wikipedia.org/wiki/Katha_Upanishad" target="_blank" rel="noopener" data-i18n="infoWikiName">Cultural context (Wikipedia)</a>
+        </div>
+      </div>
     </div>
-  </aside>
+  </div>
 
   <div id="comments-dock" class="comments-dock is-hidden">
     <section id="comments" class="panel comments" role="dialog" aria-labelledby="comments-title">

@@ -623,7 +623,7 @@ function bindControls() {
   $('info-close').addEventListener('click', () => setInfo(false));
   document.addEventListener('pointerdown', (e) => {
     if (infoPop.classList.contains('is-hidden')) return;
-    if (!infoPop.contains(e.target) && !infoBtn.contains(e.target)) setInfo(false);
+    if (!infoPop.querySelector('.info-card').contains(e.target) && !infoBtn.contains(e.target)) setInfo(false);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setInfo(false); });
   initLike($('btn-like'), $('like-count'));
