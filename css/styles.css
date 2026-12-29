@@ -761,7 +761,8 @@ body.journey-on .lesson { top: 16px; }
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  max-width: 672px;
+  /* Narrower on short screens, so the image (full width, 16:9) and the text fit without scrolling. */
+  max-width: min(672px, max(300px, calc((0.92vh - 330px) * 1.7778 + 60px)));
   max-height: 92vh;
   overflow-y: auto;
   padding: 20px 22px 24px;
