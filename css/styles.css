@@ -823,3 +823,21 @@ body.journey-on .lesson { top: 16px; }
   text-decoration: none;
 }
 .info-links a:hover, .info-links a:focus-visible { background: #3a2b18; border-color: #fae2a0; }
+
+/* Phone: smaller type and a shorter image, so the whole popup fits on screen */
+@media (max-width: 759px) {
+  .info-modal { padding: 12px; }
+  .info-card { padding: 16px 16px 18px; }
+  .info-head { padding-right: 40px; }
+  .info-close { top: 10px; right: 10px; }
+  .info-head h2 { font-size: 26px; }
+  .info-sub { font-size: 13px; }
+  .info-pill { margin-top: 8px; font-size: 11px; }
+  .info-art { margin-top: 12px; }
+  .info-art img { width: 100%; height: auto; max-height: 30vh; object-fit: contain; }
+  .info-body, .info-closing { margin-top: 12px; font-size: 13px; line-height: 1.5; }
+  .info-closing { margin-top: 8px; }
+  .info-sources { margin-top: 12px; }
+  .info-src-lead { margin-bottom: 8px; }
+  .info-links a { padding: 6px 12px; font-size: 12px; }
+}
