@@ -810,10 +810,12 @@ body.journey-on .lesson { top: 16px; }
 @media (prefers-reduced-motion: reduce) { .info-modal, .info-card { transition: none; } }
 .info-art { margin: 18px 0 0; }
 .info-art img { display: block; width: 100%; height: auto; margin: 0; }
-/* The picture fades into the panel at its edges, so there is no hard frame. */
+/* All four edges fade into the panel, so there is no hard frame. The fade stays clear of the labels. */
 .info-art img {
-  -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 58%, transparent 100%);
-  mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
 }
 .info-body { margin: 18px 0 0; font-size: 14px; line-height: 1.6; text-align: center; color: #f3ead6; }
 .info-sources { margin-top: 18px; text-align: center; }
