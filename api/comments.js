@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const { createClient } = require('redis');
 
 const LIST = 'chariot-comments';
-const MAX_TEXT = 255;
+const MAX_TEXT = 2000;
 const MAX_NAME = 40;
 const MAX_LIST = 500;
 // Backstop against spam: at most this many comments per IP address in each 10 minutes.
